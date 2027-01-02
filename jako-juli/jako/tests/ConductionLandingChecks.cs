@@ -10,6 +10,7 @@ namespace Tunek
             readonly SensitivitySummary sensitivity=new SensitivitySummary();
             readonly SensitivitySummary hold=new SensitivitySummary();
             readonly SensitivitySummary prior=new SensitivitySummary();
+            readonly ExposureTotals exposure=new ExposureTotals();
             readonly double[][] samples=new double[401][];
             int start,stride,count,feet,timeOnly,more,less,same,any,common,spread;
             internal void Observe(double now,double[] depth){
@@ -27,6 +28,16 @@ namespace Tunek
                 // pose or the preceding one to control for time alone.
                 int end=(count-1)*stride;
                 if(end!=400)throw new Exception("Different landing window");
+                // Same readings. Only the time of receipt within the
+                // recording step changes. Keep both observations to 450 ms.
+                var early=new ExposureTrace(450,samples[0]);
+                var timed=new ExposureTrace(450,samples[0]);
+                for(int i=1;i<count;i++){
+                    early.Observe(i*stride,samples[i]);
+                    timed.Observe(i*stride+.75,samples[i]);
+                }
+                early.Finish();timed.Finish();
+                exposure.Compare(early,timed);
                 foreach(var run in new[]{sensitivity,prior,hold}){
                     int held=run==sensitivity?0:50;
                     int latest=run==prior?count-2:count-1;
@@ -88,6 +99,8 @@ namespace Tunek
                 hold.Report("Son duruş "+period+" ms",20);
                 prior.Report("Önceki duruş "+period+" ms",20);
                 sensitivity.LandingReference(period,prior,hold);
+                exposure.Report("İniş "+period+" ms + 0,75",20);
+                exposure.LandingReference(period);
                 Console.WriteLine("    Transit feet {0} ms · eligible {1} original pulses on {2} feet · common {3} spread {4} fewer {5} more {6} timing {7} same {8}",
                     period,feet,any,common,spread,less,more,timeOnly,same);
                 bool expected=period==1?feet==40&&common==184&&spread==184&&timeOnly==11:

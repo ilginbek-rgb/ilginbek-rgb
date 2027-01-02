@@ -10,6 +10,27 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Parmağın dala ilk değdiği an
+
+Parmak dala **10,99 ms** anında değerse 11 ms dolana kadar dokunun biçim değiştirmesi için yalnızca 0,01 ms geçer. [Ayak duyusunu izleyen devre](src/PadOnset.cs) eskiden bu teması bir tam milisaniye sayıyordu. İki ölçüm adımı arasında başlayıp biten kısa bir teması da kaçırabiliyordu. Temas derinliğini sıfırdan bire çıkardığımız hesapta ilk duyu sinyali artık 15 ms’de oluşuyor. Başlangıç 10,00 ms olduğunda sonuç hâlâ 14 ms.
+
+[Doku modeli](src/PlantarAfferents.cs) her derinlik ölçümünü sonraki ölçüme kadar koruyor. Doku gerinimini ve daha yavaş değişen referansını o derinlikte geçen süreye göre hesaplıyor. Yeni temasın olmadığı karşılaştırmada da aynı süre geçiyor. Sinir atımları, iletim ve enerji hesabı 0,5 µs toleransla yalnızca tam milisaniyelerde ilerliyor. Aynı andaki düzeltme temas süresini uzatmıyor. 125 ms’yi aşan boşluk kaydı kesiyor.
+
+**Bağımsız kontrol.** Her Δ derinlik değişiminin *a* milisaniye sonraki katkısı 15 Δ (exp(−*a*/60) − exp(−*a*/12)). [Bu katkıların toplamı](tests/PadExposureChecks.cs) her adımda iki ayaktaki sinyalleri ayrı ayrı doğruladı. Tam milisaniyelerde temasın sıfır olduğu 60 ayrı 0,8 ms’lik temas, ek ölçümler, düzeltmeler ve önceki temastan kalan etkinlik de kontrol edildi.
+
+**Hareketli dal.** Aynı başlangıç tahmininden sonra dal, parmak yastığına 100 ms’de, biri diğerinin beş katı olan iki farklı hızla ulaştı. 10 hareket süresini 20 derinlikle eşledik. Birer milisaniye arayla alınan aynı ölçümleri önceki adıma çektiğimizde ve gerçek 0,75 ms’lik gecikmeyi koruduğumuzda şu sonuçları aldık.
+
+| 250 ms boyunca 400 yaklaşma | Önceki adım | Gecikme korununca | Zamanı veya sayısı değişen kayıt | Sayısı değişen kayıt |
+|---|---:|---:|---:|---:|
+| Duyu atımları | 12.691 | 12.674 | 379 | 75 |
+| Aktarım hücresinin atımları | 2.289 | 2.289 | 340 | 28 |
+
+**Enerji, ısı ve su.** Her gönderim, varış ve salınan birim için ayrı ayrı 1 mJ/kg, aktarımdaki her atım için 0,5 mJ/kg ve depoyu doldurma verimi için %75 varsaydık. 200 çiftin 34’ünde hangi hızın daha fazla enerji gerektirdiği değişti. Gecikmeyi koruyunca depoları yeniden doldurmak için gereken enerji ortalama 0,167 mJ/kg azaldı. 250 ms sonunda depolanan ısı ortalama 0,036 mJ/kg daha düşük, su dengesi 44,7 ng/kg daha yüksekti. Solunumun 40 ms geciktiği modelde depolar dolup kalan buharlaşma tamamlanınca 144 kayıtta su farkı yön değiştirdi. Hesap yalnızca kaydedilen atımları kapsıyor.
+
+[20 yapay inişte](tests/ConductionLandingChecks.cs) ilk duruşu koruyup sonraki ölçümlere aynı gecikmeyi uyguladık. Birer milisaniyelik örneklemede 450 ms sonuna kadar 20 inişin hepsinde aktarım hücrelerinin atım dizisi değişti. Yalnızca üçünün toplamı değişti. Bu devre kavramayı, uçuşu, kararları veya bakımı etkilemiyor. Ekrandaki sıçramanın nedenini de göstermiyor.
+
+**Dayanaklar.** [Pasifik papağancıkları](https://pubmed.ncbi.nlm.nih.gov/31385573/) ayak temasını hızla ayarlayabiliyor. [Cennet papağanları](https://pubmed.ncbi.nlm.nih.gov/40260591/) sallanan tüneklere kondu. [Sinapsta enerji](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [iki Avustralya papağanı türünde serinleme](https://pubmed.ncbi.nlm.nih.gov/29440360/) çalışmaları ayrı hesapları gerekçelendiriyor. [Alex’in büyüklük karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/1935007/) aynı ilişkiyi ikinci bir ortamda da sınama fikrine esin verdi. Sayısal sabitler model varsayımı. Bu araştırmaların hiçbiri onları Afrika grisinin ayağında ölçmedi.
+
 ## Üçüncü sinyalin gösterdiği fark
 
 İkinci sinyale daha zayıf yanıt gelmesinin en az iki açıklaması var. Sinir ucu daha az iletici madde salmış olabilir. Alıcı hücrenin duyarlılığı da henüz toparlanmamış olabilir. [Ayrı ayak modelinde](src/PadSensitivity.cs) artık üç sinir ucunun her birinde bu iki süreci ayrı izliyoruz. İletici maddenin enerji hesabına salınan miktar giriyor. [Aktarma hücresine](src/PadConduction.cs) ise duyarlılığa göre zayıflayan sinyal ulaşıyor.

@@ -29,9 +29,12 @@ namespace Tunek
             internal double Held;
             internal StretchChannel Path;
             internal void Start(double level){tissue=reference=level;}
-            internal bool Advance(long tick,ref Traffic counts){
+            internal void Deform(PlantarAfferents.TissueStep slice){
+                slice.Apply(Held,ref tissue,ref reference);
+            }
+            internal bool Advance(long tick,PlantarAfferents.TissueStep slice,ref Traffic counts){
                 long sent=Path.Sent,received=Path.Received,relayed=Path.Relayed;
-                PlantarAfferents.Deform(Held,ref tissue,ref reference,true);
+                Deform(slice);
                 counts.Release+=Path.Advance(12*(tissue-reference),tick);
                 counts.Sent+=(byte)(Path.Sent-sent);
                 counts.Arrived+=(byte)(Path.Received-received);
@@ -103,7 +106,7 @@ namespace Tunek
             this.threshold=threshold;
         }
         Frame prior,current;
-        double origin,at=double.NaN;
+        double origin,at=double.NaN,partialSeconds;
         long elapsed;
         internal long ElapsedMs {get{return elapsed;}}
         internal long Generation {get;private set;}
@@ -127,7 +130,7 @@ namespace Tunek
         }
         internal void Clear(){
             if(double.IsNaN(at))return;
-            prior=current=default(Frame);elapsed=0;at=double.NaN;Generation++;
+            prior=current=default(Frame);elapsed=0;partialSeconds=0;at=double.NaN;Generation++;
             clear=null;
             Array.Clear(ends,0,ends.Length);
         }
@@ -141,15 +144,25 @@ namespace Tunek
             rig.HomePads(levels);
             Observe(now,levels,null);
         }
-        void AdvanceSide(ref Onset side,int first,int slot){
+        bool Comparing(ref Onset side){
+            return current.Armed&&side.Mask!=0&&!side.LoadedAt.HasValue;
+        }
+        void DeformSide(ref Onset side,int first,PlantarAfferents.TissueStep slice){
+            bool compare=Comparing(ref side);
+            for(int i=first;i<first+GripMemory.Pads;i++){
+                ends[i].Deform(slice);
+                if(compare)clear[i].Deform(slice);
+            }
+        }
+        void AdvanceSide(ref Onset side,int first,int slot,PlantarAfferents.TissueStep slice){
             var counts=new Traffic();
-            if(current.Armed&&side.Mask!=0&&!side.LoadedAt.HasValue){
+            if(Comparing(ref side)){
                 // Compare pulses in the same pad and millisecond. Equal
                 // totals alone can hide a change of timing or location.
                 var absent=new Traffic();
                 for(int i=first;i<first+GripMemory.Pads;i++){
-                    bool observed=ends[i].Advance(elapsed,ref counts);
-                    bool comparison=clear[i].Advance(elapsed,ref absent);
+                    bool observed=ends[i].Advance(elapsed,slice,ref counts);
+                    bool comparison=clear[i].Advance(elapsed,slice,ref absent);
                     if(observed&&comparison)side.Coincident++;
                 }
                 side.Ticks++;
@@ -158,7 +171,7 @@ namespace Tunek
                 if(counts.Relayed>0&&side.FirstRelay==0)side.FirstRelay=side.Ticks;
                 if(absent.Relayed>0&&side.FirstClearRelay==0)side.FirstClearRelay=side.Ticks;
             }else{
-                for(int i=first;i<first+GripMemory.Pads;i++)ends[i].Advance(elapsed,ref counts);
+                for(int i=first;i<first+GripMemory.Pads;i++)ends[i].Advance(elapsed,slice,ref counts);
             }
             // Only measured traffic enters the energy and water balance.
             history[slot]=counts;
@@ -179,10 +192,23 @@ namespace Tunek
                 }
                 long end=(long)Math.Floor((now-origin+SensoryTrace.TimeTolerance)/Step);
                 while(elapsed<end){
+                    var slice=partialSeconds==0?PlantarAfferents.FullStep:
+                        new PlantarAfferents.TissueStep(Step-partialSeconds);
+                    partialSeconds=0;
                     elapsed++;
                     int slot=2*(int)((elapsed-1)%Window);
-                    AdvanceSide(ref current.Working.Left,0,slot);
-                    AdvanceSide(ref current.Working.Right,GripMemory.Pads,slot+1);
+                    AdvanceSide(ref current.Working.Left,0,slot,slice);
+                    AdvanceSide(ref current.Working.Right,GripMemory.Pads,slot+1,slice);
+                }
+                // Account for the previous depth up to the observation,
+                // before installing the new one. Only complete milliseconds
+                // advance membranes, in-flight spikes and metabolic costs.
+                double tail=(now-origin)-elapsed*Step;
+                if(tail>SensoryTrace.TimeTolerance&&tail>partialSeconds){
+                    var slice=new PlantarAfferents.TissueStep(tail-partialSeconds);
+                    DeformSide(ref current.Working.Left,0,slice);
+                    DeformSide(ref current.Working.Right,GripMemory.Pads,slice);
+                    partialSeconds=tail;
                 }
                 prior=current;
             }

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Der fehlende Bruchteil einer Millisekunde
+
+Wie lange berührt die Zehe bei 11 ms schon den Ast? Bei einem Kontakt ab 10,99 ms rechnete unser [Fußmodell](biology.de.md#der-erste-kontakt-mit-dem-ast) bisher mit dem Hundertfachen der verstrichenen Zeit. Jetzt zählt es die letzten 0,01 ms.
+
+Über 400 simulierte Annäherungen ergaben beide Rechnungen 2.289 weitergeleitete Impulse. Dennoch änderten sich 340 Impulsfolgen. Deshalb prüfen wir die Zeiten für jeden Fuß. Die Änderung betrifft nur die Beobachtung der Sinnesignale. Jakos Bewegungen und Entscheidungen bleiben unberührt.
+
 ## 2. Januar 2027 · Ein Wort kehrt zurück
 
 Ein Wort blieb 64 Begegnungen lang aus. Inzwischen änderte sich das visuelle Muster bei einem zweiten Wort. Als das erste Wort zurückkehrte, nutzte der [neue Beobachter](research.de.md#was-sich-auf-ein-anderes-wort-übertragen-lässt) die Erfahrung mit dem anderen Wort, bevor das Ergebnis vorlag.

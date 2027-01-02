@@ -17,12 +17,25 @@ namespace Tunek
         internal const int DelayMs=3,DeadMs=4;
         internal const double Step=.001,MaxGap=.125;
         const double TissueTime=.012,ReferenceTime=.060;
-        static readonly double Skin=1-Math.Exp(-Step/TissueTime);
-        static readonly double Adapt=1-Math.Exp(-Step/ReferenceTime);
-        // Experimental stream only. During one held input the tissue
-        // changes continuously, so its final strain cannot stand in for
-        // the entire drive to the slower reference.
-        static readonly double Carry=TissueTime/(ReferenceTime-TissueTime)*(Skin-Adapt);
+        // Integrate a held depth for its actual duration. For coupled
+        // tissue the slow reference follows the entire strain trajectory.
+        // Adjacent slices at a constant depth compose to one longer slice.
+        internal struct TissueStep {
+            readonly double skin,adapt,carry;
+            internal TissueStep(double seconds){
+                if(!(seconds>0&&seconds<=Step))throw new ArgumentOutOfRangeException("seconds");
+                skin=1-Math.Exp(-seconds/TissueTime);
+                adapt=1-Math.Exp(-seconds/ReferenceTime);
+                carry=TissueTime/(ReferenceTime-TissueTime)*(skin-adapt);
+            }
+            internal void Apply(double level,ref double tissue,ref double baseline,bool coupled=true){
+                double before=tissue;
+                tissue+=skin*(level-tissue);
+                if(coupled)baseline+=adapt*(level-baseline)+carry*(before-level);
+                else baseline+=adapt*(tissue-baseline);
+            }
+        }
+        internal static readonly TissueStep FullStep=new TissueStep(Step);
         readonly bool coupled;
         internal PlantarAfferents(){}
         internal PlantarAfferents(bool coupleReference){coupled=coupleReference;}
@@ -158,10 +171,7 @@ namespace Tunek
         // Previously emitted impulses still travel during a continuation.
         // Optionally keep the afferents active as pressure changes.
         internal static void Deform(double level,ref double tissue,ref double baseline,bool coupled){
-            double before=tissue;
-            tissue+=Skin*(level-tissue);
-            if(coupled)baseline+=Adapt*(level-baseline)+Carry*(before-level);
-            else baseline+=Adapt*(tissue-baseline);
+            FullStep.Apply(level,ref tissue,ref baseline,coupled);
         }
         static double PadDrive(int c,double tissue,double baseline){
             if(c==0)return 6*tissue;
@@ -188,7 +198,7 @@ namespace Tunek
                 (int)Math.Ceiling(Math.Log(3/(1-Retain))/-Math.Log(Retain));
             // At zero load, tissue falls below 1/64 first. The slow trace
             // is then bounded by 1/64 plus its decaying initial value.
-            // Both reference updates give the tissue weight at most Adapt.
+            // Both reference updates give strain at most the adaptation coefficient.
             internal static readonly int UnloadedLimitMs=QuietLimitMs+
                 (int)Math.Ceiling(Math.Log(64)*TissueTime/Step)+
                 (int)Math.Ceiling(Math.Log(64)*ReferenceTime/Step);

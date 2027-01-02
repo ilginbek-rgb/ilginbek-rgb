@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Der erste Kontakt mit dem Ast
+
+Berührt eine Zehe den Ast bei **10,99 ms**, bleiben dem Gewebe bis zur nächsten Millisekunde 0,01 ms. Der [Beobachter](src/PadOnset.cs) rechnete bisher eine volle Millisekunde an. Ein kurzer Kontakt zwischen zwei Takten konnte ganz verschwinden. Bei einem Sprung der Kontakttiefe von null auf eins liegt der erste sensorische Impuls jetzt bei 15 ms. Bei Beginn um 10,00 ms bleibt es bei 14 ms.
+
+Das [Gewebemodell](src/PlantarAfferents.cs) hält jede gemessene Tiefe bis zum nächsten Messwert. Die Verformung und ihre langsamere Referenz folgen der jeweiligen Dauer. Das gilt auch für den Vergleich ohne neuen Kontakt. Nervenimpulse, Weiterleitung und Kosten folgen weiterhin dem Millisekundentakt mit 0,5 µs Toleranz. Eine Korrektur zum selben Zeitpunkt verlängert den Kontakt nicht. Eine Lücke von mehr als 125 ms beendet die Messreihe.
+
+**Unabhängige Kontrolle.** Jede Tiefenänderung Δ trägt nach *a* ms den Wert 15 Δ (exp(−*a*/60) − exp(−*a*/12)) zur Anregung bei. Die [Summe der Beiträge](tests/PadExposureChecks.cs) ergab in jedem Takt dieselben Signale je Fuß. Geprüft wurden auch 60 Kontakte von jeweils 0,8 ms bei kontaktlosen Taktgrenzen, zusätzliche Messwerte, Korrekturen und die Restaktivität eines früheren Kontakts.
+
+**Bewegter Ast.** Nach derselben Vorhersage erreichte der Ast den Zehenballen bei 100 ms mit zwei Geschwindigkeiten im Verhältnis 1 zu 5. Wir kombinierten 10 Bewegungsdauern mit 20 Tiefen. Bei identischen Messwerten im Abstand von 1 ms verglichen wir die Zuordnung zum vorigen Takt mit dem tatsächlichen Versatz von 0,75 ms.
+
+| 400 Verläufe bis 250 ms | Voriger Takt | Mit Versatz | Andere Zeiten oder Anzahl | Andere Anzahl |
+|---|---:|---:|---:|---:|
+| Sensorische Impulse | 12.691 | 12.674 | 379 | 75 |
+| Weitergeleitete Impulse | 2.289 | 2.289 | 340 | 28 |
+
+**Energie, Wärme und Wasser.** Wir veranschlagten je 1 mJ/kg für Aussendung, Ankunft und jede freigesetzte Einheit, dazu 0,5 mJ/kg je weitergeleitetem Impuls und 75 % Wirkungsgrad beim Auffüllen. Bei 34 von 200 Paaren kehrte sich die Reihenfolge der Energiekosten beider Geschwindigkeiten um. Mit dem Versatz sank der mittlere Energiebedarf zum Auffüllen der Speicher um 0,167 mJ/kg. Bei 250 ms lag die gespeicherte Wärme im Mittel um 0,036 mJ/kg niedriger und die Wasserbilanz um 44,7 ng/kg höher. Mit 40 ms Atemverzögerung wechselte die Differenz der Wasserbilanz in 144 Verläufen das Vorzeichen, bis Nachschub und Verdunstung abgeschlossen waren. Die Rechnung umfasst nur erfasste Impulse.
+
+Bei [20 simulierten Landungen](tests/ConductionLandingChecks.cs) blieb die Ausgangshaltung gleich. Alle weiteren Messwerte erhielten denselben Versatz. Bei 1 ms Abtastabstand unterschieden sich bis 450 ms alle 20 Impulsfolgen nach der Weiterleitung. Nur drei Summen änderten sich. Der Beobachter beeinflusst weder Griff, Flug und Entscheidungen noch die Versorgung. Er erklärt keinen Sprung auf dem Bildschirm.
+
+**Belege.** [Blaugenick-Sperlingspapageien](https://pubmed.ncbi.nlm.nih.gov/31385573/) passen den Fußkontakt schnell an. [Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/40260591/) landeten auf schwingenden Stangen. [Energie an Synapsen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Kühlung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) begründen getrennte Bilanzen. [Alex’ Größenvergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/) regten an, denselben Zusammenhang in einer zweiten Situation zu prüfen. Die Konstanten sind Modellannahmen. Keine dieser Studien hat sie am Fuß eines Graupapageis gemessen.
+
 ## Was der dritte Impuls verrät
 
 Eine schwächere Antwort auf den zweiten Impuls kann mindestens zwei Gründe haben. Das Nervenende setzt weniger Botenstoff frei oder die empfangende Zelle ist noch weniger empfindlich. Im [isolierten Fußmodell](src/PadSensitivity.cs) erfassen wir beides für jedes der drei Nervenenden getrennt. Für die Kosten des Botenstoffs zählt die Freisetzung. Die [Schaltzelle](src/PadConduction.cs) empfängt das abgeschwächte Signal.

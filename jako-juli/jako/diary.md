@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The missing fraction of a millisecond
+
+How long has a toe been touching wood when the clock reads 11 ms? If contact began at 10.99 ms, our [foot model](biology.md#when-a-toe-first-touches-wood) used to count 100 times the elapsed time. It now counts the final 0.01 ms.
+
+In 400 simulated approaches, the relay cells produced 2,289 impulses under either calculation. Yet 340 sequences changed. That is why we check the timing on each foot. This change only affects sensory observation. Jako’s movements and decisions are untouched.
+
 ## 2 January 2027 · A word returns
 
 One word disappeared for 64 encounters. During its absence the visual pattern around a second word changed. When the first word returned, the [new observer](research.md#what-carries-over-to-another-word) used evidence from the other word before it had seen the answer.

@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When a toe first touches wood
+
+Suppose a toe first touches a branch at **10.99 ms**. At the 11 ms mark the tissue has had 0.01 ms to deform. The [foot observer](src/PadOnset.cs) used to give it a full millisecond. A brief contact that ended before the next tick could also disappear. In a unit step test the first sensory impulse now falls at 15 ms. Starting at 10.00 ms still gives 14 ms.
+
+The [tissue model](src/PlantarAfferents.cs) holds each observed depth until the next reading. It advances strain and its slower reference for the time each depth actually lasted, including the comparison that omits new contact. Only full milliseconds advance nerve impulses, transmission and costs. The clock retains its 0.5 µs tolerance. A correction at the same time adds no exposure. A gap longer than 125 ms breaks the record.
+
+**Independent check.** For every depth change Δ at age *a* in ms, add 15 Δ (exp(−*a*/60) − exp(−*a*/12)) to the drive. The [sum of these contributions](tests/PadExposureChecks.cs) reproduced the traffic on each foot at every tick. The check includes 60 pulses lasting 0.8 ms each, with zero contact at every whole millisecond. It also covers extra samples, corrections and residual activity from earlier contact.
+
+**Moving branch.** After a common forecast, the branch reached the pad at 100 ms at two different speeds in a ratio of 1 to 5. We paired 10 durations with 20 depths. For the same readings at 1 ms intervals, we compared assigning every change to the preceding tick with keeping its 0.75 ms offset.
+
+| Over 400 approaches at 250 ms | Earlier tick | Actual offset | Traces with different timing or count | Traces with different count |
+|---|---:|---:|---:|---:|
+| Sensory impulses | 12,691 | 12,674 | 379 | 75 |
+| Relay impulses | 2,289 | 2,289 | 340 | 28 |
+
+**Energy, heat and water.** We budgeted 1 mJ/kg per emission, arrival and unit released, plus 0.5 mJ/kg per relay impulse, with 75% refill efficiency. The higher energy cost switched from one speed to the other in 34 of 200 pairs. With the actual offset, the mean cost of replenishing all recorded impulses fell by 0.167 mJ/kg. At 250 ms, mean stored heat fell by 0.036 mJ/kg and the water balance rose by 44.7 ng/kg. With a 40 ms respiratory lag, the water difference reversed sign in 144 traces as the remaining costs and evaporation settled. These are model calculations for recorded impulses only.
+
+For [20 simulated landings](tests/ConductionLandingChecks.cs), we kept the initial pose fixed and applied the same offset to subsequent readings. By 450 ms all 20 relay sequences differed at 1 ms sampling. Only three totals changed. This observer cannot affect grip, flight, choices or care. It cannot explain a jump on screen.
+
+**Evidence.** [Pacific parrotlets](https://pubmed.ncbi.nlm.nih.gov/31385573/) adjust foot contact rapidly. [Lovebirds](https://pubmed.ncbi.nlm.nih.gov/40260591/) have landed on swinging perches. [Synaptic energy measurements](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [cooling in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) motivate separate accounting. [Alex’s size comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired checking a relationship in a second setting. The constants above are engineering assumptions. None of these studies measured them in an African grey foot.
+
 ## What the third pulse reveals
 
 A smaller response to a second impulse has at least two possible explanations. The nerve ending may release less transmitter. The receiving cell may still be less sensitive. In the [isolated foot model](src/PadSensitivity.cs) we can now track both separately at each of three endings. Only release enters the transmitter budget. The [relay](src/PadConduction.cs) receives the attenuated signal.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Bir milisaniyenin eksik parçası
+
+Parmak dala 10,99 ms’de değdiyse 11 ms dolduğunda ne kadar süredir orada? [Ayak modeli](biology.tr.md#parmağın-dala-ilk-değdiği-an) eskiden geçen süreyi yüz katına çıkarıyordu. Artık o son 0,01 ms’yi sayıyor.
+
+400 yapay yaklaşmada her iki hesapta da aktarım hücreleri toplam 2.289 atım üretti. Yine de 340 kayıtta atım dizisi değişti. Bu yüzden iki ayağın sinyallerini zamanlarıyla birlikte ayrı ayrı inceliyoruz. Değişiklik yalnızca duyusal gözlemi etkiliyor. Jako’nun hareketlerine ve kararlarına dokunmadık.
+
 ## 2 Ocak 2027 · Bir sözcük geri dönüyor
 
 Bir sözcük 64 karşılaşma boyunca hiç duyulmadı. O sırada ikinci bir sözcükle birlikte görülen örüntü değişti. İlk sözcük geri geldiğinde [yeni gözlemci](research.tr.md#bir-sözcükten-diğerine-aktarım) sonucu görmeden önce diğer sözcükten edindiği bilgiyi kullandı.
