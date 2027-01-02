@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Duyum mu, sıra mı
+
+Stres ve yorgunluk dizisi sürerken duyumların sırasını karıştırdık. Önceki panelin 145 sıklık yorumundan 44’ü sonraki gözlemle örtüştü. [Son iki değişimi hesaba katınca](research.tr.md#son-iki-değişim-bir-sonrakini-açıklıyorsa) panel bu 145 yorumu da yapmadı. Duyumla bağ korunduğundaysa 1.440 doğru bildirimin 1.335’i kaldı. Bu değişiklik panelin oturum içinde kanıtları nasıl değerlendirdiğiyle ilgili.
+
 ## 2 Ocak 2027 · Aynı atımlar, farklı zamanlama
 
 [Bir sinaps ne zaman enerji harcar?](biology.tr.md#sinir-ucu-yenilenirken-harcanan-enerji) Maliyetin bir kısmını salım anından kaynağın yenilendiği süreye taşıdık. 20 ayrı yapay uçuşta her ayak öncekiyle aynı sinir atımlarını aldı. Daha küçük depolar yetti ama sinir uçları son sinyalden sonra da enerjiye ihtiyaç duydu. Karşılaştırmayı canlı oturumun dışında yaptık.

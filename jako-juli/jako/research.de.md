@@ -14,6 +14,28 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn zwei frühere Veränderungen die nächste erklären
+
+In einer simulierten Folge machte die Anzeige 1.440 richtige Aussagen über Stress und Müdigkeit. Eine Vorhersage ohne den aktuellen Sinnesreiz war genauso genau. Beide hatten eine Reihenfolge gelernt.
+
+**A** bedeutet, dass sich beide Werte in dieselbe Richtung ändern. Bei **B** bleibt mindestens ein Wert gleich, bei **C** ändern sie sich gegenläufig. In der wiederholten Folge A B C A C B kann auf A sowohl B als auch C folgen. Auf C und dann A folgt immer C. Jede Folge gleicher Zeichen hat die Länge eins.
+
+Das [Sitzungsgedächtnis](src/BodyOrder.cs) vergleicht den Sinnesreiz für jedes von 21 Wertepaaren mit den neun möglichen Kombinationen der beiden vorherigen Zeichen. Beide Schätzungen beruhen auf denselben zulässigen Episoden. Bei jeder Aktualisierung verliert die betreffende Zeile 5 % ihres Gewichts. Vor der Zugabe einer halben Stimme je Ergebnis erhalten beide Zeilen dasselbe Gewicht. Bei einem neuen Übergang zählt für den Vergleich nur das letzte Zeichen. Die [Anzeige](src/CareReading.cs) hält dann die Häufigkeitsaussage zurück. Lücken unterbrechen die Folge. Die Bewertung erfolgt vor dem Lernen. Stimmung, Bewegung und Entscheidungen bleiben unberührt.
+
+**[Geänderte Reihenfolge](tests/BodyTransitionChecks.cs).** Pro Zeile gab es zwölf künstliche Durchläufe. Nach 180 Episoden werteten wir jeweils weitere 180 bei fortgesetztem Lernen aus. Angegeben sind richtige Aussagen im Verhältnis zu allen angezeigten Aussagen bei 2.160 Gelegenheiten. Ein Strich bedeutet, dass keine Aussage erschien. Die frühere Prüfung berücksichtigte bereits Ausgangslage, letzte Veränderung und Länge der Folge.
+
+| Spätere Episoden | Frühere Prüfung | Mit zwei Veränderungen |
+|---|---:|---:|
+| Folge fortsetzen | 1.440 / 1.440 | — |
+| Reize mischen, Zusammenhang beibehalten | 1.440 / 1.440 | 1.335 / 1.335 |
+| Reize mischen, Körperfolge beibehalten | 44 / 145 | — |
+| Reize mischen und A mit C vertauschen | 918 / 983 | 876 / 876 |
+| Reize und Ergebnisse getrennt mischen | 53 / 166 | 1 / 4 |
+
+Bei erhaltenem Zusammenhang entfielen 105 richtige Aussagen. Beim getrennten Mischen blieben drei Fehler. In einem weiteren Versuch stimmten die Schätzungen bei 4 Hz mit denen bei 40 Hz und vier Ablesungen pro Bild überein. Simulierte Messwerte belegen weder Ursachen noch Gefühle.
+
+Aus *The Alex Studies* stammt die Frage, was bei veränderter Darbietung erhalten bleibt. [Alex verglich Größen](https://pubmed.ncbi.nlm.nih.gov/1935007/) an neuen Beispielen. [Bei vier Tauben](https://pubmed.ncbi.nlm.nih.gov/36650396/) wurden Zeit und Rückmeldung in einer Farbfolge untersucht. Die neun Kombinationen und die Gewichtung sind Modellannahmen.
+
 ## Die Breite des Schwanzes
 
 Beim [vorigen Überflug](#wenn-eine-gerade-die-ecke-schneidet) verlangte das Rechteck um den Schwanzfächer noch einen seitlichen Schritt, obwohl die Federn schon am Kopf vorbei waren. Bei 24 Hz mit dem kurzen Intervall zuerst betrug die alte Korrektur 21,5 Pixel. Angezeigt wurden 22. Die [kleinste ganzzahlige Verschiebung](src/TailTangent.cs), bei der alle gemessenen Federstreifen frei waren, betrug 20 Pixel. Dort beginnt die Entlastung jetzt an der gezeichneten Position. Beide Teilwege müssen frei bleiben und zusammen vor und nach dem Runden in die ursprüngliche Weglänge passen.

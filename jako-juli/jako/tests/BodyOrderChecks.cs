@@ -127,22 +127,29 @@ namespace Tunek
 
         sealed class OrderResult {
             internal int All,Old,OldHits,PreviousShown,PreviousHits,Shown,Hits,Early,BackedOff;
-            internal double Cue,History;
+            internal int AfterRun,RunHits,Unseen;
+            internal double Cue,History,Transition,CueMatched;
         }
 
         // Training alternates in fixed runs. Test blocks use the same amounts
         // of each cue in a different order. Score before observing each body.
-        static string OrderReplay(int layout,int seed,int hz,int copies,OrderResult result,int width=1){
+        static string OrderReplay(int layout,int seed,int hz,int copies,OrderResult result,int width=1,int phase=-1){
             var c=new SensoryCircuit();var trace=new SensoryTrace();var b=Fresh();
             int initial=b.Seed;var decision=b.Mind.Intention;var action=b.Action;var goal=b.Target;
             var rng=new Random(seed);
-            var shuffled=Enumerable.Range(0,160).Select(i=>2*(i%2)-1).OrderBy(i=>rng.Next()).ToArray();
-            var other=Enumerable.Range(0,160).Select(i=>2*(i%2)-1).OrderBy(i=>rng.Next()).ToArray();
-            for(int n=0;n<320;n++){
-                int alternating=2*((n/width)%2)-1;
-                int label=n<160||layout==0?alternating:shuffled[n-160];
-                int sign=n<160||layout==0||layout==2?alternating:layout==1?label:layout==3?-label:other[n-160];
-                int cue=label==1?SoundCue:FaceCue;
+            // In the six-step schedule every run has length one and each
+            // sign has two possible successors. Each ordered pair has one.
+            int[] cycle={1,0,-1,1,-1,0};
+            bool three=phase>=0;
+            int block=three?180:160;
+            var labels=Enumerable.Range(0,block).Select(i=>three?i%3-1:2*(i%2)-1);
+            var shuffled=labels.OrderBy(i=>rng.Next()).ToArray();
+            var other=labels.OrderBy(i=>rng.Next()).ToArray();
+            for(int n=0;n<2*block;n++){
+                int alternating=three?cycle[(n+phase)%6]:2*((n/width)%2)-1;
+                int label=n<block||layout==0?alternating:shuffled[n-block];
+                int sign=n<block||layout==0||layout==2?alternating:layout==1?label:layout==3?-label:other[n-block];
+                int cue=label==1?SoundCue:label==0?NearCue:FaceCue;
                 b.Stress=b.Fatigue=Math.Sqrt(.5);
                 double start=3*n;
                 for(int i=0;i<=3*hz;i++){
@@ -150,10 +157,14 @@ namespace Tunek
                     for(int j=0;j<copies;j++)trace.Sample(c,now,i==hz?1<<cue:0,1);
                     if(i!=2*hz)continue;
                     var p=trace.BodyExpectation(now);
-                    if(n>=160){
+                    if(n>=block){
                         var pair=p.Coupling;var freq=pair.Frequency;var next=p.Order;
                         if(next==null||(next.Comparable&(1<<12))==0)throw new Exception("Missing transition");
                         result.Cue+=next.Cue[12].Loss(sign);result.History+=next.History[12].Loss(sign);
+                        if((next.TransitionComparable&(1<<12))==0)throw new Exception("Missing second comparison");
+                        if((next.UnseenTransition&(1<<12))!=0)result.Unseen++;
+                        result.Transition+=next.Transition[12].Loss(sign);
+                        result.CueMatched+=next.TransitionCue[12].Loss(sign);
                         result.All++;
                         var guess=freq.Majority(12);
                         bool prior=pair.First==2&&pair.Second==5&&guess.HasValue&&freq.Initial!=null&&
@@ -165,13 +176,19 @@ namespace Tunek
                             result.PreviousShown++;if(guess.Value==sign)result.PreviousHits++;
                         }
                         if((next.BackedOff&(1<<12))!=0)result.BackedOff++;
-                        if(layout==0&&((next.RunComparable&(1<<12))==0||next.Examples[12]==0||
+                        if(prior&&next.BeyondRun(12,guess.Value)){
+                            result.AfterRun++;if(guess.Value==sign)result.RunHits++;
+                        }
+                        if(!three&&layout==0&&((next.RunComparable&(1<<12))==0||next.Examples[12]==0||
                             !NearToe(next.Run[12].Loss(sign),next.Matched[12].Loss(sign))))
                             throw new Exception("Predictable block scored as new information");
                         var text=CareReading.BodyCouplingLine(p);
                         if(prior&&text.Contains("bu uzunluğa ulaşan")!=(next.Examples[12]>0))
                             throw new Exception("Wrong history in panel");
-                        if(layout==0){
+                        if(three&&layout==0&&(next.Length[12]!=1||next.Longer[12]!=0||
+                            !NearToe(next.Transition[12].Loss(sign),next.TransitionCue[12].Loss(sign))))
+                            throw new Exception("A unique successor was treated as new evidence");
+                        if(!three&&layout==0){
                             long age=(n-1)%width+1;
                             string direction=alternating*(n%width==0?-1:1)>0?"aynı yönde":"zıt yönlerde";
                             if(!text.Contains("son "+age+" gözlemde ikisi "+direction)||
@@ -181,7 +198,7 @@ namespace Tunek
                         if(shown!=(prior&&next.Confirms(12,guess.Value)))throw new Exception("Panel mismatch");
                         if(shown){
                             result.Shown++;if(guess.Value==sign)result.Hits++;
-                            if(n<180)result.Early++;
+                            if(n<block+20)result.Early++;
                         }
                     }
                     trace.Prepare(now,.7);trace.Selected(2,now,b);
@@ -190,13 +207,14 @@ namespace Tunek
                 b.Stress=Math.Sqrt(.5-.18*first);b.Fatigue=Math.Sqrt(.5-.18*first*sign);
                 for(int j=0;j<copies;j++)trace.Outcome(c,2,start+3,0,1,0,b);
             }
-            if(!c.Valid()||c.Affect.Episodes!=320||c.Affect.Tone!=0||c.Affect.Activation!=0||
+            if(!c.Valid()||c.Affect.Episodes!=2*block||c.Affect.Tone!=0||c.Affect.Activation!=0||
                 b.Seed!=initial||b.Mind.Intention!=decision||b.Action!=action||b.Target!=goal||c.Consequences.Any(x=>x!=0))
                 throw new Exception("Order comparison changed existing state");
             string xml=BodyXml(c.Affect.Body);
             trace.Clear();
-            trace.Sample(c,961,0,1);trace.Sample(c,961.2,1<<SoundCue,1);trace.Sample(c,961.4,0,1);
-            if(trace.BodyExpectation(961.4).Order!=null||BodyXml(c.Affect.Body)!=xml)
+            double restart=6*block+1;
+            trace.Sample(c,restart,0,1);trace.Sample(c,restart+.2,1<<SoundCue,1);trace.Sample(c,restart+.4,0,1);
+            if(trace.BodyExpectation(restart+.4).Order!=null||BodyXml(c.Affect.Body)!=xml)
                 throw new Exception("Session history crossed a break");
             return xml;
         }
@@ -225,6 +243,7 @@ namespace Tunek
         }
 
         static void BodyOrderChecks(){
+            TransitionChecks();
             BodyRunChecks();
             OrderClockChecks();
             var slow=new OrderResult();var fast=new OrderResult();

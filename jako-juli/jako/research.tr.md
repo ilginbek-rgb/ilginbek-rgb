@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Son iki değişim bir sonrakini açıklıyorsa
+
+Yapay bir dizide panel stres ve yorgunluğun değişimi hakkında 1.440 doğru bildirim verdi. O anki duyumu hiç kullanmayan bir tahmin de aynı başarıyı gösterdi. İkisi de sırayı öğrenmişti.
+
+İki değer aynı yönde değiştiğinde **A**, en az biri sabit kaldığında **B**, zıt yönlerde değiştiğinde **C** diyelim. A B C A C B dizisi tekrarlandığında A’dan sonra hem B hem C gelebilir. Ama C ve ardından A geldiyse sonraki işaret hep C olur. Her işaret yalnızca bir gözlem sürer.
+
+[Oturum belleği](src/BodyOrder.cs) artık 21 ölçüm çiftinin her birinde duyumun tahminini önceki iki işaretin dokuz olası sırasıyla karşılaştırıyor. İki hesap aynı koşulları sağlayan gözlemleri kullanıyor. Güncellenen satırın eski ağırlığı %5 azalıyor. Her sonuca yarım oy eklemeden önce satırların ağırlıklarını eşitliyoruz. İlk kez karşılaşılan bir geçişte karşılaştırma yalnızca son işarete dayanıyor ve [panel](src/CareReading.cs) sıklık yorumu yapmıyor. Eksik veri diziyi kesiyor. Tahminleri yeni sonucu öğrenmeden önce puanlıyoruz. Bu karşılaştırma ruh hâlini, hareketi veya kararları etkilemiyor.
+
+**[Sıra değişince](tests/BodyTransitionChecks.cs).** Her satır için 12 yapay denemede ilk 180 gözlemden sonra öğrenme sürerken sonraki 180 gözlemi puanladık. Sayılar 2.160 fırsatta doğru bildirim sayısını ve toplam bildirim sayısını gösteriyor. Çizgi, bildirim yapılmadığı anlamına geliyor. Önceki kontrol başlangıç durumunu, son değişimi ve aynı işaretin kaç gözlem sürdüğünü zaten hesaba katıyordu.
+
+| Sonraki gözlemler | Önceki kontrol | İki değişimle |
+|---|---:|---:|
+| Aynı dizi sürdü | 1.440 / 1.440 | — |
+| Duyumlar karıştı, bağ korundu | 1.440 / 1.440 | 1.335 / 1.335 |
+| Duyumlar karıştı, beden dizisi korundu | 44 / 145 | — |
+| Duyumlar karıştı, A ve C yer değiştirdi | 918 / 983 | 876 / 876 |
+| Duyumlar ve sonuçlar ayrı ayrı karıştı | 53 / 166 | 1 / 4 |
+
+Bağ korunduğunda ek karşılaştırma 105 doğru bildirimi de eledi. Bağımsız karıştırmada üç yanlış kaldı. Ayrı bir denemede 4 Hz’deki tahminlerle 40 Hz’de her kareyi dört kez okuduğumuzdaki tahminler aynıydı. Yapay ölçümler neden sonuç ilişkisini veya bir kuşun ne hissettiğini kanıtlamıyor.
+
+*The Alex Studies* farklı sunumlarda neyin korunduğunu sormamıza yol açtı. [Alex’in göreli büyüklük çalışmasında](https://pubmed.ncbi.nlm.nih.gov/1935007/) yeni örnekler kullanıldı. [Dört güvercinle yapılan çalışmada](https://pubmed.ncbi.nlm.nih.gov/36650396/) renk dizisinde zamanın ve geri bildirimin etkisi incelendi. Dokuz olasılık ve ağırlıklandırma bizim model seçimlerimiz.
+
 ## Kuyruğun genişliği
 
 [Önceki geçişte](#doğru-çizgi-köşeyi-kestiğinde) kuyruk tüyleri başı geçmiş olsa bile kuyruğu çevreleyen dikdörtgen gövdeyi biraz daha yana itiyordu. Kısa aralıkla başlayan 24 Hz örneğinde eski düzeltme 21,5 pikseldi. Ekrana 22 piksel olarak yansıyordu. Ölçülen bütün tüy şeritlerini kurtaran [en küçük tam piksel kayması](src/TailTangent.cs) ise 20 pikseldi. Böylece temas çözülürken hesap ve çizim aynı noktadan başlıyor. İki yol parçası da engellerden uzak kalmalı ve toplamları yuvarlamadan önce de sonra da ilk yol uzunluğunu aşmamalı.

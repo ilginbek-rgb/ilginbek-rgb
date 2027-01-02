@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Der Reiz oder die Reihenfolge
+
+Wir mischten die Reize und ließen die simulierte Folge von Stress und Müdigkeit weiterlaufen. Die bisherige Anzeige machte 145 Häufigkeitsaussagen. Nur 44 trafen auf die nächste Beobachtung zu. [Mit den beiden vorherigen Veränderungen](research.de.md#wenn-zwei-frühere-veränderungen-die-nächste-erklären) entfielen alle 145. Blieb die Beziehung zum Reiz beim Mischen erhalten, blieben 1.335 von 1.440 richtigen Aussagen übrig. Das betrifft die Bewertung der Hinweise während einer Sitzung.
+
 ## 2. Januar 2027 · Energiebedarf nach dem letzten Impuls
 
 [Wann verbraucht eine Synapse Energie?](biology.de.md#wann-die-erholung-energie-kostet) Wir haben einen Teil der Kosten von der Freisetzung auf die Zeit des Wiederauffüllens verlegt. In 20 simulierten Flügen erhielt jeder Fuß dieselben Impulse wie zuvor. Kleinere Reserven reichten aus und die Endigungen brauchten nach dem letzten Signal weiter Energie. Die Auswertung läuft getrennt von der laufenden Sitzung.

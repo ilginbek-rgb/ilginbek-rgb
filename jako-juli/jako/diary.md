@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The cue or the sequence
+
+We shuffled the cues while the simulated stress and fatigue pattern continued. The old panel still made 145 frequency statements. Only 44 matched the next observation. [Using the two preceding changes](research.md#when-two-earlier-changes-explain-the-next-one) withheld all 145. When the cue relationship survived a shuffle, the panel retained 1,335 of 1,440 correct statements. This changes how the panel weighs evidence during a session.
+
 ## 2 January 2027 · Same pulses, different timing
 
 [When should a synapse spend energy?](biology.md#when-recovery-costs-energy) We moved one part of the cost from the moment of release to the time it took to restore the supply. In 20 isolated flights each foot received the same impulses as before. The reserves could be smaller, yet the endings still needed energy after the last signal. This comparison runs outside the live session.

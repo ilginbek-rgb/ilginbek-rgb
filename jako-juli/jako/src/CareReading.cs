@@ -506,8 +506,12 @@ namespace Tunek
                 return line+"\nSıklık açısından duyumun, başlangıçtaki beden durumuna ek bilgi sağladığı henüz doğrulanmadı.";
             if(order!=null&&!order.BeyondPrevious(index,sign.Value))
                 return line+"\nBu duyumun sıklık tahmini, önceki bedensel değişime göre henüz belirgin bir üstünlük göstermedi.";
-            if(order!=null&&!order.Confirms(index,sign.Value))
+            if(order!=null&&!order.BeyondRun(index,sign.Value))
                 return line+"\nDuyumun, bedensel örüntünün kaç kez yinelendiğinden daha iyi bir ipucu olduğu henüz doğrulanmadı.";
+            if(order!=null&&((order.TransitionComparable&(1<<index))==0||(order.UnseenTransition&(1<<index))!=0))
+                return line+"\nÖnceki iki bedensel değişimle karşılaştırmak için yeterli gözlem yok.";
+            if(order!=null&&!order.Confirms(index,sign.Value))
+                return line+"\nÖnceki iki bedensel değişimi hesaba katınca bu duyumun ek bilgi sağladığı henüz doğrulanmadı.";
             string note=order==null?" (sıra etkisi bilinmiyor)":
                 (order.BackedOff&(1<<index))!=0?" (bu uzunlukta karşılaştırma yok)":"";
             return line+"\nYakın geçmişte daha sık görülen durum"+note+" · "+

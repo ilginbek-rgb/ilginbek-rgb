@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When two earlier changes explain the next one
+
+In a simulated sequence the panel made 1,440 correct statements about changes in stress and fatigue. A predictor that never received the current cue was just as accurate. Both had learned a schedule.
+
+We labelled each episode **A** when both readings changed in the same direction, **B** when at least one stayed still and **C** when they changed in opposite directions. Repeat A B C A C B. After A alone, either B or C can follow. After C then A, the next sign is C. Every run lasts one episode.
+
+[Session memory](src/BodyOrder.cs) now compares the cue with the nine possible ordered pairs of earlier signs for each of 21 pairs of readings. The estimates use the same eligible episodes. Each update discounts the relevant row by 5%. Before adding half a vote per outcome we scale the two rows to the same weight. On the first occurrence of a transition the comparison uses the last sign alone and the [panel](src/CareReading.cs) withholds the frequency statement. A gap breaks the sequence. Predictions are scored before updating either row. The comparison has no path to mood, motion or choices.
+
+**[Changing the order](tests/BodyTransitionChecks.cs).** In 12 synthetic runs per row we trained for 180 episodes and scored the next 180 while learning continued. The counts show correct statements divided by all statements made, out of 2,160 opportunities. A dash means no statement. The earlier check already accounted for the starting state, last change and run length.
+
+| Later episodes | Earlier check | With two changes |
+|---|---:|---:|
+| Continue the schedule | 1,440 / 1,440 | — |
+| Shuffle cues, preserve the relationship | 1,440 / 1,440 | 1,335 / 1,335 |
+| Shuffle cues, preserve the body schedule | 44 / 145 | — |
+| Shuffle cues and swap A with C | 918 / 983 | 876 / 876 |
+| Shuffle cues and outcomes separately | 53 / 166 | 1 / 4 |
+
+The extra comparison withheld 105 correct statements when the relationship survived. Three errors remained under independent shuffles. The estimates at 4 Hz matched those at 40 Hz with four reads per frame in a separate replay. These are simulated indicators. They cannot establish cause or feelings.
+
+*The Alex Studies* motivated asking what survives a change of presentation. [Alex’s relative-size task](https://pubmed.ncbi.nlm.nih.gov/1935007/) used novel examples. [A study in four pigeons](https://pubmed.ncbi.nlm.nih.gov/36650396/) examined timing and feedback in a colour sequence. The nine histories and discount rate here are engineering choices.
+
 ## The width of the tail
 
 In the [previous crossing](#when-a-straight-line-cuts-a-corner), the tail had already cleared the head but the box enclosing the fan still demanded a sideways step. In the short-first 24 Hz example, the old correction was 21.5 px, displayed as 22. The [nearest whole shift](src/TailTangent.cs) clearing every measured feather strip was 20 px. Starting the release there aligns the correction with what was drawn. The shorter slide still has to clear every surface on both legs and fit within the original travel allowance before and after rounding.
