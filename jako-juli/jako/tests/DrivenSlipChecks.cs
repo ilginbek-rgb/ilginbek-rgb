@@ -117,6 +117,7 @@ namespace Tunek
             ContactLimits();
             ContactReference();
             ContactRefillChecks();
+            ContactTailChecks();
             OnsetChecks();
             SlidingHeatChecks();
             ImpactHeatChecks();

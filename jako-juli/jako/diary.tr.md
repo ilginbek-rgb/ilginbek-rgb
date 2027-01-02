@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Hâlâ yolda olan bir sinyal
+
+Duyu hücreleri son sinyallerini gönderdiğinde [256 yapay temasta](biology.tr.md#parmaktan-çıkan-son-sinyalden-sonra) toplam 341 sinyal hâlâ yoldaydı. İletimin devamı ve toparlanma hesaba katılınca 111 temasta gereken başlangıç rezervi arttı. Hangi yaklaşımın daha çok enerji rezervi gerektirdiği bazen örnekleme anına bağlıydı.
+
 ## 2 Ocak 2027 · Beşinci ses
 
 Beş gözlemde bir geri gelen zayıf bir ipucunun izi eskiden yeterince birikemiyordu. Bağlantı sabitken ipucu [32 yapay dizinin hepsinde](research.tr.md#aynı-ipucu-yeniden-geldiğinde) tahmini iyileştirdi. Bağlantı tersine dönünce ilk 100 tahmindeki ortalama hata karesi, ipucunu kullanmayan tahminin yaklaşık iki katıydı.

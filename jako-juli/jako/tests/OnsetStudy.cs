@@ -114,12 +114,14 @@ namespace Tunek
             // Use 128 for the denser independent midpoint grid.
             const int FineCount=32;
             readonly Grid[] grids={new Grid(1),new Grid(8),new Grid(FineCount)};
+            readonly ContactTailStudy[] tails={new ContactTailStudy(1),new ContactTailStudy(8)};
             int total,earlier,example;
             double shift,widest;
             double[] best;
             internal void Note(int k,Impact planned,Impact observed,double time,double corrected,double phase,
                 double patch,int samples,double gain,Power power){
                 var before=new Motion(planned,0);var after=new Motion(observed,0);
+                foreach(var tail in tails)tail.Note(k,before,after,time,corrected,phase,patch,samples,gain,power);
                 total++;shift+=Math.Abs(time-corrected);
                 if(corrected<time)earlier++;
                 Func<Motion,double,double,Account> play=(motion,t,p)=>
@@ -141,6 +143,7 @@ namespace Tunek
                 }
             }
             internal void Report(double acceleration){
+                foreach(var tail in tails)tail.Report(acceleration);
                 Console.WriteLine("    Onset a {0} n {1} earlier {2} mean us {3:F4} example {4} time us timing min/max/mean full single/mean/min/max uJ/kg {5}",
                     acceleration,total,earlier,1000*shift/total,example,string.Join(" ",best));
                 foreach(var grid in grids)grid.Report(total);

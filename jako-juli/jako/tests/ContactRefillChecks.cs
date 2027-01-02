@@ -12,11 +12,11 @@ namespace Tunek
     {
         static Record.RecoveryAccount RecoveryBill(Record contact,Power law,double share,
             int side=0,Source source=Source.Combined,bool mechanical=false,
-            HeatWaterBalance.SensoryReserve supply=null,double releaseJ=ReserveUnit){
+            HeatWaterBalance.SensoryReserve supply=null,double releaseJ=ReserveUnit,int afterInputMs=0){
             var flux=SensoryFlux();flux.EvaporationMgPerSec=null;
             flux.SkinMgPerSec=flux.RespiratoryMgPerSec=.125;
             return contact.Account(source,side,flux,.5,4,.5,ReserveUnit,ReserveUnit,.5*ReserveUnit,
-                releaseJ,supply??shearSupply,shearLag,law,share,mechanical?.25:0,mechanical);
+                releaseJ,supply??shearSupply,shearLag,law,share,mechanical?.25:0,mechanical,afterInputMs);
         }
 
         // Reconstruct from arrival times alone. An arrival at s adds

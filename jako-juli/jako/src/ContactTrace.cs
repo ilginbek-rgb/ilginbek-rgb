@@ -10,7 +10,7 @@ namespace Tunek
             // A detached contact on one foot. The pressure sites and the
             // two traction pathways each have six private endings. Sharing
             // starts only at the metabolic account, after transmission.
-            internal sealed class ContactTrace {
+            internal sealed partial class ContactTrace {
                 internal enum Source { Pressure, Traction, Combined }
                 readonly ShearTrace low,high,strain,rate;
                 readonly ObliqueContact.DrivenSlip slip;
@@ -91,6 +91,9 @@ namespace Tunek
                     // This future work has not drawn down the energy store
                     // or heated the foot. It covers only observed releases.
                     internal readonly double PendingJ;
+                    // The releases and relay spikes resulting from these
+                    // impulses have not been priced in PendingJ.
+                    internal long InTransit {get{return Balance.Signals.Emissions-Balance.Signals.Arrivals;}}
                     internal RecoveryAccount(FootBalance balance,double pending){
                         Balance=balance;PendingJ=pending;
                     }
@@ -108,16 +111,22 @@ namespace Tunek
                 internal RecoveryAccount Account(Source source,int foot,BodyFlux other,double baseline,
                     double energy,double water,double emit,double arrival,double relay,double releaseJ,
                     SensoryReserve total,RespiratoryLag respiratory,RefillPower power,double recoveryShare,
-                    double heatShare=0,bool includeImpactHeat=false){
+                    double heatShare=0,bool includeImpactHeat=false,int afterInputMs=0){
+                    if(afterInputMs<0)throw new ArgumentOutOfRangeException("afterInputMs");
                     if(foot<0||foot>1)throw new ArgumentOutOfRangeException("foot");
                     if(!(recoveryShare>=0&&recoveryShare<=1))throw new ArgumentOutOfRangeException("recoveryShare");
                     if(!(heatShare>=0&&heatShare<=1))throw new ArgumentOutOfRangeException("heatShare");
+                    // An optional projection, starting from the same
+                    // recorded end on each call. Replay the entire supply
+                    // history so power and respiratory lag never restart.
+                    var tail=afterInputMs>0?new QuietTail(this,source):null;
                     // The caller excludes the selected inputs from the
                     // background dry flow. Sliding has its own fraction.
                     // Neither source is fuel or obligatory evaporation.
                     // An unknown net dry rate stays unknown.
                     Func<long,BodyFlux> environment=null;
                     if(heatShare>0||includeImpactHeat)environment=tick=>{
+                        if(tick>Window)return other;
                         int t=(int)tick;
                         var flux=other;
                         double heat=heatShare>0?heatShare*(SlidingLoss(t)-SlidingLoss(t-1)):0;
@@ -131,17 +140,18 @@ namespace Tunek
                     Func<long,int,double,double> work=null;
                     if(recoveryShare>0&&releaseJ>0)work=(tick,side,weight)=>{
                         if(side!=foot)return weight;
-                        int t=(int)tick;
-                        double units=weight+recoveryShare*(Missing(t-1,source)-Missing(t,source));
+                        double difference=tick>Window?tail.PreviousUnits-tail.MissingUnits:
+                            Missing((int)tick-1,source)-Missing((int)tick,source);
+                        double units=weight+recoveryShare*difference;
                         if(units < -1e-10)throw new InvalidOperationException("Negative contact refill");
                         return Math.Max(0,units);
                     };
-                    var balance=AdvanceFootEvents(0,Window,null,other,baseline,energy,water,emit,arrival,relay,
+                    var balance=AdvanceFootEvents(0,Window+(long)afterInputMs,null,other,baseline,energy,water,emit,arrival,relay,
                         total,.5,environment,respiratory,releaseJ,(tick,side)=>
-                            side==foot?Read((int)tick,source):new Traffic(),
+                            side!=foot?new Traffic():tick<=Window?Read((int)tick,source):tail.Advance(),
                         releaseWork:work,availablePower:new RefillPower.Replay(power,foot));
                     if(balance==null)return null;
-                    double due=recoveryShare*Missing(Window,source);
+                    double due=recoveryShare*(tail==null?Missing(Window,source):tail.MissingUnits);
                     return new RecoveryAccount(balance,Finite(due*releaseJ).Value);
                 }
             }

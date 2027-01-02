@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="912" height="366" viewBox="0 0 912 366" role="img" aria-labelledby="title detail">
+  <title id="title">When does the correction point the other way?</title>
+  <desc id="detail">In 128 synthetic landing pairs, count the sign reversals of the correction from the last emission to each later reading. Stored heat and minimum opening reserve change direction less often than water and metabolic input in this example.</desc>
+  <rect width="912" height="366" rx="14" fill="#f7f6f1"/>
+  <g font-family="system-ui, sans-serif" fill="#183347" font-size="21">
+    <text x="34" y="46" font-weight="700">n = 128</text>
+    <text x="244" y="46" text-anchor="middle" font-weight="600">+32 ms</text>
+    <text x="498" y="46" text-anchor="middle" font-weight="600">+128 ms</text>
+    <text x="752" y="46" text-anchor="middle" font-weight="600">+512 ms</text>
+    <path d="M28 66H884" stroke="#bccbcf"/>
+    <text x="56" y="107" font-size="24" font-weight="700" fill="#6f546b">R</text>
+    <rect x="129" y="87" width="176" height="23" rx="2" fill="#e1e6e5"/>
+    <rect x="129" y="87" width="1.375" height="23" fill="#6f546b"/>
+    <text x="348" y="106" text-anchor="end">1</text>
+    <rect x="383" y="87" width="176" height="23" rx="2" fill="#e1e6e5"/>
+    <rect x="383" y="87" width="1.375" height="23" fill="#6f546b"/>
+    <text x="602" y="106" text-anchor="end">1</text>
+    <rect x="637" y="87" width="176" height="23" rx="2" fill="#e1e6e5"/>
+    <rect x="637" y="87" width="1.375" height="23" fill="#6f546b"/>
+    <text x="856" y="106" text-anchor="end">1</text>
+    <text x="56" y="174" font-size="24" font-weight="700" fill="#86561a">M</text>
+    <rect x="129" y="154" width="176" height="23" rx="2" fill="#e1e6e5"/>
+    <rect x="129" y="154" width="33" height="23" fill="#ab711d"/>
+    <text x="348" y="173" text-anchor="end">24</text>
+    <rect x="383" y="154" width="176" height="23" rx="2" fill="#e1e6e5"/>
+    <rect x="383" y="154" width="61.875" height="23" fill="#ab711d"/>
+    <text x="602" y="173" text-anchor="end">45</text>
+    <rect x="637" y="154" width="176" height="23" rx="2" fill="#e1e6e5"/>
+    <rect x="637" y="154" width="60.5" height="23" fill="#ab711d"/>
+    <text x="856" y="173" text-anchor="end">44</text>
+    <text x="56" y="241" font-size="24" font-weight="700" fill="#af4637">H</text>
+    <rect x="129" y="221" width="176" height="23" rx="2" fill="#e1e6e5"/>
+    <rect x="129" y="221" width="8.25" height="23" fill="#af4637"/>
+    <text x="348" y="240" text-anchor="end">6</text>
+    <rect x="383" y="221" width="176" height="23" rx="2" fill="#e1e6e5"/>
+    <rect x="383" y="221" width="13.75" height="23" fill="#af4637"/>
+    <text x="602" y="240" text-anchor="end">10</text>
+    <rect x="637" y="221" width="176" height="23" rx="2" fill="#e1e6e5"/>
+    <rect x="637" y="221" width="11" height="23" fill="#af4637"/>
+    <text x="856" y="240" text-anchor="end">8</text>
+    <text x="56" y="308" font-size="24" font-weight="700" fill="#1b7282">W</text>
+    <rect x="129" y="288" width="176" height="23" rx="2" fill="#e1e6e5"/>
+    <rect x="129" y="288" width="39.875" height="23" fill="#1b7282"/>
+    <text x="348" y="307" text-anchor="end">29</text>
+    <rect x="383" y="288" width="176" height="23" rx="2" fill="#e1e6e5"/>
+    <rect x="383" y="288" width="130.625" height="23" fill="#1b7282"/>
+    <text x="602" y="307" text-anchor="end">95</text>
+    <rect x="637" y="288" width="176" height="23" rx="2" fill="#e1e6e5"/>
+    <rect x="637" y="288" width="111.375" height="23" fill="#1b7282"/>
+    <text x="856" y="307" text-anchor="end">81</text>
+  </g>
+</svg>

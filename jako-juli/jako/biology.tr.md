@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Parmaktan çıkan son sinyalden sonra
+
+Son duyu hücresi sinyalini gönderdi. Geriye ne kadar iş kaldı? Simülasyondaki 256 temasın 233’ünde sinir uçlarına doğru hâlâ sinyaller ilerliyordu. Hesabı sürdürünce **111 temasta** başlangıç için hesaplanan en düşük enerji rezervi yükseldi. 167 temasta iletim zincirindeki bir sonraki hücre bu andan sonra sinyal üretti.
+
+[Hesabı sürdürürken](src/ContactTail.cs) 24 sinir ucunun her birini ayrı kopyalıyoruz. Yoldaki sinyalleri, iletici madde açığını ve önceki etkinliğin izini koruyoruz. Duyu hücrelerine yeni akım gelmese ve mekanik ısı eklenmese bile yoldaki sinyaller ulaşıp sonraki hücreleri uyarabiliyor. [Beden hesabı](src/ContactTrace.cs) enerji desteğini ve gecikmeli buharlaşmayı kaldığı yerden sürdürüyor. İletici madde salımının enerji maliyetini eksilen miktar yenilenirken hesaba katıyoruz. Henüz ulaşmamış sinyallerin maliyeti önceki salımların yenilenme giderine dahil değil.
+
+**Biraz daha bekleyince karşılaştırma değişir mi?** Hareketli bir dala [ilk tahminle ve düzeltilmiş girişle yaklaşımı](tests/OnsetStudy.cs) karşılaştırdık. 4 ve 16 m/s² ivme için 64’er çift kullandık. Düzeltme, iki giriş hızını, temas anını ve dalın hangi noktasına temas edildiğini değiştiriyor. Her çift için iki temasın da bittiği ve duyu hücrelerinin son sinyallerini göndermiş olduğu ilk milisaniyeyi bulduk. Bu anı ancak sonradan belirleyebildik.
+
+![128 çiftte su dengesine ilişkin düzeltmenin işareti 32, 128 ve 512 milisaniye sonra sırasıyla 29, 95 ve 81 çiftte değişti.](contact-tail.svg)
+
+Çubuklar, düzeltilmiş yaklaşım ile ilk tahmin arasındaki farkın başlangıç ölçümüne göre ters işarete geçtiği çiftleri sayıyor. **R** gerekli en düşük başlangıç rezervini, **M** metabolik enerjiyi, **H** depolanan ısıyı, **W** net su değişimini gösteriyor. İki farkın da mutlak değeri 10⁻¹⁰ J/kg veya mg/kg üzerinde olmalı. W’deki işaret değişimi hangi yaklaşımda daha çok su kaldığını gösterir. Buradan susuzluk tanısı çıkarılamaz.
+
+4 m/s² ivmede 134 numaralı çiftin rezerv farkı 32 ms içinde +152’den −399 µJ/kg’a geçti. Sonuç örnekleme anına duyarlı. [Sekiz farklı zaman kaymasını](tests/ContactTailStudy.cs) her iki yaklaşıma birlikte uyguladık. 512 ms sonunda 18 çiftte en az bir kez rezerv farkı tersine döndü. Bu durumun sekiz ölçümde de tekrarlandığı bir çift olmadı. Su için aynı sayılar 123 ve 24 oldu.
+
+**Kontroller ve sınırlar.** Teması 250 ms’lik kayıt aralığının sonuna kaydırıp hesabı oradan sürdürdük. Fazladan geçen dinlenme süresini çıkardığımızda sonuçlar kesintisiz hesapla uyuştu. [Ayrı kontroller](tests/ContactTailChecks.cs) 30 ms’ye kadar iletim gecikmelerini, iki ayağı, salım maliyetinin üç farklı zamanlamasını ve devamına enerjinin yetmediği durumu kapsıyor.
+
+[Afrika grisi ölçümleri](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=2) günlük su tüketimini ele alıyor. Başka çalışmalarda [Avustralya papağanlarının sıcakta buharlaşmayla kaybettiği su](https://pubmed.ncbi.nlm.nih.gov/29440360/), [Pasifik papağancıklarının inişte dalı kavrayışı](https://elifesciences.org/articles/46415) ve [hipokampustaki sinapslarda keseciklerin geri dönüşümü için gereken enerji](https://pmc.ncbi.nlm.nih.gov/articles/PMC4566209/) incelendi. Buradaki 2–4 ms iletim gecikmesi, solunumla buharlaşmada 40 ms gecikme ve enerji maliyetleri model varsayımları. Bu ayrı hesap uçuşa ve kavramaya komut vermiyor.
+
 ## Aynı iniş farklı örnekleme anları
 
 Parmak dala iki ölçüm arasında değiyor. **119 numaralı örnekte** dalın ivme büyüklüğü 4 m/s² iken temas beklenenden 115 µs erken gerçekleşti. Yalnızca zamanı düzeltince ayakta gereken en düşük başlangıç rezervi ortalama 2 µJ/kg azaldı. Tek tek ölçümlerde ise değişim −1.214 ile +1.177 µJ/kg arasındaydı.

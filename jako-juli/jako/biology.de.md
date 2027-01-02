@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Nach dem letzten Impuls aus der Zehe
+
+Der letzte Rezeptor feuert. Wie viel Arbeit bleibt übrig? Bei 233 von 256 simulierten Kontakten waren noch Impulse zu den Nervenendigungen unterwegs. Bei **111 Kontakten** erhöhte die weitere Rechnung die erforderliche Anfangsreserve an Energie. In 167 Fällen feuerte noch eine nachgeschaltete Zelle.
+
+Die [Fortsetzung](src/ContactTail.cs) kopiert alle 24 Nervenendigungen. Jede behält ihre unterwegs befindlichen Impulse, ihren Transmittermangel und ihre jüngste Aktivität. Auch ohne weiteren Rezeptorstrom oder mechanische Wärme können noch Impulse eintreffen und nachgeschaltete Zellen anregen. Die [Körperbilanz](src/ContactTrace.cs) führt die bisherige Energieversorgung und die verzögerte Verdunstung fort. Die Kosten einer Freisetzung fallen beim Wiederauffüllen an. Die noch ausstehenden Kosten früherer Freisetzungen enthalten keine Impulse, die erst eintreffen werden.
+
+**Ändert eine spätere Ablesung den Vergleich?** Für 4 und 16 m/s² verglichen wir je 64 [Paare von Anflügen](tests/OnsetStudy.cs) auf einen bewegten Ast. Die Korrektur betrifft beide Eintrittsgeschwindigkeiten, den Kontaktzeitpunkt und die berührte Stelle am Holz. Für jedes Paar bestimmten wir im Rückblick die erste Millisekunde, in der beide Kontakte beendet waren und alle Rezeptoren zum letzten Mal gefeuert hatten.
+
+![Bei 128 Paaren wechselte die Korrektur der Wasserbilanz nach 32, 128 und 512 ms in 29, 95 und 81 Fällen das Vorzeichen.](contact-tail.svg)
+
+Die Balken zählen Paare, bei denen die Korrektur gegenüber dem Schnittzeitpunkt das Vorzeichen wechselte. **R** steht für die minimale Anfangsreserve, **M** für Stoffwechselenergie, **H** für gespeicherte Wärme und **W** für die Wasserbilanz. Beide Beträge mussten über 10⁻¹⁰ J/kg oder mg/kg liegen. Ein Wechsel bei W zeigt, welcher Anflug mehr Wasser übrig ließ. Daraus lässt sich kein Flüssigkeitsmangel ableiten.
+
+Bei Paar 134 mit 4 m/s² wechselte die Korrektur der Reserve innerhalb von 32 ms von +152 auf −399 µJ/kg. Das Ergebnis hängt vom Abtastzeitpunkt ab. [Bei acht gemeinsamen Zeitversätzen](tests/ContactTailStudy.cs) zeigten 18 Paare nach 512 ms mindestens einmal eine solche Umkehr und kein Paar bei jedem Versatz. Beim Wasser waren es 123 und 24.
+
+**Prüfung und Grenzen.** Wir verschoben die Aufzeichnungen an den Rand des 250-ms-Fensters und rechneten von dort weiter. Nach Abzug der zusätzlichen Ruhezeit stimmten die Ergebnisse mit der ununterbrochenen Rechnung überein. [Weitere Prüfungen](tests/ContactTailChecks.cs) decken Laufzeiten bis 30 ms, beide Füße, drei Zeitpläne für die Kosten der Freisetzung und eine zu kleine Reserve für die Fortsetzung ab.
+
+[Messungen an Graupapageien](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=2) betreffen die tägliche Wasseraufnahme. Andere Studien untersuchten [Verdunstung bei australischen Papageien unter Hitze](https://pubmed.ncbi.nlm.nih.gov/29440360/), [den Griff kleiner Papageien bei der Landung](https://elifesciences.org/articles/46415) und [den Energiebedarf beim Recycling synaptischer Vesikel im Hippocampus](https://pmc.ncbi.nlm.nih.gov/articles/PMC4566209/). Die Laufzeiten von 2–4 ms, die Verzögerung von 40 ms bei der Verdunstung über die Atmung und die Energiekosten sind Modellannahmen. Die Rechnung beeinflusst weder Flug noch Griff.
+
 ## Eine Landung mit verschiedenen Abtastzeiten
 
 Die Zehe trifft zwischen zwei Messungen auf den Ast. In Beispiel **119** bei 4 m/s² lag der Kontakt 115 µs früher als erwartet. Allein diese Zeitkorrektur veränderte die geschätzte Mindestreserve im Mittel um −2 µJ/kg. Je nach Lage des Abtastrasters reichte die Änderung von −1.214 bis +1.177 µJ/kg.

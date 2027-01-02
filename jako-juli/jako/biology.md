@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## After the last impulse leaves the toe
+
+How much work remains once the toe stops sending new impulses? In 233 of 256 synthetic contacts, impulses were still travelling to the terminals. In **111 contacts**, finishing the calculation raised the minimum energy reserve needed at the start. In 167, a relay cell fired after the cut.
+
+The [continuation](src/ContactTail.cs) copies all 24 endings. Each keeps its own queue, transmitter deficit and recent activity. With no further receptor current or mechanical heat, earlier impulses can still arrive and drive the relays. The [body calculation](src/ContactTrace.cs) carries forward the same power supply and delayed evaporation. It prices a new release as its terminal recovers. The cost of restoring earlier releases excludes signals still in transit.
+
+**Can a late reading change the comparison?** We paired the [original and revised approaches](tests/OnsetStudy.cs) to a moving branch. Each of two accelerations, 4 and 16 m/s², supplied 64 pairs. The revision changes the two entry speeds, contact time and patch of wood. For each pair we found the first millisecond by which both contacts and all receptor firing had ended. We could locate that point only in retrospect.
+
+![Out of 128 pairs the revised minus original difference in net water change reversed sign in 29, 95 and 81 pairs at 32, 128 and 512 ms after the cut.](contact-tail.svg)
+
+Each bar counts pairs where the correction pointed the other way compared with the cut. **R** is minimum starting reserve, **M** metabolic energy, **H** stored heat and **W** net water change. We required opposite signs with both magnitudes above 10⁻¹⁰ J/kg or mg/kg. A reversal in W says which approach left more water. It does not show dehydration.
+
+In pair 134 at 4 m/s² the reserve correction went from +152 to −399 µJ/kg within 32 ms. That result depends on the clock. [Repeating the comparison](tests/ContactTailStudy.cs) with eight shared offsets, 18 pairs showed a reserve reversal at 512 ms at least once and none at every offset. For water those counts were 123 and 24.
+
+**Checks and limits.** Moving each recording to the edge of the 250 ms window and continuing it reproduced the uninterrupted history after removing the extra resting interval. [Separate checks](tests/ContactTailChecks.cs) cover delays up to 30 ms, both feet, three schedules for release costs and a reserve that runs out during the projection.
+
+[African grey data](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=2) cover daily water intake. [Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) were studied for evaporation under heat stress, [Pacific parrotlets](https://elifesciences.org/articles/46415) for gripping at touchdown and [hippocampal synapses](https://pmc.ncbi.nlm.nih.gov/articles/PMC4566209/) for the energy cost of vesicle recycling. The 2–4 ms delays, 40 ms respiratory lag and prices here are assumptions. This isolated calculation sends no signal to flight or grip control.
+
 ## One landing on different clocks
 
 A toe touches wood between two readings. In example **119** at 4 m/s², bringing contact forward by 115 µs made the estimated minimum reserve rise at some clock offsets and fall at others. Its mean change was −2 µJ/kg. At individual offsets the change ranged from −1,214 to +1,177 µJ/kg.

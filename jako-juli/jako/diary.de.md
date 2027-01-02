@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Ein Impuls ist noch unterwegs
+
+Nach dem letzten Rezeptorimpuls waren bei [256 simulierten Kontakten](biology.de.md#nach-dem-letzten-impuls-aus-der-zehe) insgesamt noch 341 Impulse unterwegs. Nach Einbezug der restlichen Übertragung und Erholung stieg die erforderliche Anfangsreserve in 111 Fällen. Welcher Anflug mehr brauchte, hing mitunter vom Abtastzeitpunkt ab.
+
 ## 2. Januar 2027 · Das fünfte Geräusch
 
 Ein schwacher Reiz bei jeder fünften Beobachtung verblasste bisher zu schnell. Bei stabilem Zusammenhang half er in [allen 32 synthetischen Verläufen](research.de.md#wenn-derselbe-reiz-wiederkehrt). Nach der Umkehr war der mittlere quadratische Fehler der ersten 100 Prognosen etwa doppelt so hoch wie ohne den Reiz.

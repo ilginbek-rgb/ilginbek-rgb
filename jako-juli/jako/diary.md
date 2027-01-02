@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · A signal still on the way
+
+At the end of contact and receptor firing, 341 impulses were still travelling across [256 synthetic contacts](biology.md#after-the-last-impulse-leaves-the-toe). Following them and the subsequent recovery raised the minimum starting reserve in 111 cases. Which approach needed more reserve sometimes depended on the sampling clock.
+
 ## 2 January 2027 · The fifth sound
 
 A weak cue recurring every fifth observation used to fade too quickly to qualify. In [32 synthetic histories](research.md#when-the-same-cue-returns) the cue helped every time the relationship held. When it reversed, the first 100 forecasts were about twice as costly as ignoring the cue.
