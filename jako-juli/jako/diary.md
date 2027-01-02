@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · A word in the middle
+
+One word followed medium pauses. Another followed short and long pauses. In [5,120 synthetic comparisons](research.md#when-the-middle-pause-matters), matching similar intervals revealed that the words had never traded places in time. When the timing and word later diverged, the new forecast helped if timing predicted the next sighting. The older forecast did better if the word predicted it.
+
 ## 2 January 2027 · The gap between two pulses
 
 Two patterns can have the same count and the same average time. The [grip observer](biology.md#two-pulses-close-together-or-far-apart) now learns from how far the pulses fall from the middle of the interval. That helped on new synthetic grips and hurt when the relationship reversed. In a separate pair of simulated pulse trains the prediction changed direction after 12 new outcomes. Jako’s movements stay independent of these forecasts.

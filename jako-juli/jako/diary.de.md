@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Ein Wort in der Mitte
+
+Ein Wort folgte auf mittlere Pausen, das andere auf kurze und lange. Der Vergleich ähnlicher Abstände zeigte in [5.120 simulierten Fällen](research.de.md#wenn-die-mittlere-pause-zählt), dass die Wörter nie im Zeitfenster des anderen aufgetreten waren. Als Wort und Zeit später auseinanderfielen, half die neue Prognose, wenn die Zeit die nächste Sichtung vorhersagte. War das Wort entscheidend, schnitt die alte Prognose besser ab.
+
 ## 2. Januar 2027 · Der Abstand zwischen zwei Impulsen
 
 Zwei Muster können dieselbe Impulszahl und denselben mittleren Zeitpunkt haben. Die [Griffprognose](biology.de.md#zwei-impulse-mit-kleinem-oder-großem-abstand) lernt jetzt auch aus dem Abstand zur Fenstermitte. Das half bei neuen simulierten Griffen und schadete bei umgekehrtem Zusammenhang. In einem getrennten Versuch mit zwei simulierten Impulsfolgen wechselte die Prognose nach zwölf neuen Ergebnissen die Richtung. Jakos Bewegungen bleiben davon unabhängig.

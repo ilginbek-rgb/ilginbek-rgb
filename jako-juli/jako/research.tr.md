@@ -14,6 +14,28 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Orta uzunluktaki beklemenin etkisi
+
+22–26 saniyelik beklemeden sonra X, 11–13 veya 44–52 saniye sonra Y duyulduğunu düşünelim. Süreyi bilince sözcüğü de biliyoruz. Yine de [eski doğrusal hesap](#sözcük-mü-yoksa-aradaki-süre-mi) 5.120 deneme çiftinin tamamında sözcük etkisini ayrı hesaplayabildiğini gösteriyordu. Tek bir doğru, ortadaki yükselişi yakalayamadı. [Yeni hesap](src/SightNeighbours.cs) benzer süreleri karşılaştırınca aynı çiftlerin **hiçbirinde** sözcük ile süreyi ayıracak örnek bulmadı.
+
+**Öğrenme.** Her görsel algılayıcı için sonuncusuna yakın konuşma aralıklarını karşılaştırıyoruz. Önceki görüntüde nesnenin algılandığı ve algılanmadığı durumları ayrı topluyoruz. İlk tamamlanmış geçişi temel alıp birbirinin 1,25 katı olan süreler belirliyoruz. Her aralığın logaritmasını en yakın iki komşuya doğrusal olarak dağıtıyoruz. İki ağırlıktan oluşan vektörün uzunluğunu bire getiriyoruz. Vektörlerin iç çarpımı aynı sürelerde bir, oran 1,5625 veya daha büyük olduğunda sıfır. Geçmişin etkisi 32 doğrulanmış geçişte yarıya iniyor. Yakın sürelerde kalan doğrusal eğilimi de çıkarıyoruz. Önceki iki algı sonucunun her birinde sözcük karşılaştırması yapılabilmeli. Daha küçük zaman farklarının etkisi gözden kaçabilir.
+
+**[Yapay diziler](tests/SightNeighbourStudy.cs).** Her biri 320 çiftten oluşan 32 dizide tanıdık sözcüğün yanına her seferinde başka bir sözcük geldi. Dizinin yarısında sözcüğün yeri değişti. Hangi ipucunun geçerli olduğuna göre orta uzunlukta bekleme veya X, önceki algı sonucunun %80 olasılıkla tekrarlanacağını gösteriyordu. Diğer durumda olasılık %20 idi. İkisi de etkiliyken olasılıkların ortalamasını aldık. Tabloda her dizinin son 160 tahminine ait ortalama karesel hata var. Yeni birleşimde eski ve yerel tahminlere önceki hatalarına göre ağırlık veriliyor. Son sütun, yeni birleşimin daha az hata yaptığı dizi sayısını gösteriyor.
+
+| Tekrarı öngören ipucu | Eski birleşim | Benzer süreler | Benzer süreler ve sözcük | Yeni birleşim | Daha iyi |
+|---|---:|---:|---:|---:|---:|
+| Sözcük ve süre ayrılamıyor | 0,18067 | 0,18392 | 0,18392 | 0,18134 | 10/32 |
+| Ayrışınca yalnız süre | 0,25962 | 0,17889 | 0,17885 | 0,18198 | 32/32 |
+| Ayrışınca yalnız sözcük | 0,17583 | 0,24364 | 0,21717 | 0,17859 | 0/32 |
+| Baştan beri süre | 0,25634 | 0,17784 | 0,17781 | 0,17798 | 32/32 |
+| Baştan beri sözcük | 0,17682 | 0,24075 | 0,20201 | 0,17882 | 0/32 |
+| Baştan beri ikisi | 0,24309 | 0,24124 | 0,23542 | 0,23565 | 24/32 |
+| Bağımsız sonuçlar | 0,25623 | 0,25635 | 0,25640 | 0,25628 | 8/32 |
+
+**Sınırlar.** Yalnız sözcük geçerliyken süreye göre gruplamak karşılaştırma başına daha az örnek bıraktı. Eski tahmin bütün dizilerde daha başarılıydı. [Panelde](src/CareReading.cs) iki sonuç da var. [Bağımsız matris hesapları](tests/SightNeighbourChecks.cs) 327 yerel karşılaştırmayı doğruladı. Eklenen istatistikler oturumla sınırlı. Tahminler ses veya hareket seçmiyor.
+
+Yeni eşleşmelerde [Alex’in alışılmadık çiftleri karşılaştırmasından](https://pubmed.ncbi.nlm.nih.gov/16812572/) yararlandık. [Güvercin deneylerinde](https://pubmed.ncbi.nlm.nih.gov/7175446/) denemeler arasındaki süreyle deneme içindeki gecikme değiştirildi. Buradaki süreler ve ağırlıklar model varsayımı. Algı sonucunu öngörmek sözcüğün anlaşıldığını kanıtlamıyor.
+
 ## Eski örüntü geçerliliğini yitirince
 
 Beklenmedik dört karşılaşma uzun bir geçmişten daha mı ağır basmalı? [Stres tahmininde](#aynı-yükselişin-iki-farklı-sonu) ilişki kalıcı olarak tersine döndüğünde yakın geçmişi ayrıca hesaba katmak işe yaradı. Yalnızca dört karşılaşma boyunca tersine döndüğünde ise eski tahminin ortalama hatası daha düşüktü. İki geçmiş de korunuyor.

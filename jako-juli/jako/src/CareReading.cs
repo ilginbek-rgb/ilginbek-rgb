@@ -485,8 +485,11 @@ namespace Tunek
                 " Dört karşılaştırma grubu için de veri bulunan çift sayısı {1}.",stream.Related,stream.Matched);
             if(stream.Matched>0)line+=string.Format(Tr,
                 "\nSözcük çiftleri arasındaki süreyle hata {0:0.000} · sözcük ve önceki algı birlikte eklenince {1:0.000}."+
-                "\nZamanlamadan ayrı karşılaştırılabilen çift sayısı {2} · iki tahminin birleşiminde hata {3:0.000}.",
+                "\nZamanlamadan gelen doğrusal etki çıkarılınca karşılaştırılabilen çift sayısı {2} · birleşik hata {3:0.000}.",
                 stream.Timed,stream.Separated,stream.Distinct,stream.Combined);
+            if(stream.Matched>0)line+=string.Format(Tr,
+                "\nBenzer sürelerde karşılaştırılabilen çift sayısı {0} · tüm çiftlerde hata, süreyle {1:0.000} · sözcük farkıyla {2:0.000} · önceki tahminle birlikte {3:0.000}.",
+                stream.LocalMatches,stream.NearTime,stream.Near,stream.Blend);
             return line;
         }
         internal static string FlightBendLine(FlightBend.Report report,bool flying){

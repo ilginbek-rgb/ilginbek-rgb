@@ -104,7 +104,8 @@ namespace Tunek
                     double later=10*at+5000,context=rng.NextDouble();
                     var f=SightContinuity.Freeze(ref first,TrendCue,0,at,context,a[id].Binding).Value;
                     var r=SightContinuity.Freeze(ref second,TrendCue,0,later,context,b[id].Binding).Value;
-                    if(!NearToe(f.Timed,r.Timed)||!NearToe(f.Separated,r.Separated)||!NearToe(f.Combined,r.Combined))
+                    if(!NearToe(f.Timed,r.Timed)||!NearToe(f.Separated,r.Separated)||!NearToe(f.Combined,r.Combined)||
+                        !NearToe(f.NearTime,r.NearTime)||!NearToe(f.Near,r.Near)||!NearToe(f.Blend,r.Blend))
                         throw new Exception("Forecast depends on choice of time unit or origin");
                     if(pass==0&&(f.Difference.HasValue!=f.SeparateWord.HasValue||
                        !NearToe(f.Difference.GetValueOrDefault(),f.SeparateWord.GetValueOrDefault())||
@@ -134,7 +135,8 @@ namespace Tunek
                 // After a miss both words occur at both gaps.
                 at+=(previous?id==0:i%8<4)?12:48;
                 var f=SightContinuity.Freeze(ref streams,TrendCue,0,at,.5,link.Binding).Value;
-                if(f.SeparateWord.HasValue)throw new Exception("Only one group supplied independent evidence");
+                if(f.SeparateWord.HasValue||f.NearWord.HasValue)
+                    throw new Exception("Only one group supplied independent evidence");
                 if(f.Difference.HasValue)count++;
                 bool hit=i%4<2;
                 SightContinuity.Complete(streams,TrendCue,0,at,f,hit,link);
@@ -145,6 +147,7 @@ namespace Tunek
         static void SightIntervalChecks(){
             IntervalMatrixChecks();SightIntervalClockChecks();
             IntervalPartialOverlap();
+            NearbyBoundaryChecks();NearbyMatrixChecks();NearbyStudy();
             foreach(GapPattern p in Enum.GetValues(typeof(GapPattern)))IntervalReplay(p,32,160,640973);
         }
     }

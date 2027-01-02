@@ -28,13 +28,18 @@ namespace Tunek
             readonly int camera;
             long updated;
             Row afterHit,afterMiss;
+            Neighbours nearby;
             internal Binding(int camera){this.camera=camera;}
             internal bool Current(int series){return camera==series;}
-            internal void Add(long step,bool previous,bool hit,double gap){
+            internal void Add(long step,bool previous,bool hit,double gap,double origin){
                 double weight=PairedSight.ScoreWeight(step-updated-1);
                 afterHit=afterHit.Scale(weight);afterMiss=afterMiss.Scale(weight);
                 afterHit.Update(previous,hit,gap);afterMiss.Update(!previous,hit,gap);
+                nearby.Add(new Location(gap,origin),step,previous,hit,gap);
                 updated=step;
+            }
+            internal void PredictLocal(SightContinuity stream,ref Trial t){
+                stream.PredictNearby(Current(stream.series)?nearby:default(Neighbours),ref t);
             }
             internal void Compare(SightContinuity stream,bool previous,ref Trial t){
                 if(!Current(stream.series))return;
@@ -75,6 +80,8 @@ namespace Tunek
             internal double Related;
             internal double LogGap,IntervalCorrection,Timed,Separated,Combined;
             internal double? SeparateWord;
+            internal double NearShift,NearTime,Near,Blend;
+            internal double? NearWord;
         }
         internal static Trial? Freeze(ref SightContinuity[] models,int cue,int camera,double at,double context,
                                       Binding word=null){
@@ -111,6 +118,8 @@ namespace Tunek
             t.Timed=m.intervalGain.Apply(t.Adjusted,t.IntervalCorrection);
             t.Separated=m.separatedGain.Apply(t.Timed,t.SeparateWord.GetValueOrDefault());
             t.Combined=m.Combine(t.Related,t.Separated);
+            if(word==null)m.PredictNearby(default(Neighbours),ref t);
+            else word.PredictLocal(m,ref t);
             return t;
         }
 
@@ -123,10 +132,8 @@ namespace Tunek
             m.afterHit.Update(t.Previous.Value,hit,t.LogGap);
             m.afterMiss.Update(!t.Previous.Value,hit,t.LogGap);
             m.completed++;
-            if(word!=null){
-                if(word.Binding==null||!word.Binding.Current(camera))word.Binding=new Binding(camera);
-                word.Binding.Add(m.completed,t.Previous.Value,hit,t.LogGap);
-            }
+            if(word!=null&&(word.Binding==null||!word.Binding.Current(camera)))word.Binding=new Binding(camera);
+            m.LearnNearby(t,hit,word==null?null:word.Binding);
             double x=t.Conditional-t.Rate,y=(hit?1:0)-t.Context;
             m.cross=Keep*m.cross+x*y;
             m.energy=Keep*m.energy+x*x;
@@ -147,6 +154,8 @@ namespace Tunek
             internal double Related;
             internal long Distinct;
             internal double Timed,Separated,Combined;
+            internal long LocalMatches;
+            internal double NearTime,Near,Blend;
             internal void Include(Trial t,bool hit){
                 if(!t.Previous.HasValue)return;
                 Classes++;
@@ -160,6 +169,10 @@ namespace Tunek
                 Separated+=PairedSight.Loss(t.Separated,hit);
                 Combined+=PairedSight.Loss(t.Combined,hit);
                 if(t.SeparateWord.HasValue)Distinct=1;
+                NearTime+=PairedSight.Loss(t.NearTime,hit);
+                Near+=PairedSight.Loss(t.Near,hit);
+                Blend+=PairedSight.Loss(t.Blend,hit);
+                if(t.NearWord.HasValue)LocalMatches=1;
             }
             internal void AddWindow(Summary window){
                 if(window.Classes==0)return;
@@ -174,6 +187,10 @@ namespace Tunek
                 Separated+=(window.Separated/window.Classes-Separated)/Windows;
                 Combined+=(window.Combined/window.Classes-Combined)/Windows;
                 Distinct+=window.Distinct;
+                NearTime+=(window.NearTime/window.Classes-NearTime)/Windows;
+                Near+=(window.Near/window.Classes-Near)/Windows;
+                Blend+=(window.Blend/window.Classes-Blend)/Windows;
+                LocalMatches+=window.LocalMatches;
             }
         }
     }

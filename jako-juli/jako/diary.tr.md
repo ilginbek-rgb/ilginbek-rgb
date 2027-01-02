@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Ortadaki sözcük
+
+Bir sözcük orta uzunlukta, diğeri kısa ve uzun beklemelerden sonra geliyordu. [5.120 yapay karşılaştırmada](research.tr.md#orta-uzunluktaki-beklemenin-etkisi) benzer sürelere bakınca iki sözcüğün aynı zaman aralığında hiç duyulmadığı ortaya çıktı. Sonra bu eşleşme bozuldu. Bir sonraki algıyı süre öngörüyorsa yeni tahmin, sözcük öngörüyorsa eski tahmin daha başarılıydı.
+
 ## 2 Ocak 2027 · İki atım arasındaki süre
 
 İki sinyal dizisinde hem atım sayısı hem de ortalama zaman aynı olabilir. [Kavrayış tahmini](biology.tr.md#atımlar-birbirine-yakın-mı-uzak-mı) artık atımların zaman aralığının ortasına uzaklığından da öğreniyor. Bu bilgi yeni yapay tutuşlarda hatayı azalttı, bağ tersine döndüğünde artırdı. İki yapay sinyal dizisiyle yaptığımız ayrı hesapta tahmin 12 yeni sonuçtan sonra yön değiştirdi. Tahminler Jako’nun hareketlerini etkilemiyor.

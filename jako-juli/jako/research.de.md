@@ -14,6 +14,28 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn die mittlere Pause zählt
+
+Auf 22–26 Sekunden Pause folgt X, auf 11–13 oder 44–52 Sekunden folgt Y. Damit ist das Wort durch die Pause bestimmt. Der [bisherige lineare Vergleich](#das-wort-oder-die-pause) ergab dennoch für alle 5.120 Testpaare einen schätzbaren Wortkontrast. Eine Gerade erfasst den Gipfel in der Mitte nicht. Der [neue lokale Vergleich](src/SightNeighbours.cs) fand bei denselben Paaren **keine einzige Gelegenheit**, Wort und Zeit getrennt auszuwerten.
+
+**Was gelernt wird.** Für jeden visuellen Detektor vergleicht der Beobachter ähnlich lange Sprachintervalle. Er führt getrennte Summen nach Erkennung und Ausbleiben einer Erkennung. Die erste abgeschlossene Beobachtungsfolge verankert ein Gitter mit dem Faktor 1,25 zwischen benachbarten Zeiten. Jedes logarithmierte Intervall verteilt sich linear auf zwei Nachbarpunkte. Wir normieren die beiden Gewichte auf Einheitslänge. Das Skalarprodukt beträgt bei gleichen Intervallen eins und ab einem Verhältnis von 1,5625 null. Nach 32 bestätigten Übergängen halbiert sich der Einfluss. Innerhalb der lokalen Gruppen rechnen wir den linearen Zeittrend heraus. Für beide vorherigen Ergebnisse muss ein Wortvergleich möglich bleiben. Feinere Muster können entgehen.
+
+**[Simulierte Folgen](tests/SightNeighbourStudy.cs).** In 32 Durchläufen mit je 320 Paaren bekam das vertraute Wort jedes Mal einen neuen Partner und wechselte nach der Hälfte die Position. Bei mittlerer Pause oder X wiederholte sich das letzte Detektorergebnis mit 80 % Wahrscheinlichkeit, im Gegenfall mit 20 %. Wenn beides zählte, mittelten wir die Wahrscheinlichkeiten. Die Tabelle zeigt mittlere quadratische Fehler der letzten 160 Prognosen pro Durchlauf. Die neue Mischung gewichtet die alte und die lokale Prognose anhand früherer Fehler. Die letzte Spalte zählt Durchläufe mit geringerem Fehler als zuvor.
+
+| Hinweis auf Wiederholung | Alte Mischung | Ähnliche Pausen | Ähnliche Pausen mit Wort | Neue Mischung | Besser |
+|---|---:|---:|---:|---:|---:|
+| Wort und Pause untrennbar | 0,18067 | 0,18392 | 0,18392 | 0,18134 | 10/32 |
+| Nach Trennung nur Pause | 0,25962 | 0,17889 | 0,17885 | 0,18198 | 32/32 |
+| Nach Trennung nur Wort | 0,17583 | 0,24364 | 0,21717 | 0,17859 | 0/32 |
+| Durchgehend Pause | 0,25634 | 0,17784 | 0,17781 | 0,17798 | 32/32 |
+| Durchgehend Wort | 0,17682 | 0,24075 | 0,20201 | 0,17882 | 0/32 |
+| Durchgehend beides | 0,24309 | 0,24124 | 0,23542 | 0,23565 | 24/32 |
+| Unabhängige Ergebnisse | 0,25623 | 0,25635 | 0,25640 | 0,25628 | 8/32 |
+
+**Grenzen.** Wenn allein das Wort zählte, blieben durch die Aufteilung nach Pause weniger Beispiele pro Vergleich. Die alte Prognose gewann jeden Durchlauf. Die [Anzeige](src/CareReading.cs) behält beide Ergebnisse. [Unabhängige Matrixrechnungen](tests/SightNeighbourChecks.cs) bestätigten 327 lokale Kontraste. Hinzu kommen nur Sitzungsstatistiken. Der Beobachter wählt weder Laute noch Handlungen.
+
+[Alex’ Vergleiche mit ungewohnten Paaren](https://pubmed.ncbi.nlm.nih.gov/16812572/) regten den Partnerwechsel an. [Versuche mit Tauben](https://pubmed.ncbi.nlm.nih.gov/7175446/) variierten den Abstand zwischen Versuchen und die Verzögerung innerhalb eines Versuchs. Pausen und Gewichte sind Modellannahmen. Die Vorhersage eines Detektorergebnisses belegt kein Sprachverständnis.
+
 ## Wenn das bisherige Muster verschwindet
 
 Sollten vier überraschende Begegnungen mehr zählen als eine lange Vorgeschichte? Bei unserer [Stressprognose](#der-gleiche-anstieg-mit-zwei-enden) half ein zweites, kürzeres Gedächtnis, wenn ein Zusammenhang dauerhaft die Richtung wechselte. Bei einer Umkehr über nur vier Begegnungen hatte die bisherige Schätzung den kleineren mittleren Fehler. Beide Verläufe bleiben verfügbar.

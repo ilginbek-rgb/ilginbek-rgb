@@ -14,6 +14,28 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the middle pause matters
+
+Suppose X follows a pause of 22–26 seconds, while Y follows 11–13 or 44–52 seconds. Knowing the pause tells you the word. The [earlier linear comparison](#a-word-or-a-pause) still found an estimable word contrast in all 5,120 test pairs. A line through the three groups misses the middle peak. The [new local comparison](src/SightNeighbours.cs) found **zero** opportunities to separate word and timing in those same pairs.
+
+**What is learned.** For each visual detector, the observer compares speech intervals near the current one. It keeps separate totals after detections and misses. Each log interval contributes to the two neighbouring points on a grid spaced by a factor of 1.25, anchored to the first completed transition. Linear weights are normalized to unit length. The dot product gives equal intervals weight one and intervals a factor of 1.5625 or more apart weight zero. Evidence halves every 32 confirmed transitions. We remove the remaining linear timing trend within each local comparison. Both preceding outcomes must still allow a word comparison. This can miss structure finer than the grid.
+
+**[Synthetic sequences](tests/SightNeighbourStudy.cs).** In 32 runs of 320 pairs, each familiar word acquired a different companion each time and changed position halfway through. A middle pause or X predicted an 80% chance of repeating the previous detection result, versus 20% for the alternative. In the joint condition we averaged the two probabilities. The table shows mean squared error over the last 160 forecasts per run. The new blend weights the old forecast and the local one using only past errors. Wins count runs in which that blend improved on the old forecast.
+
+| What predicted repetition | Old blend | Nearby pauses | Nearby pauses with word | New blend | Wins |
+|---|---:|---:|---:|---:|---:|
+| Word and pause inseparable | 0.18067 | 0.18392 | 0.18392 | 0.18134 | 10/32 |
+| After separation, pause | 0.25962 | 0.17889 | 0.17885 | 0.18198 | 32/32 |
+| After separation, word | 0.17583 | 0.24364 | 0.21717 | 0.17859 | 0/32 |
+| Pause throughout | 0.25634 | 0.17784 | 0.17781 | 0.17798 | 32/32 |
+| Word throughout | 0.17682 | 0.24075 | 0.20201 | 0.17882 | 0/32 |
+| Both throughout | 0.24309 | 0.24124 | 0.23542 | 0.23565 | 24/32 |
+| Independent results | 0.25623 | 0.25635 | 0.25640 | 0.25628 | 8/32 |
+
+**The tradeoff.** When only the word mattered, splitting by pause left less evidence per comparison. The old forecast won every run. The [panel](src/CareReading.cs) keeps both results. [Independent matrix checks](tests/SightNeighbourChecks.cs) reproduced 327 local contrasts. Only session statistics are added. The observer chooses no speech or action.
+
+[Alex’s comparisons with unfamiliar pairs](https://pubmed.ncbi.nlm.nih.gov/16812572/) inspired the new companions. [Pigeon experiments](https://pubmed.ncbi.nlm.nih.gov/7175446/) varied time between trials and delay within trials. The pauses and weights here are simulation choices. Predicting a detector reading cannot establish comprehension.
+
 ## When the old pattern stops working
 
 Should four surprising encounters outweigh a long history? In our [stress forecast](#the-same-rise-with-two-endings), a second, shorter memory helped when a relationship stayed reversed. When it reversed for only four encounters, the original estimate had lower mean error. Both memories remain available throughout.

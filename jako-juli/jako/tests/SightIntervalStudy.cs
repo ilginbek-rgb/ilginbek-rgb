@@ -10,15 +10,18 @@ namespace Tunek
         sealed class IntervalScores {
             internal double Baseline,Related,Timed,Separated,Early,Later,Blend;
             internal int Full,Old;
+            internal double NearTime,Near,Adaptive;
+            internal int Matches;
         }
-        static IntervalScores IntervalSequence(bool[] labels,bool[] shortWait,bool[] hit){
+        static IntervalScores IntervalSequence(bool[] labels,bool[] shortWait,bool[] hit,int[] pauses=null){
             var b=IsolatedWords();var language=b.Mind.Language;var pool=language.ReceptivePool.Solo;
             var intent=b.Mind.Intention;var action=b.Action;var goal=b.Target;int seed=b.Seed;
             var companions=new HashSet<int>();var s=new IntervalScores();
             int half=labels.Length/2,distinct=0;
             double at=800,all=0,time=0,combined=0;
+            int matches=0;double localTime=0,local=0,adaptive=0;
             for(int i=0;i<labels.Length;i++){
-                double gap=shortWait[i]?12:48;at+=gap;
+                double gap=pauses==null?(shortWait[i]?12:48):pauses[i];at+=gap;
                 string word=labels[i]?"x":"y",other=((char)(0x400+i)).ToString();
                 var w=DecodeSoloTest(b,at,i<half?word+other:other+word);
                 var pair=w.SoloTrials.Single();var trial=pair.Stream.Value;
@@ -33,7 +36,14 @@ namespace Tunek
                     if(trial.SeparateWord.HasValue)distinct++;
                     else if(now!=dt)throw new Exception("Word adjustment without independent contrast");
                     time+=dt;all+=now;combined+=blend;
+                    double nt=PairedSight.Loss(trial.NearTime,hit[i]),nw=PairedSight.Loss(trial.Near,hit[i]);
+                    double mixture=PairedSight.Loss(trial.Blend,hit[i]);
+                    if(trial.NearWord.HasValue)matches++;
+                    else if(trial.NearTime!=trial.Near)throw new Exception("No nearby word comparison");
+                    localTime+=nt;local+=nw;adaptive+=mixture;
                     if(i>=half){
+                        s.NearTime+=nt;s.Near+=nw;s.Adaptive+=mixture;
+                        if(trial.NearWord.HasValue)s.Matches++;
                         s.Baseline+=a;s.Related+=old;s.Timed+=dt;s.Separated+=now;s.Blend+=blend;
                         if(i<half+16)s.Early+=blend-old;
                         if(i>=half+half/2)s.Later+=blend-old;
@@ -45,6 +55,9 @@ namespace Tunek
             }
             var panel=pool.Continuity;
             if(panel.Windows!=labels.Length-1||panel.Distinct!=distinct||
+                panel.LocalMatches!=matches||!NearToe(panel.NearTime,localTime/panel.Windows)||
+                !NearToe(panel.Near,local/panel.Windows)||!NearToe(panel.Blend,adaptive/panel.Windows)||
+                !CareReading.PairedSightLine(pool).Contains("Benzer sürelerde")||
                 !NearToe(panel.Timed,time/panel.Windows)||!NearToe(panel.Separated,all/panel.Windows)||
                 !NearToe(panel.Combined,combined/panel.Windows)||
                 !CareReading.PairedSightLine(pool).Contains("Zamanlamadan")||!language.Valid(b.Time)||

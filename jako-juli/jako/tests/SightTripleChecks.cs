@@ -49,7 +49,8 @@ namespace Tunek
                doc.Descendants("Continuity").Any()||doc.Descendants("SightContinuity").Any()||
                doc.Descendants("Binding").Any()||doc.Descendants("Related").Any()||
                doc.Descendants("LogGap").Any()||doc.Descendants("SeparateWord").Any()||
-               doc.Descendants("IntervalCorrection").Any()||
+               doc.Descendants("IntervalCorrection").Any()||doc.Descendants("NearWord").Any()||
+               doc.Descendants("Neighbours").Any()||doc.Descendants("LocalMatches").Any()||
                pool.Continuity.Windows==0||copy.Mind.Language.ReceptivePool.Solo.Continuity.Windows!=0||
                copy.Mind.Language.ReceptivePool.Solo.ContextComparison.Windows!=0)
                 throw new Exception("Session confidence leaked into saved model");
