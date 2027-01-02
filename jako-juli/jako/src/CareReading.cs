@@ -662,6 +662,14 @@ namespace Tunek
                 sent+=c.Sent;received+=c.Received;relayed+=c.Relayed;last=Math.Max(last,c.Last);
             }
             if(neck.Offset.LengthSquared==0&&(last==0||neck.ElapsedMs-last>250))return "";
+            var recent=neck.Recent(now);
+            if(!recent.HasValue&&neck.ElapsedMs>=PlantarAfferents.WindowMs)return "";
+            if(recent.HasValue){
+                var w=recent.Value;
+                return string.Format(Tr,"\nBoyun esnemesi · {0:0.0000} model birimi. Son 250 ms içinde "+
+                    "{1} duyusal atım, {2} sinapsa varış, {3} aktarma hücresi atımı. Basınç ölçümü yok.",
+                    neck.Offset.Length,w.Emitted,w.Arrivals,w.RelayPulses);
+            }
             return string.Format(Tr,"\nBoyun esnemesi · {0:0.0000} model birimi. Kesintisiz {1:0.000} sn içinde "+
                 "{2} duyusal atım, {3} sinapsa varış, {4} aktarma hücresi atımı. Basınç ölçümü yok.",
                 neck.Offset.Length,neck.ElapsedMs*.001,sent,received,relayed);

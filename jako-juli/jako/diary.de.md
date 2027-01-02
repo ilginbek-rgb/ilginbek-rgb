@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Noch vor der Ruhelage
+
+Im Modell war der Hals noch gebeugt, als das sensorische Signal die Richtung wechselte. Die Referenz hatte die Verschiebung eingeholt. Der [aktualisierte Beobachter](biology.de.md#wenn-der-hals-zwischen-zwei-messungen-nachgibt) erfasst jetzt beide Richtungen, auch bei einem Wechsel innerhalb einer Millisekunde.
+
+Bei 400 simulierten Annäherungen mit 1 ms Messabstand und 0,75 ms Versatz änderte sich die weitergeleitete Impulsfolge in 161 Fällen. Nur in 26 Fällen änderte sich die Impulszahl. Das Fenster zeigt die jüngste Aktivität, sobald eine Viertelsekunde vorliegt. Der Beobachter kann den Kopf nicht drehen.
+
 ## 2. Januar 2027 · Anderes Signal und gleiche Prognose
 
 Zwischen zwei Takten kann sich das Gelenk öffnen und wieder schließen. Der [Beobachter](biology.de.md#zwei-richtungen-in-einer-millisekunde) berücksichtigt jetzt die Dauer jeder Richtung, wenn Messwerte dafür vorliegen.

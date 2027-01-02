@@ -86,8 +86,80 @@ namespace Tunek
     internal sealed class NeckAfferents
     {
         const double Step=PlantarAfferents.Step,Gain=64,ReferenceSeconds=.060;
-        static readonly double Adapt=1-Math.Exp(-Step/ReferenceSeconds);
+        const double Release=NeckContact.ReleaseTime,Membrane=PlantarAfferents.MembraneSeconds;
+        const double Scale=ReferenceSeconds/(ReferenceSeconds-Release);
+        static readonly double ToDrive=Gain/(1-Math.Exp(-Step/Membrane));
+        static readonly Slice Full=new Slice(Step);
+
+        // The passive offset is held or relaxes exponentially. The
+        // reference tracks that entire trajectory. Integrate the positive
+        // and negative parts of their difference through a leaky membrane.
+        internal struct Slice {
+            internal readonly double Time,Decay;
+            readonly double slow,leak,heldGain,freeGain;
+            internal Slice(double dt){
+                if(!(dt>=0&&dt<=Step))throw new ArgumentOutOfRangeException("dt");
+                Time=dt;
+                slow=Math.Exp(-dt/ReferenceSeconds);
+                Decay=Math.Exp(-dt/Release);
+                leak=Math.Exp(-dt/Membrane);
+                heldGain=ReferenceSeconds/(ReferenceSeconds-Membrane)*(slow-leak);
+                freeGain=Release/(Release-Membrane)*(Decay-leak);
+            }
+            internal double Integrate(double input,double start,bool held,ref double negative,ref double positive){
+                negative*=leak;positive*=leak;
+                double before=input-start;
+                double a=held?0:Scale*input;
+                // Difference at time t equals a exp(-t/Release) plus
+                // (before-a) exp(-t/ReferenceSeconds). At most one zero.
+                double after=before*slow+a*(Decay-slow);
+                double total=before*heldGain+a*(freeGain-heldGain);
+                if(before*after<0){
+                    double zero=Math.Log(a/(a-before))/(1/Release-1/ReferenceSeconds);
+                    var first=new Slice(Math.Max(0,Math.Min(Time,zero)));
+                    double early=(before*first.heldGain+a*(first.freeGain-first.heldGain))*
+                        Math.Exp((first.Time-Time)/Membrane);
+                    positive+=Math.Max(0,early)+Math.Max(0,total-early);
+                    negative+=Math.Max(0,-early)+Math.Max(0,early-total);
+                }else{
+                    positive+=Math.Max(0,total);
+                    negative+=Math.Max(0,-total);
+                }
+                return held?start+(1-slow)*before:start*slow+input*(Scale-1)*(slow-Decay);
+            }
+        }
+
+        double partialSeconds;
+        struct Integral {internal double X,Y;}
+        Integral minus,plus;
+        void Integrate(ref Vector input,Slice dt){
+            double x=dt.Integrate(input.X,Reference.X,held,ref minus.X,ref plus.X);
+            double y=dt.Integrate(input.Y,Reference.Y,held,ref minus.Y,ref plus.Y);
+            Reference=new Vector(x,y);
+            if(!held)input*=dt.Decay;
+        }
         readonly StretchChannel[] channels=new StretchChannel[4];
+        const int Window=PlantarAfferents.WindowMs;
+        // Allocate only after the first observed interval. Store traffic,
+        // never the underlying poses, session identifiers or camera data.
+        PlantarAfferents.ReleaseWindow[] traffic;
+        void Send(int direction,double integral,ref PlantarAfferents.ReleaseWindow totals){
+            long sent=channels[direction].Sent,got=channels[direction].Received,fired=channels[direction].Relayed;
+            totals.Sum+=channels[direction].Advance(ToDrive*integral,ElapsedMs);
+            totals.Emitted+=(int)(channels[direction].Sent-sent);
+            totals.Arrivals+=(int)(channels[direction].Received-got);
+            totals.RelayPulses+=(int)(channels[direction].Relayed-fired);
+        }
+        internal PlantarAfferents.ReleaseWindow Tick(int index){
+            if(ElapsedMs<Window||index<0||index>=Window)throw new ArgumentOutOfRangeException("index");
+            return traffic[(ElapsedMs-Window+index)%Window];
+        }
+        internal PlantarAfferents.ReleaseWindow? Recent(double now){
+            if(now!=at||ElapsedMs<Window)return null;
+            var totals=new PlantarAfferents.ReleaseWindow();
+            for(int i=0;i<Window;i++)totals.Include(Tick(i));
+            return totals;
+        }
         internal StretchChannel Read(int index){return channels[index];}
         internal Vector Reference {get;private set;}
         internal Vector Offset {get;private set;}
@@ -102,6 +174,7 @@ namespace Tunek
         internal void Clear(){
             if(double.IsNaN(at))return;
             Array.Clear(channels,0,channels.Length);
+            partialSeconds=0;minus=plus=new Integral();
             Offset=Reference=new Vector();ElapsedMs=0;at=double.NaN;peer=null;
         }
         internal void Observe(double now,string session,Vector3D camera,Vector measured,bool constrained){
@@ -111,20 +184,25 @@ namespace Tunek
             }
             if(!Current(now)||session!=peer||camera!=view){
                 Clear();origin=now;peer=session;view=camera;
-            }else{
-                // The incoming offset applies from now onward. Never spend the
-                // preceding interval at a load first observed at its end.
-                // An unconstrained neck relaxes between observations.
+            }else if(now>at){
+                // Only complete ticks advance thresholds, spikes and
+                // synapses. Keep sub-tick exposure until its boundary.
+                var input=Offset;
                 long end=(long)Math.Floor((now-origin+SensoryTrace.TimeTolerance)/Step);
                 while(ElapsedMs<end){
-                    double age=Math.Max(0,(++ElapsedMs)*Step-(at-origin));
-                    var input=held?Offset:Offset*Math.Exp(-age/NeckContact.ReleaseTime);
-                    Reference+=Adapt*(input-Reference);
-                    var change=Gain*(input-Reference);
-                    channels[0].Advance(-change.X,ElapsedMs);
-                    channels[1].Advance( change.X,ElapsedMs);
-                    channels[2].Advance(-change.Y,ElapsedMs);
-                    channels[3].Advance( change.Y,ElapsedMs);
+                    Integrate(ref input,partialSeconds==0?Full:new Slice(Step-partialSeconds));
+                    ElapsedMs++;
+                    var totals=new PlantarAfferents.ReleaseWindow();
+                    Send(0,minus.X,ref totals);Send(1,plus.X,ref totals);
+                    Send(2,minus.Y,ref totals);Send(3,plus.Y,ref totals);
+                    if(traffic==null)traffic=new PlantarAfferents.ReleaseWindow[Window];
+                    traffic[(ElapsedMs-1)%Window]=totals;
+                    partialSeconds=0;minus=plus=new Integral();
+                }
+                double tail=(now-origin)-ElapsedMs*Step;
+                if(tail>SensoryTrace.TimeTolerance&&tail>partialSeconds){
+                    Integrate(ref input,new Slice(tail-partialSeconds));
+                    partialSeconds=tail;
                 }
             }
             // Same-time revisions replace only the anchor for the next step.

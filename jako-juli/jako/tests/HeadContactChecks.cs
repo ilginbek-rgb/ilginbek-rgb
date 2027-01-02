@@ -29,6 +29,7 @@ namespace Tunek
             var left=ContactSurface(dir,new Rect(-42,-12,24,24));
             var corner=ContactSurface(dir,new Rect(17,-19,7,5));
             var tip=ContactSurface(dir,new Rect(28,-12,15,24));
+            NeckDoseChecks(tip);
             SimultaneousHeadFits(empty,left,right);
             ProjectedNeckRelease(dir);
             NeckSurfaceChecks(dir);

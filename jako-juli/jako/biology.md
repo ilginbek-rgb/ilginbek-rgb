@@ -10,6 +10,27 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When the neck relaxes between readings
+
+The bill touches an edge and the neck yields. As the edge moves away, the neck returns toward rest. Its position can still be on one side of neutral while the sensory signal has already reversed. The reference against which the displacement is measured moves too.
+
+The [neck observer](src/NeckAfferents.cs) used to apply the final reading to an entire millisecond. Now it integrates each measured interval. When the offset is held, the difference from the reference decays over 60 ms. During free relaxation, for starting offset *x*, reference *r* and time *t* in ms, the difference is 6 × *x* exp(−*t*/50) − (5 × *x* + *r*) exp(−*t*/60). It can cross zero once. We split there and integrate the two signs separately through a 10 ms membrane. Spikes and synapses still run on whole milliseconds.
+
+**[Independent check](tests/NeckDoseChecks.cs).** In 62 crossings, a numerical solver using 1,024 steps per millisecond confirmed the contribution of each direction. A second calculation followed both axes for half a second. Repeated readings and corrections at the same timestamp preserved every impulse and release. The [panel](src/CareReading.cs) now switches from totals since observation began to the latest 250 complete milliseconds once available.
+
+**A moving support.** In an isolated geometry the support moved a bill against a fixed edge. The [contact solver](src/HeadContact.cs) supplied the passive neck displacement. After a common forecast, the two approaches reached the same tangent with a speed ratio of 1 to 5. We combined ten durations with twenty depths, then withdrew the support. Each row compares the previous and current calculations on the same 400 traces over 250 ms.
+
+| Interval | Offset | Changed relay sequences | Changed relay counts | Total relay impulses |
+|---|---:|---:|---:|---:|
+| 1 ms | 0 ms | 81 | 25 | 508 → 529 |
+| 1 ms | 0.75 ms | 161 | 26 | 512 → 526 |
+| 5 ms | 0.75 ms | 153 | 27 | 499 → 512 |
+| 25 ms | 0.75 ms | 178 | 22 | 400 → 420 |
+
+Even with aligned measurements, integrating the changing signal differs from sampling its endpoint. At 1 ms intervals with a 0.75 ms offset, the mean energy needed to replenish reserves rose by 0.283 mJ/kg. At 250 ms, mean stored heat rose by 0.193 mJ/kg and the water balance fell by 9.55 ng/kg. With a 40 ms respiratory lag, the water difference reversed sign in 60 traces after outstanding costs and evaporation settled. In 20 of the 200 pairs the two calculations disagreed on which speed cost more energy. Only one reversal survived a margin of 0.1 mJ/kg in both calculations.
+
+**Limits.** [African grey anatomy](https://pubmed.ncbi.nlm.nih.gov/37253450/) documents bill nerves and papillae. [Pigeon experiments](https://pmc.ncbi.nlm.nih.gov/articles/PMC5633612/) distinguish head translation and rotation. [Alex’s size comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivate testing a relation across examples. [Synaptic energy](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [parrot evaporative cooling](https://pubmed.ncbi.nlm.nih.gov/29440360/) inform the questions about cost. None supplies the neck parameters or conversion factors used here. The observer reads projected displacement. It cannot measure pressure, infer intent or change a pose.
+
 ## Two directions in one millisecond
 
 At 10.99 ms the model leg opened from 90° to 180°. The old calculation applied the new angle from 10 ms and produced two extra sensory impulses at 11 ms. With the actual timestamp the first new impulses came at 12 ms. This large step is a numerical check.

@@ -10,6 +10,27 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Boyun iki ölçüm arasında gevşerken
+
+Gaga bir kenara değdiğinde boyun esniyor. Kenar çekilince boyun dinlenme konumuna dönüyor. Daha o konuma ulaşmadan duyu sinyali yön değiştirebiliyor. Çünkü yer değiştirmeyi karşılaştırdığımız referans da hareket ediyor.
+
+[Boyun duyusunu izleyen devre](src/NeckAfferents.cs) eskiden bir milisaniyenin son değerini sürenin tamamına uyguluyordu. Şimdi ölçülen her aralığın katkısını hesaplıyor. Konum sabitken referansla arasındaki fark 60 ms zaman sabitiyle sönüyor. Serbest gevşemede başlangıçtaki yer değiştirme *x*, referans *r* ve milisaniye cinsinden süre *t* için bu fark 6 × *x* exp(−*t*/50) − (5 × *x* + *r*) exp(−*t*/60). Fark en fazla bir kez işaret değiştirebiliyor. O noktada süreyi ikiye bölüp her yönün katkısını 10 ms zar zaman sabitiyle ayrı hesaplıyoruz. Atım ve sinaps hesabı yine tam milisaniyelerde ilerliyor.
+
+**[Bağımsız kontrol](tests/NeckDoseChecks.cs).** Sıfırdan 62 geçişte her milisaniyeyi 1.024 adıma bölen sayısal çözüm iki yönün katkısını doğruladı. İkinci hesap iki ekseni yarım saniye izledi. Yinelenen ölçümler ve aynı andaki düzeltmeler hiçbir atımı veya salım miktarını değiştirmedi. [Panel](src/CareReading.cs) önce gözlem başladığından beri biriken atımları gösteriyor. Yeterli veri oluşunca yalnızca son 250 tam milisaniyedeki atımları gösteriyor.
+
+**Hareketli destek.** Ayrı bir geometride hareketli destek gagayı sabit bir kenara yaklaştırdı. Boynun pasif esnemesini [temas hesabından](src/HeadContact.cs) aldık. Ortak bir başlangıç tahmininden sonra iki yaklaşma aynı temas noktasına ulaştı. Birinin giriş hızı diğerinin beş katıydı. On hareket süresini yirmi derinlikle eşledik ve ardından desteği geri çektik. Her satır eski ve yeni hesabı 250 ms süren aynı 400 kayıtta karşılaştırıyor.
+
+| Ölçüm aralığı | Gecikme | Aktarım dizisi değişen | Atım sayısı değişen | Toplam aktarım atımı |
+|---|---:|---:|---:|---:|
+| 1 ms | 0 ms | 81 | 25 | 508 → 529 |
+| 1 ms | 0,75 ms | 161 | 26 | 512 → 526 |
+| 5 ms | 0,75 ms | 153 | 27 | 499 → 512 |
+| 25 ms | 0,75 ms | 178 | 22 | 400 → 420 |
+
+Ölçümler tam milisaniyeye denk geldiğinde bile değişen sinyalin süre boyunca katkısı ile son değeri farklı çıktı. 1 ms aralık ve 0,75 ms gecikmeyle depoların yeniden dolması için gereken enerji ortalama 0,283 mJ/kg arttı. 250 ms sonunda depolanan ısı ortalama 0,193 mJ/kg arttı, su dengesi 9,55 ng/kg düştü. Solunumun 40 ms geciktiği modelde kalan dolum ve buharlaşma tamamlandığında 60 kayıtta su farkı yön değiştirdi. 200 çiftin 20’sinde hangi yaklaşma hızının daha çok enerji gerektirdiği değişti. Bunlardan yalnızca birinde fark iki hesapta da en az 0,1 mJ/kg oldu.
+
+**Sınırlar.** [Afrika grisi anatomisi üzerine çalışma](https://pubmed.ncbi.nlm.nih.gov/37253450/) gagadaki sinirleri ve papillaları inceliyor. [Güvercin deneyleri](https://pmc.ncbi.nlm.nih.gov/articles/PMC5633612/) başın yer değiştirmesiyle dönmesini ayrı ele alıyor. [Alex’in büyüklük karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/1935007/) aynı ilişkiyi farklı örneklerde inceleme fikrine esin verdi. [Sinapsta enerji](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [papağanlarda buharlaşmayla serinleme](https://pubmed.ncbi.nlm.nih.gov/29440360/) maliyet hesabına dayanak sağlıyor. Bu araştırmalar burada kullanılan boyun parametrelerini veya dönüşüm katsayılarını vermiyor. Devre izdüşümdeki yer değiştirmeyi okuyor. Basıncı ölçmüyor, niyet çıkarmıyor ve duruşa karışmıyor.
+
 ## Bir milisaniyede iki yön
 
 Modelde bacak eklemi 10,99 ms’de 90°’den 180°’ye açıldı. Eski hesap yeni açıyı 10 ms’den itibaren geçerli sayıyor ve 11 ms’de iki fazla duyu atımı üretiyordu. Gerçek ölçüm zamanıyla ilk yeni atımlar 12 ms’de geldi. Bu büyük açı değişimini hesabı sınamak için kullandık.

@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Before the neck returns to rest
+
+In the model, the neck was still bent when the sensory signal reversed. Its reference had caught up with it. Our [updated observer](biology.md#when-the-neck-relaxes-between-readings) can now count both directions even when the change happens within one millisecond.
+
+In 400 simulated approaches sampled every millisecond with a 0.75 ms offset, the relay sequence changed in 161 cases. The pulse count changed in only 26 cases. The panel now shows recent activity once a quarter second is available. The observer cannot turn the head.
+
 ## 2 January 2027 · A different signal and the same forecast
 
 The leg can start opening and closing between two ticks. The [joint observer](biology.md#two-directions-in-one-millisecond) now counts the time spent in each direction when those readings exist.

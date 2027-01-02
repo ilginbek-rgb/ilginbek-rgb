@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Boyun henüz doğrulmadan
+
+Modelde boyun hâlâ eğikken duyu sinyali yön değiştirdi. Değişen referans, boynun konumuna yetişmişti. [Güncel devre](biology.tr.md#boyun-iki-ölçüm-arasında-gevşerken) bir milisaniye içinde gerçekleşen bu geçişte iki yönü de hesaba katıyor.
+
+1 ms aralık ve 0,75 ms gecikmeyle ölçülen 400 yapay yaklaşmanın 161’inde aktarım dizisi, yalnızca 26’sında atım sayısı değişti. Panel, yeterli ölçüm oluşunca son çeyrek saniyedeki etkinliği gösteriyor. Gözlem devresi başı çeviremiyor.
+
 ## 2 Ocak 2027 · Farklı sinyal ve aynı tahmin
 
 Eklem bir milisaniye içinde açılıp yeniden kapanabilir. [Gözlemci](biology.tr.md#bir-milisaniyede-iki-yön) artık ölçüm varsa her iki yönde geçen süreyi ayrı hesaba katıyor.

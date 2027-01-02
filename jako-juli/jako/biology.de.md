@@ -10,6 +10,27 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn der Hals zwischen zwei Messungen nachgibt
+
+Der Schnabel berührt eine Kante, der Hals gibt nach. Entfernt sich die Kante, kehrt der Hals zur Ruhelage zurück. Noch bevor er die Neutralstellung erreicht, kann das sensorische Signal die Richtung wechseln. Auch die Referenz, mit der wir die Verschiebung vergleichen, bewegt sich.
+
+Der [Beobachter](src/NeckAfferents.cs) verwendete bisher den Endwert für die ganze Millisekunde. Jetzt integriert er über jeden gemessenen Abschnitt. Bleibt die Verschiebung konstant, klingt die Differenz zur Referenz mit einer Zeitkonstante von 60 ms ab. Bei freier Rückkehr gilt für die anfängliche Verschiebung *x*, die Referenz *r* und die Zeit *t* in ms die Differenz 6 × *x* exp(−*t*/50) − (5 × *x* + *r*) exp(−*t*/60). Sie kann einmal das Vorzeichen wechseln. An diesem Punkt teilen wir das Intervall und integrieren beide Richtungen getrennt mit einer Membranzeitkonstante von 10 ms. Impulse und Synapsen bleiben im Millisekundentakt.
+
+**[Unabhängige Kontrolle](tests/NeckDoseChecks.cs).** Bei 62 Nulldurchgängen bestätigte eine numerische Lösung mit 1.024 Schritten pro Millisekunde den Beitrag beider Richtungen. Eine zweite Rechnung verfolgte beide Achsen eine halbe Sekunde lang. Wiederholungen und Korrekturen zum selben Zeitpunkt ließen alle Impulse und Freisetzungen unverändert. Das [Fenster](src/CareReading.cs) wechselt von den Summen seit Beobachtungsbeginn zu den letzten 250 vollständigen Millisekunden, sobald sie vorliegen.
+
+**Bewegte Unterlage.** In einer separaten Geometrie verschob die Unterlage den Schnabel gegen eine feste Kante. Die [Kontaktberechnung](src/HeadContact.cs) lieferte die passive Verschiebung des Halses. Nach derselben Vorhersage erreichten zwei Annäherungen denselben Berührpunkt mit Geschwindigkeiten im Verhältnis 1 zu 5. Wir kombinierten zehn Bewegungsdauern mit zwanzig Tiefen und zogen die Unterlage anschließend zurück. Jede Zeile vergleicht beide Rechnungen über dieselben 400 Verläufe von je 250 ms.
+
+| Messabstand | Versatz | Geänderte Impulsfolgen nach Weiterleitung | Geänderte Anzahl | Weitergeleitete Impulse insgesamt |
+|---|---:|---:|---:|---:|
+| 1 ms | 0 ms | 81 | 25 | 508 → 529 |
+| 1 ms | 0,75 ms | 161 | 26 | 512 → 526 |
+| 5 ms | 0,75 ms | 153 | 27 | 499 → 512 |
+| 25 ms | 0,75 ms | 178 | 22 | 400 → 420 |
+
+Auch bei exakt ausgerichteten Messzeiten unterscheiden sich Integral und Endwert. Bei 1 ms Abstand und 0,75 ms Versatz stieg der mittlere Energiebedarf zum Auffüllen der Speicher um 0,283 mJ/kg. Nach 250 ms lag die gespeicherte Wärme im Mittel um 0,193 mJ/kg höher und die Wasserbilanz um 9,55 ng/kg niedriger. Bei 40 ms Atemverzögerung wechselte die Differenz der Wasserbilanz in 60 Verläufen nach vollständiger Auffüllung und Verdunstung das Vorzeichen. Bei 20 von 200 Paaren kehrte sich die Reihenfolge der Energiekosten beider Geschwindigkeiten um. Nur einmal betrug der Abstand in beiden Rechnungen mindestens 0,1 mJ/kg.
+
+**Grenzen.** [Anatomische Untersuchungen an Graupapageien](https://pubmed.ncbi.nlm.nih.gov/37253450/) beschreiben Nerven und Papillen am Schnabel. [Versuche mit Tauben](https://pmc.ncbi.nlm.nih.gov/articles/PMC5633612/) unterscheiden Verschiebung und Drehung des Kopfes. [Alex’ Größenvergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/) regten den Vergleich über mehrere Beispiele an. [Synaptische Energie](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstungskühlung bei Papageien](https://pubmed.ncbi.nlm.nih.gov/29440360/) motivieren die Kostenrechnung. Keine dieser Studien liefert die hier verwendeten Halsparameter oder Umrechnungsfaktoren. Der Beobachter erfasst projizierte Verschiebungen. Er misst keinen Druck, deutet keine Absicht und ändert keine Haltung.
+
 ## Zwei Richtungen in einer Millisekunde
 
 Bei 10,99 ms öffnete sich das Modellgelenk von 90° auf 180°. Die alte Rechnung setzte den neuen Winkel schon bei 10 ms an und erzeugte bei 11 ms zwei zusätzliche sensorische Impulse. Mit dem tatsächlichen Zeitstempel kamen die ersten neuen Impulse bei 12 ms. Der große Winkelsprung dient der Rechenkontrolle.
