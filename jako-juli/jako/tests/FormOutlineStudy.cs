@@ -33,6 +33,7 @@ namespace Tunek
             foreach(int n in new[]{5,7,9}){
                 const int runs=1024;
                 int mirrors=0,scaled=0,oldCover=0,cover=0,oldWide=0,wide=0;
+                int suggested=0,weak=0,recovered=0,reflected=0,mirrorNew=0,distinct=0;
                 for(int run=0;run<runs;run++){
                     int spine=rng.Next(1,n-1);
                     var left=new int[n];var right=new int[n];
@@ -45,16 +46,19 @@ namespace Tunek
                     if(symmetric){run--;continue;}
                     // Hide up to two columns but keep the box
                     // fixed. Never hide the central spine or a boundary.
-                    bool low=spine>=n/2;
+                    bool low=spine>=n/2,foreground=false;
                     Func<int,bool,int,EyeEvidence.Sample> render=(side,mirror,hidden)=>{
                         Array.Clear(f.Source,0,f.Source.Length);
                         for(int y=0;y<side;y++)for(int x=0;x<side;x++){
                             int j=n*(2*y+1)/(2*side),i=n*(2*x+1)/(2*side);
-                            if(mirror)i=n-1-i;
-                            if(i<left[j]||i>right[j]||i>0&&i<n-1&&
-                                (low?i<spine&&spine-i<=hidden:i>spine&&i-spine<=hidden))continue;
                             int k=(8+y)*SpatialFrame.W+28+x;
-                            f.Source[k]=3;
+                            if(i>0&&i<n-1&&(low?i<spine&&spine-i<=hidden:i>spine&&i-spine<=hidden)){
+                                if(foreground){f.Source[k]=1;f.Distance[k]=.4f;}
+                                continue;
+                            }
+                            if(mirror)i=n-1-i;
+                            if(i<left[j]||i>right[j])continue;
+                            f.Source[k]=3;f.Distance[k]=.6f;
                             f.Bgr[4*k]=168;f.Bgr[4*k+1]=120;f.Bgr[4*k+2]=96;
                         }
                         return EyeEvidence.Read(f).Forms.Single();
@@ -63,16 +67,33 @@ namespace Tunek
                     var other=render(n*4,true,0);
                     if(trials.Test(previous,WithoutOutline(other),true)!=1)
                         throw new Exception("Reflection changed earlier evidence");
-                    mirrors+=trials.Test(a,other,true);
+                    int directMirror=trials.Test(a,other,true);mirrors+=directMirror;
                     scaled+=trials.Test(a,render(n*3+1,false,0),true);
                     var thin=render(n*4,false,1);var thick=render(n*4,false,2);
                     oldCover+=trials.Test(previous,WithoutOutline(thin),true);
                     cover+=trials.Test(a,thin,true);
-                    oldWide+=trials.Test(previous,WithoutOutline(thick),true);
-                    wide+=trials.Test(a,thick,true);
+                    int prior=trials.Test(previous,WithoutOutline(thick),true);oldWide+=prior;
+                    int direct=trials.Test(a,thick,true);wide+=direct;
+                    if(trials.PossibleBehind!=0)throw new Exception("Unmeasured foreground");
+                    // The same missing strips now have a measurable surface
+                    // in front. Keep the strip fixed when reflecting the shape.
+                    foreground=true;
+                    var front=render(n*4,false,2);
+                    if(!GapView(front).Same(GapView(thick))||trials.Test(a,front,true)!=direct)
+                        throw new Exception("Cover altered direct evidence");
+                    suggested+=trials.PossibleBehind;
+                    if(prior>direct){weak++;recovered+=trials.PossibleBehind;}
+                    reflected+=trials.Test(a,render(n*4,true,2),true);
+                    mirrorNew+=trials.PossibleBehind;
+                    if(directMirror==0)distinct+=trials.PossibleBehind;
                 }
                 Console.WriteLine("    Outline transfer {0} n {1} mirror {2} scale {3} narrow {4}/{5} wide {6}/{7}",
                     n,runs,mirrors,scaled,oldCover,cover,oldWide,wide);
+                Console.WriteLine("    Gap transfer {0} direct {1} possible {2} lost {3} flagged {4} reflected {5} possible {6} distinct {7}",
+                    n,wide,suggested,weak,recovered,reflected,mirrorNew,distinct);
+                Check(suggested>0&&wide+suggested<=runs&&reflected+mirrorNew<=runs&&
+                    distinct==0&&(weak==0||recovered>0),
+                    n+" · Öndeki engel doğrudan tanımayı değiştirmiyor, olası eşleşmeler ayrı sayılıyor");
                 Check(mirrors<runs&&scaled>runs*.95&&cover<=oldCover&&wide<=oldWide,
                     n+" · Yeni ölçekte aynı şekil ve aynadaki şekil farklı eşleşme oranları veriyor");
             }

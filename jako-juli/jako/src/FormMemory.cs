@@ -107,9 +107,10 @@ namespace Tunek
         }
         internal int Familiar {get;private set;}
         internal int Shifted {get;private set;}
+        internal int PossibleBehind {get;private set;}
         internal int Observed {get;private set;}
         internal void Break(){
-            previous.Clear();Familiar=Observed=Shifted=0;checkedAt=DateTime.MinValue;
+            previous.Clear();Familiar=Observed=Shifted=PossibleBehind=0;checkedAt=DateTime.MinValue;
             pending.Clear();
         }
         int Match(FormSignal code){
@@ -136,6 +137,16 @@ namespace Tunek
             }
             return nearest.Clear&&nearest.Second-nearest.First>=.035&&
                 Patterns[nearest.Index].GradedPigment.Visits>=2;
+        }
+        // The hypothesised shape is never a Candidate. Compare it at
+        // half the direct radius and let even immature traces compete.
+        bool PossibleCover(FormSignal hypothesis){
+            var nearest=Neighbour.Empty;
+            for(int i=0;i<Patterns.Count;i++)
+                nearest.Consider(i,Patterns[i].Signal.Distance(hypothesis));
+            if(!(nearest.First<Radius*.5&&nearest.Second-nearest.First>=.035))return false;
+            var shape=Patterns[nearest.Index].VisibleShape;
+            return shape!=null&&shape.Visits>=2;
         }
         FormSignal? AgreedMean(FormSignal earlier,FormSignal current,int match){
             if(match==Ambiguous||Match(earlier)!=match)return null;
@@ -220,7 +231,7 @@ namespace Tunek
             if(frame.Eyes.Closure>.55||frame.Evidence==null){Break();return;}
             bool evaluate=(frame.At-checkedAt).TotalSeconds>=.42;
             if(evaluate)checkedAt=frame.At;
-            Familiar=Observed=Shifted=0;
+            Familiar=Observed=Shifted=PossibleBehind=0;
             previous.RemoveAll(p=>!CareReading.Recent(frame.At,p.Delivered,3));
             var surfaces=new List<Candidate>();
             foreach(var sample in frame.Evidence.Forms){
@@ -234,7 +245,10 @@ namespace Tunek
                 double lag=(frame.At-stamp).TotalSeconds;
                 var same=surfaces.Find(c=>c.External==external&&c.Appearance.Same(code));
                 int match=same==null?Match(code):same.Match;
-                if(match==Novel&&PossibleShift(code,sample.Offsets))Shifted++;
+                if(match==Novel){
+                    if(PossibleShift(code,sample.Offsets))Shifted++;
+                    else if(sample.AcrossGap.HasValue&&PossibleCover(sample.AcrossGap.Value))PossibleBehind++;
+                }
                 if(same!=null)same.Copies++;
                 else surfaces.Add(new Candidate{Appearance=code,Match=match,Sample=stamp,Delivered=frame.At,
                     Acquired=Math.Max(0,now-lag),External=external,Stream=stream});

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Şeridin gizlediği parça
+
+[A ve C’de](research.tr.md#şeridin-arkasında) derinlik ölçümleri bile aynı. Sadece birinde tam bir kare var. Panel artık gizli şekli Jako’ya öğretmeden olası bir eşleşmeyi gösterebiliyor. Önceki 123 kaybın 94’ünde bu olasılık belirdi.
+
 ## 2 Ocak 2027 · Aynadaki şekil
 
 L ile ayna görüntüsü önceden aynı derecede tanıdık geliyordu. Yeni [şekil belleği](research.tr.md#siluetin-yönü) bu iki görünümü ayrı öğrenebiliyor. Ancak şeklin bir kısmı örtüldüğünde önceki eşleşmelerin 123’ünü kaybetti. C çiftinde sekiz yeni ölçüm bile farkı yakalayamıyor.

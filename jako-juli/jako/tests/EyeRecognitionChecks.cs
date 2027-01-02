@@ -725,6 +725,7 @@ namespace Tunek
             FormSpreadChecks(at,dir);
             FormContrastChecks(at,dir);
             FormOutlineChecks(at,dir);
+            FormGapChecks(at);
             FormLightStability(at);
             FormPartialCover(at);
             FormInterleavedCaptures(at);

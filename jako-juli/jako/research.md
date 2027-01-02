@@ -14,6 +14,32 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Behind the strip
+
+Is there a blue square behind the grey strip? All three scenes produce identical colour images. The lower diagrams show depth across the image, with smaller numbers closer. In B, the strip is visible **through** the gap. In A and C it is in front. Even the visible depth and surface groups are identical in A and C. One contains a square, the other two separate pieces. [The rendered comparison](tests/FormGapChecks.cs) checks the arrays pixel by pixel.
+
+![The top row shows three identical views. Below, a strip at depth 0.4 hides the centre of a square in A and lies over a gap in C. The strip at 0.8 in B lies behind the blue pieces.](shape-gap.svg)
+
+**When a question mark is warranted**
+
+The [geometry calculation](src/FormGap.cs) looks between visible ends of the same surface group along each row and column. Every intervening pixel must belong to one other 3D group and be more than 1% closer than both ends. Crossings count once. The estimate stays inside the visible box and can supply at most half the resulting area. Colour and contrast come entirely from the visible fragments.
+
+Only a view with no direct match, no ambiguity and no colour shift candidate can produce this [tentative comparison](src/FormMemory.cs). It requires a silhouette seen on two confirmed visits, a distance below 0.1275 and a lead of at least 0.035 over any rival. These are engineering choices. The [panel](src/CareReading.cs) counts possibilities separately. Only the visible fragments can form a new memory. Replaying the same scenes with the estimate disabled gave identical learned features and visit counts.
+
+**[The wider strip again](tests/FormOutlineStudy.cs)**
+
+We repeated the [previous comparison](#the-direction-of-a-silhouette) with a nearer surface in the missing columns. Each row has 1,024 new shapes. Reflections keep the strip in place.
+
+| Grid | Direct | Additional possibilities | Of the earlier losses, now tentative | Reflected, direct | Reflected, tentative |
+|---|---:|---:|---:|---:|---:|
+| 5 × 5 | 474 | 138 | — | 91 | 0 |
+| 7 × 7 | 496 | 363 | 12 / 29 | 59 | 7 |
+| 9 × 9 | 916 | 94 | 82 / 94 | 173 | 2 |
+
+All 1,886 direct matches stood. Of 595 additional possibilities, 94 concerned the 123 lost matches. The nine extra suggestions for reflected shapes all involved reflections that already matched without a cover. C shows why a strong suggestion can still be wrong.
+
+In [Pepperberg and Nakayama’s study of Griffin](https://www.ocf.berkeley.edu/~knakayama/wp-content/uploads/2019/03/186PepperbergNakayama.pdf#page=7), one African grey applied shape labels learned on 3D objects to partially covered drawings. Here the renderer supplies depth and grouping. The model compares appearances without naming shapes. A flat camera image alone cannot supply this cue. No live session or action selection changed.
+
 ## The direction of a silhouette
 
 Look at A. Both shapes have the same colour, width, height and area. Even the average distances from the two centre lines agree. The earlier memory accepted the reflected L as familiar. Now the two views can be learned separately.

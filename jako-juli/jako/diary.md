@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · What the strip hides
+
+In [A and C](research.md#behind-the-strip), even the depth readings agree. Only one scene contains a whole square. The panel can now show a possible match without teaching Jako the hidden shape. Of 123 earlier misses, 94 now carry that question mark.
+
 ## 2 January 2027 · The other way round
 
 An L and its mirror used to look equally familiar. The new [shape memory](research.md#the-direction-of-a-silhouette) can learn both views separately. It also missed 123 earlier matches when part of a shape was hidden. Look at pair C for a case where eight new measurements still cannot tell the shapes apart.

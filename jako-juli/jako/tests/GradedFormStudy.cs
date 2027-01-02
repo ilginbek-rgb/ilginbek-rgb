@@ -47,6 +47,7 @@ namespace Tunek
                     Contrast=offsets.Contrast,Offsets=offsets};
             }
             internal int Tentative {get;private set;}
+            internal int PossibleBehind {get;private set;}
             internal int Test(EyeEvidence.Sample known,EyeEvidence.Sample query,bool graded){
                 var memory=new FormMemory();
                 for(int i=0;i<5;i++){
@@ -59,7 +60,8 @@ namespace Tunek
                 if(form.Pattern.Visits!=2||graded!=(form.GradedPigment!=null))
                     throw new Exception("Test presentation increased familiarity");
                 Tentative=memory.Shifted;
-                if(memory.Familiar+Tentative>1||!graded&&Tentative!=0)
+                PossibleBehind=memory.PossibleBehind;
+                if(memory.Familiar+Tentative+PossibleBehind>1||!graded&&Tentative+PossibleBehind!=0)
                     throw new Exception("Repeated or unsupported identity");
                 return memory.Familiar;
             }

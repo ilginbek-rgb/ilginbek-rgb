@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Was der Streifen verdeckt
+
+Bei [A und C](research.de.md#hinter-dem-streifen) stimmen sogar die Tiefenwerte überein. Nur eine Szene enthält ein ganzes Quadrat. Die Anzeige kann jetzt eine mögliche Übereinstimmung melden, ohne Jako die verborgene Form beizubringen. Von 123 zuvor ausgebliebenen Treffern tragen jetzt 94 dieses Fragezeichen.
+
 ## 2. Januar 2027 · Spiegelverkehrt
 
 Ein L und sein Spiegelbild wirkten bisher gleich vertraut. Das neue [Formgedächtnis](research.de.md#die-richtung-einer-silhouette) kann beide Ansichten getrennt lernen. Bei teilweise verdeckten Formen gingen allerdings 123 frühere Treffer verloren. Paar C zeigt, wo selbst acht neue Messwerte keinen Unterschied erkennen lassen.

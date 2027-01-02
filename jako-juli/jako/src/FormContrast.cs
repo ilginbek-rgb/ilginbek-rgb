@@ -18,16 +18,24 @@ namespace Tunek
         // Empty cells are evidence about the visible shape even when
         // they provide too little light to measure a colour contrast.
         internal double[] Outline(){return FormOutline.Project(area,w*h);}
+        internal void AddArea(int[] extra,int x,int y){
+            Pool(0,x,y,default(Color),extra);
+        }
+        internal double[] OutlineWith(int[] extra){
+            for(int k=0;k<16;k++)extra[k]+=area[k];
+            return FormOutline.Project(extra,w*h);
+        }
 
         // In units of a quarter pixel the four equal bins have integer
         // edges. Cells receive the exact overlap, including on odd grids.
-        void Pool(int part,int x,int y,Color c){
+        void Pool(int part,int x,int y,Color c,int[] extra=null){
             int x0=4*x,y0=4*y;
             for(int j=y0/h;j*h<y0+4;j++){
                 int dy=Math.Min(y0+4,(j+1)*h)-Math.Max(y0,j*h);
                 for(int i=x0/w;i*w<x0+4;i++){
                     int dx=Math.Min(x0+4,(i+1)*w)-Math.Max(x0,i*w);
                     int k=4*j+i,n=dx*dy;
+                    if(extra!=null){extra[k]+=n;continue;}
                     if(part==0)area[k]+=n;
                     int p=48*part+3*k;
                     rgb[p]+=n*c.R;rgb[p+1]+=n*c.G;rgb[p+2]+=n*c.B;

@@ -14,6 +14,32 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Şeridin arkasında
+
+Gri şeridin arkasında mavi bir kare var mı? Üç sahnenin renkli görüntüsü aynı. Alttaki çizimler görüntü boyunca derinliği gösteriyor. Küçük değerler daha yakın. B’de şeridi iki parçanın **arasından** görüyoruz. A ve C’de şerit önde. A’da tek kare, C’de iki ayrı parça olmasına rağmen görünen derinlikler ve yüzey grupları dahi aynı. [Karşılaştırma](tests/FormGapChecks.cs) bunu piksel piksel denetliyor.
+
+![Üstte üç özdeş görünüm var. Altta 0,4 derinliğindeki şerit A’da karenin ortasını örtüyor, C’de boşluğun önünde duruyor. B’deki şerit 0,8 derinliğinde, mavi parçaların arkasında.](shape-gap.svg)
+
+**Soru işareti hangi durumda çıkıyor?**
+
+[Geometri hesabı](src/FormGap.cs) satır ve sütunlarda aynı yüzey grubuna ait iki görünür uç arıyor. Aradaki tüm pikseller aynı 3B engele ait olmalı ve derinlikleri her iki ucun derinliğinden de %1’den fazla düşük olmalı. Kesişimler bir kez sayılıyor. Tahmin görünen sınırların dışına taşamıyor ve ortaya çıkan alanın en fazla yarısını tamamlayabiliyor. Renk ve karşıtlık bütünüyle görünen parçalardan geliyor.
+
+Doğrudan eşleşme, kararsızlık veya olası renk kayması varsa [bu karşılaştırma](src/FormMemory.cs) yapılmıyor. Siluetin iki ayrı karşılaşmada doğrulanmış olması, uzaklığın 0,1275’in altında kalması ve en yakın rakiple farkın en az 0,035 olması gerekiyor. Bunlar mühendislik tercihleri. [Panel](src/CareReading.cs) olasılıkları ayrı sayıyor. Yalnızca görünen parçalar yeni bellek izi oluşturabiliyor. Aynı sahneleri tahmini kapatarak yeniden işlediğimizde öğrenilen özellikler ve karşılaşma sayıları birebir aynı kaldı.
+
+**[Geniş şeritle ikinci karşılaştırma](tests/FormOutlineStudy.cs)**
+
+[Önceki karşılaştırmayı](#siluetin-yönü) bu kez eksik sütunlara daha yakın bir yüzey koyarak tekrarladık. Her satırda 1.024 yeni şekil var. Şekli aynalarken şeridi sabit tuttuk.
+
+| Izgara | Doğrudan | Ek olasılık | Önceki kayıplardan şimdi olası görünen | Aynada doğrudan | Aynada olası |
+|---|---:|---:|---:|---:|---:|
+| 5 × 5 | 474 | 138 | — | 91 | 0 |
+| 7 × 7 | 496 | 363 | 12 / 29 | 59 | 7 |
+| 9 × 9 | 916 | 94 | 82 / 94 | 173 | 2 |
+
+1.886 doğrudan eşleşme korundu. 595 ek olasılığın 94’ü, daha önce kaybolan 123 eşleşme arasındaydı. Aynadaki şekiller için çıkan dokuz ek önerinin tamamında yansıma zaten şerit yokken de tanıdık görünüyordu. C örneği güçlü bir ipucunun bile neden yanıltabileceğini gösteriyor.
+
+[Pepperberg ve Nakayama’nın Griffin’le yaptığı çalışmada](https://www.ocf.berkeley.edu/~knakayama/wp-content/uploads/2019/03/186PepperbergNakayama.pdf#page=7) bir Afrika grisi, üç boyutlu nesnelerle öğrendiği şekil adlarını kısmen örtülü çizimlerde de kullandı. Burada derinliği ve gruplamayı grafik motoru sağlıyor. Model şekillere ad vermeden görünümleri karşılaştırıyor. Kamera görüntüsü tek başına bu derinlik ipucunu vermiyor. Açık oturuma ve karar mekanizmasına dokunulmadı.
+
 ## Siluetin yönü
 
 A çiftinde renk, genişlik, yükseklik ve alan aynı. İki orta çizgiye olan ortalama uzaklıklar bile eşit. Önceki bellek, L’nin ayna görüntüsünü tanıdık sayıyordu. Artık iki görünüm ayrı ayrı öğrenilebiliyor.

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="912" height="336" viewBox="0 0 912 336" role="img" aria-labelledby="title description">
+  <title id="title">Three scenes, one colour image</title>
+  <desc id="description">The upper row shows the same blue edges and grey strip. Below, depth decreases toward the bottom. A continuous square in A and two pieces in C are equally consistent with a nearer strip. A farther strip visible through the gap in B gives no suggestion.</desc>
+  <rect width="912" height="336" fill="#f3f6f4" rx="14"/>
+  <defs>
+    <g id="view">
+      <path d="M92 48h120v120H92Z" fill="#6078a8"/>
+      <path d="M132 48h40v120h-40Z" fill="#444444"/>
+      <path d="M72 200h160M72 232h160M72 264h160" stroke="#bacbca" stroke-dasharray="4 4"/>
+      <g font-size="15" fill="#446067">
+        <text x="50" y="205">0.8</text>
+        <text x="50" y="237">0.6</text>
+        <text x="50" y="269">0.4</text>
+      </g>
+    </g>
+  </defs>
+  <g font-family="sans-serif" font-size="20" fill="#254047" text-anchor="middle">
+    <path d="M304 20V316M608 20V316" stroke="#bccfce"/>
+    <g font-weight="bold">
+      <text x="152" y="32">A</text>
+      <text x="456" y="32">B</text>
+      <text x="760" y="32">C</text>
+    </g>
+    <use href="#view"/>
+    <use href="#view" x="304"/>
+    <use href="#view" x="608"/>
+    <path d="M92 232h120M396 232h40m40 0h40M700 232h40m40 0h40" stroke="#6078a8" stroke-width="10"/>
+    <path d="M132 264h40M436 200h40M740 264h40" stroke="#444444" stroke-width="10"/>
+    <g font-size="29" font-weight="bold" fill="#087467">
+      <text x="152" y="314">?</text>
+      <text x="456" y="314" fill="#627479">–</text>
+      <text x="760" y="314">?</text>
+    </g>
+  </g>
+</svg>

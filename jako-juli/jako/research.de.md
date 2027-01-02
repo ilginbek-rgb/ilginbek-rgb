@@ -14,6 +14,32 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Hinter dem Streifen
+
+Liegt hinter dem grauen Streifen ein blaues Quadrat? Alle drei Szenen ergeben dasselbe Farbbild. Die unteren Skizzen zeigen die Tiefe entlang der Bildbreite. Kleine Werte liegen näher. In B sieht man den Streifen **durch** die Lücke. In A und C liegt er davor. Selbst die sichtbaren Tiefenwerte und Flächengruppen sind in A und C identisch. Dabei liegt in A ein Quadrat, in C liegen zwei getrennte Teile. Der [Vergleich](tests/FormGapChecks.cs) prüft jedes Pixel.
+
+![Oben drei gleiche Ansichten. Unten verdeckt der Streifen bei 0,4 in A die Mitte des Quadrats und liegt in C vor einer Lücke. In B liegt er bei 0,8 hinter den blauen Teilen.](shape-gap.svg)
+
+**Wann ein Fragezeichen erscheint**
+
+Die [Berechnung](src/FormGap.cs) sucht in Zeilen und Spalten nach zwei sichtbaren Enden derselben Flächengruppe. Alle Pixel dazwischen müssen zu einer einzigen anderen 3D-Gruppe gehören und mehr als 1 % näher liegen als beide Enden. Kreuzungen zählen einmal. Die Schätzung bleibt im sichtbaren Begrenzungsrahmen und darf höchstens die Hälfte der resultierenden Fläche ergänzen. Farbe und Kontrast stammen vollständig von den sichtbaren Teilen.
+
+Der [vorläufige Vergleich](src/FormMemory.cs) entfällt bei einem direkten Treffer, einer mehrdeutigen Zuordnung oder einer möglichen Farbverschiebung. Die Silhouette muss bei zwei bestätigten Begegnungen erfasst worden sein. Der Abstand muss unter 0,1275 liegen, der Vorsprung vor der Konkurrenz mindestens 0,035 betragen. Das sind technische Festlegungen. Die [Anzeige](src/CareReading.cs) zählt Möglichkeiten getrennt. Nur sichtbare Teile können eine neue Gedächtnisspur bilden. Beim zweiten Durchlauf ohne Schätzung blieben gelernte Merkmale und Besuchszahlen identisch.
+
+**[Der breite Streifen im zweiten Durchlauf](tests/FormOutlineStudy.cs)**
+
+Wir wiederholten den [vorigen Vergleich](#die-richtung-einer-silhouette) mit einer näheren Fläche in den fehlenden Spalten. Jede Zeile umfasst 1.024 neue Formen. Beim Spiegeln blieb der Streifen an Ort und Stelle.
+
+| Raster | Direkt | Zusätzlich möglich | Frühere Verluste, jetzt möglich | Spiegelbild direkt | Spiegelbild möglich |
+|---|---:|---:|---:|---:|---:|
+| 5 × 5 | 474 | 138 | — | 91 | 0 |
+| 7 × 7 | 496 | 363 | 12 / 29 | 59 | 7 |
+| 9 × 9 | 916 | 94 | 82 / 94 | 173 | 2 |
+
+Alle 1.886 direkten Treffer blieben erhalten. Die 595 zusätzlichen Möglichkeiten umfassten 94 der 123 zuvor verlorenen Treffer. Alle neun zusätzlichen Vorschläge bei Spiegelbildern betrafen Formen, deren Spiegelbild schon ohne Abdeckung als vertraut galt. C zeigt, warum selbst ein starker Hinweis täuschen kann.
+
+In [Pepperbergs und Nakayamas Studie mit Griffin](https://www.ocf.berkeley.edu/~knakayama/wp-content/uploads/2019/03/186PepperbergNakayama.pdf#page=7) übertrug ein Graupapagei die an 3D-Objekten erlernten Formbezeichnungen auf teilweise verdeckte Zeichnungen. Hier liefert die Grafikengine Tiefe und Gruppierung. Das Modell vergleicht Ansichten, ohne Formen zu benennen. Ein Kamerabild allein liefert diesen Tiefenhinweis nicht. Laufende Sitzung und Handlungsauswahl blieben unverändert.
+
 ## Die Richtung einer Silhouette
 
 Bei A stimmen Farbe, Breite, Höhe und Fläche überein. Sogar die mittleren Abstände zu den beiden Mittellinien sind gleich. Das bisherige Gedächtnis stufte das gespiegelte L als vertraut ein. Jetzt lassen sich die beiden Ansichten getrennt lernen.

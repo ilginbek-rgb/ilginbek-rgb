@@ -1182,7 +1182,8 @@ namespace Tunek
             var input=Bird.Mind.Vision.Spatial.Last;
             if(input!=null&&input.Current(utc)&&forms.Observed>0)
                 reading.Forms=forms.Familiar+" / "+forms.Observed+" tanıdık 3B görünüm"+
-                    (forms.Shifted>0?" · "+forms.Shifted+" olası eşleşme (kayma hesabı)":"");
+                    (forms.Shifted>0?" · "+forms.Shifted+" olası eşleşme (kayma hesabı)":"")+
+                    (forms.PossibleBehind>0?" · "+forms.PossibleBehind+" olası eşleşme (kısmen örtülü)":"");
             if(reading.Live&&input!=null&&input.Current(utc)&&Bird.Mind.Vision.Support.Recalling){
                 reading.Objects+="\nAz önce görülen desteğin yeri kısa süreli bellekte.";
                 var expectation=Bird.Mind.Vision.Support.Expectation(Bird.Mind.Vision.Continuity);
