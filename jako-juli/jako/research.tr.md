@@ -14,6 +14,27 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Kısa karşılaşmalar ne öğretebilir
+
+Stres değerlerinin 0,50, 0,56, 0,50, 0,44 ve 0,50 olduğunu düşünelim. [Beş ölçümlük hesap](#aynı-stres-düzeyine-dönerken) sıfır veriyor. İlk üç ölçümde ise orta değer iki ucun ortalamasından 0,06 yüksek. Karşılaşma üçüncü ölçümden sonra bitse bile bu yükselişi görebiliyoruz.
+
+**[İki bağımsız tahmin](src/StressCourse.cs).** İlk beden ölçümünde iki tahmin de sabitleniyor. Her biri aşağıda anlatılan yöntemle kendi geçmişini tutuyor. Üç veya dört ölçümle doğrulanan bir karşılaşma yalnız kısa tahmini güncelliyor. Beş ölçüme ulaşırsa iki hesap da birer kez güncelleniyor. Arada eksik adım varsa o dizi geçersiz sayılıyor. [Panel](src/CareReading.cs) sonucu doğrulandıktan sonra, kullanılan son ölçümün zamanıyla gösteriyor. Ayrı karşılaşmaların ölçümlerini birleştirmiyor. Yalnız bu iki hesapta duyumun seçim anındaki ağırlığını koruduk. Sonucu beklerken geçen süre bu ağırlığı azaltmıyor. İki tahmin de Jako’nun kararlarından bağımsız.
+
+**Bir ilişki nasıl gizlenir veya varmış gibi görünür?** [Yapay karşılaştırmada](tests/EarlyCourseStudy.cs) bir ipucunu pozitif, diğerini negatif farkla eşleştirdik. Uyum ilk iki satırda %80, diğerlerinde %50 idi. Gizlenen ilişkide uyumlu örneklerin uzama olasılığı %20, uyumsuzlarınki %80 idi. Böylece yalnızca uzun örneklerde beklenen uyum %50’ye indi. Yanıltıcı ilişkide uzama olasılıkları %90 ve %10 olunca uzun örneklerde beklenen uyum %90’a çıktı. İpucu tüm örneklerde rastlantı düzeyindeydi. Diğer satırlarda süre uyumdan bağımsızdı.
+
+**Aynı üç ölçüm için ortalama kare hata.** Her satırda 32 yeni yapay dizinin her birinde 256 karşılaşmanın ardından başlangıç değerleri değiştirilerek 128 karşılaşma daha işlendi. Toplam 4.096 tahminin her biri sonucu öğrenmeden önce değerlendirildi. Başlangıç değerleri 0,42 ve 0,58’den 0,33 ve 0,67’ye geçti. Uzun örneklerde dördüncü değerin eşit ve ters yöndeki sapması ilk farkı dengeledi. Beş ölçümün sonucu hep sıfırdı.
+
+| Örüntü | Yalnız başlangıç | Tüm üçlüler | Yalnız uzunlar | Karıştırılmış | Süre ağırlığı |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Kararlı | 0,001682 | 0,001127 | 0,001129 | 0,001143 | 0,001154 |
+| Gizlenen | 0,001682 | 0,001127 | 0,001713 | 0,001155 | 0,001084 |
+| Yanıltıcı | 0,001691 | 0,001706 | 0,002415 | 0,001718 | 0,001853 |
+| Bağımsız | 0,001691 | 0,001706 | 0,001732 | 0,001739 | 0,001724 |
+
+“Yalnız uzunlar” ilk üç ölçümdeki farkı yalnızca sonradan beş ölçüme ulaşan örneklerden öğrendi. “Karıştırılmış” sütununda her aşamada aynı sayıda örneği rastgele seçtik. Süre ağırlığında bütün üçlüleri koruyup 0,8’i exp(−süre / 30) ile çarptık. Süre 3 veya 35 simülasyon saniyesiydi. Gizlenen ilişkide en düşük ortalama hatayı süre ağırlığı verdi. Seçimin sonucu çarpıttığı iki satırda da tüm üçlüler 32 dizinin tamamında yalnız uzunlardan daha iyi sonuç verdi. İpucu bağımsızken başlangıç değeri tek başına biraz daha başarılıydı. Üçten az ölçümde seyir hâlâ bilinmiyor.
+
+[Alex’in yeni örneklere aktarımı](https://pubmed.ncbi.nlm.nih.gov/1935007/) başlangıç düzeylerini değiştirme fikrini verdi. [Afrika grilerindeki çalışmada](https://pmc.ncbi.nlm.nih.gov/articles/PMC5028759/) dışkıdaki kortikosteron metabolitleri ölçüldü. [Seçici veri kaybı araştırması](https://pmc.ncbi.nlm.nih.gov/articles/PMC6114233/) başka bir alandaki istatistik sorununu ele alıyor. Kısa zaman aralıkları ve stres puanları simülasyona ait. Bunlardan hormon düzeyi veya duygusal tanı çıkarılamaz.
+
 ## Aynı stres düzeyine dönerken
 
 0,40 ile başlayıp üç ölçüm boyunca 0,46’da kalan stres değeri tekrar 0,40’a dönebilir. [Yeni gözlemci](src/StressCourse.cs) bu örnekte +0,06 fark ölçüyor. Ortadaki üç ölçümün ortalamasından ilk ve son ölçümün ortalamasını çıkarıyor. Doğrusal değişimde sonuç sıfır. Farklı seyirler aynı sonucu verebilir.

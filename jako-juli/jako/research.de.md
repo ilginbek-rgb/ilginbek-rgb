@@ -14,6 +14,27 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Was kurze Begegnungen zeigen
+
+Bei den Stresswerten 0,50, 0,56, 0,50, 0,44 und 0,50 ergibt die [Auswertung aller fünf Werte](#was-zwischen-zwei-gleichen-stresswerten-geschah) null. In den ersten drei Messungen liegt der mittlere Wert um 0,06 über dem Mittel der Randwerte. Diesen Anstieg können wir auch beobachten, wenn die Begegnung nach der dritten Messung endet.
+
+**[Zwei unabhängige Prognosen](src/StressCourse.cs).** Die erste Körpermessung legt beide Prognosen fest. Jede führt eigene Statistiken nach dem unten beschriebenen Verfahren. Bei drei oder vier Messungen aktualisiert ein bestätigtes Ergebnis nur die kurze Prognose. Ab fünf Messungen zählt es einmal pro Modell. Ein fehlender Schritt macht die Messreihe ungültig. Die [Anzeige](src/CareReading.cs) wartet auf die Bestätigung und datiert jedes Ergebnis auf seinen letzten Messwert. Sie verbindet keine getrennten Begegnungen. Nur diese beiden Modelle verwenden die bei der Auswahl festgehaltene Reizstärke ohne zusätzlichen Abschlag für die Wartezeit. Beide lassen Jakos Entscheidungen unberührt.
+
+**Wie ein Zusammenhang entsteht oder verschwindet.** Im [simulierten Vergleich](tests/EarlyCourseStudy.cs) stand ein Hinweis für eine positive, der andere für eine negative Abweichung. Die Übereinstimmung betrug in den ersten beiden Zeilen 80 %, sonst 50 %. In der Zeile „Verdeckt“ dauerten passende Begegnungen mit 20 % Wahrscheinlichkeit an, unpassende mit 80 %. Bei langen Begegnungen waren somit 50 % Übereinstimmung zu erwarten. In der Zeile „Scheinbar“ lagen die Fortsetzungswahrscheinlichkeiten bei 90 % und 10 %. In der langen Teilmenge waren also 90 % Übereinstimmung zu erwarten, obwohl der Hinweis insgesamt nur Zufallsniveau erreichte. In den anderen Zeilen war die Fortsetzung unabhängig.
+
+**Mittlerer quadratischer Fehler für dieselben drei Werte.** Je Zeile folgten in 32 neuen simulierten Läufen auf 256 Begegnungen weitere 128 mit anderen Ausgangswerten. Alle 4.096 Prognosen wurden vor dem jeweiligen Lernschritt bewertet. Die Ausgangswerte wechselten von 0,42 und 0,58 auf 0,33 und 0,67. Bei langen Begegnungen hob eine entgegengesetzte Abweichung beim vierten Wert die erste auf. Die Auswertung aller fünf Werte ergab stets null.
+
+| Muster | Nur Start | Alle Dreierfolgen | Nur lange | Gemischt | Dauergewicht |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stabil | 0,001682 | 0,001127 | 0,001129 | 0,001143 | 0,001154 |
+| Verdeckt | 0,001682 | 0,001127 | 0,001713 | 0,001155 | 0,001084 |
+| Scheinbar | 0,001691 | 0,001706 | 0,002415 | 0,001718 | 0,001853 |
+| Unabhängig | 0,001691 | 0,001706 | 0,001732 | 0,001739 | 0,001724 |
+
+„Nur lange“ lernte die frühe Abweichung ausschließlich aus Begegnungen mit späterer fünfter Messung. „Gemischt“ verteilte die gleiche Anzahl pro Phase nach dem Zufallsprinzip. Das Dauergewicht multiplizierte bei allen Dreierfolgen 0,8 mit exp(−Dauer / 30) für 3 oder 35 simulierte Sekunden. Damit war der mittlere Fehler in der Zeile „Verdeckt“ am kleinsten. Bei beiden verzerrten Auswahlen schnitten alle Dreierfolgen in allen 32 Läufen besser ab als die langen allein. Bei einem unabhängigen Hinweis war der Startwert allein etwas besser. Unter drei Messungen bleibt der Verlauf unbekannt.
+
+[Alex’ Übertragung auf neue Beispiele](https://pubmed.ncbi.nlm.nih.gov/1935007/) regte den Wechsel der Ausgangswerte an. Eine [Studie an Graupapageien](https://pmc.ncbi.nlm.nih.gov/articles/PMC5028759/) maß Corticosteronmetaboliten im Kot. [Forschung zu selektiven Ausfällen](https://pmc.ncbi.nlm.nih.gov/articles/PMC6114233/) behandelt ein statistisches Problem in einem anderen Kontext. Zeitfenster und Stresswerte sind Modellannahmen und erlauben keine hormonelle oder emotionale Diagnose.
+
 ## Was zwischen zwei gleichen Stresswerten geschah
 
 Die Folge 0,40, 0,46, 0,46, 0,46, 0,40 endet beim Ausgangswert. Der [neue Beobachter](src/StressCourse.cs) erfasst trotzdem eine Abweichung von +0,06. Er zieht vom Mittel der drei inneren Messwerte das Mittel der beiden Randwerte ab. Ein gerader Verlauf ergibt null. Verschiedene Verläufe können denselben Wert ergeben.

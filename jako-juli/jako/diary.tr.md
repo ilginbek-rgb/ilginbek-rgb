@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Erken biten karşılaşmalar
+
+Yapay dizilerde yalnız uzun karşılaşmaları seçmek, bir ipucunun beklenen doğruluğunu %50’den %90’a çıkardı. [Yeni kısa tahmin](research.tr.md#kısa-karşılaşmalar-ne-öğretebilir) beşinci ölçümü beklemeden, üç ölçümü tamamlanan ve sonucu doğrulanan karşılaşmalardan öğreniyor. 32 dizinin tamamında hata azaldı. Panel kısa ve uzun ölçümleri ayrı gösteriyor. Jako’nun tepkilerine müdahale etmiyor.
+
 ## 2 Ocak 2027 · Stres başladığı düzeye döndüğünde
 
 [Yeni gözlemci](research.tr.md#aynı-stres-düzeyine-dönerken) artık iki eşit ölçüm arasında neler olduğunu da izliyor. Duyumla ilişki korunduğunda 32 yapay dizinin hepsinde yeni başlangıç düzeylerine ilişkin tahminler iyileşti. İlişki kaybolunca eski ipucu ortalama hatayı artırdı. Panelde ölçülen fark ve geçmiş tahmin hataları görünüyor. Jako’nun kararları bu hesaptan etkilenmiyor.

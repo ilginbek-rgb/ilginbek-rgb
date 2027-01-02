@@ -100,7 +100,7 @@ namespace Tunek
         }
         // The six drive values are the ones used for the subsequent
         // relief calculation. Discard the array immediately.
-        internal void Open(int channel,double onset,double now,double[] drives){
+        internal void Open(int channel,double onset,double now,double[] drives,double courseStrength=1){
             if(cue>=0)Interrupt();
             if(channel<0||channel>=fits.Length||!SensoryTrace.Finite(onset)||!SensoryTrace.Finite(now)||
                 onset>now||drives==null||drives.Length<6){Interrupt();return;}
@@ -119,7 +119,7 @@ namespace Tunek
             // overlapping episode would use evidence newer than the cue.
             if(linked||double.IsNaN(at)){
                 Balance.Open(cue,drives);
-                Course.Open(cue,now);
+                Course.Open(cue,now,courseStrength);
             }else{
                 Balance.Interrupt();
                 Course.Cancel();
@@ -130,7 +130,7 @@ namespace Tunek
                 !(credit>0&&credit<=1)){Interrupt();return;}
             double value=Math.Tanh(relief);
             if(linked||double.IsNaN(at))Balance.Observe(cue,now,relief,credit,shift);
-            Course.Close(cue,now,credit);
+            Course.Close(cue,now);
             Latest=null;
             if(linked){
                 if(Pending.HasValue)Latest=new Reading{Before=Pending.Value,Value=value,At=now};

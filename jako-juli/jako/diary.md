@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The encounters that ended early
+
+A chance cue had an expected accuracy of 90% in the longer encounters because of which encounters lasted. The [new short forecast](research.md#what-short-encounters-can-teach) learns from three confirmed readings without needing a fifth. It reduced that error in all 32 synthetic runs. The panel keeps early and later readings separate. Neither forecast chooses a response.
+
 ## 2 January 2027 · Stress can return to its starting point
 
 The [stress observer](research.md#what-happened-between-two-equal-stress-readings) now measures what happened in between. In 32 synthetic runs a stable cue improved predictions at new starting levels every time. When the link disappeared, relying on the cue increased the average error. The panel shows the measured difference and earlier forecast errors. The observer never steers Jako.

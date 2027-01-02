@@ -327,7 +327,7 @@ namespace Tunek
             }
             usedAt=sourceAt;chosenAt=now;chosen=choice;
             beforeBody=BodyOutcomes.Read(bird);
-            Relief.Open(eligible,usedAt,now,BodyOutcomes.Measured(beforeBody)?drives:null);
+            Relief.Open(eligible,usedAt,now,BodyOutcomes.Measured(beforeBody)?drives:null,Life.Unit(gain));
         }
         internal void Outcome(SensoryCircuit circuit,int choice,double now,double residual,double learningRate,
             double? relief=null,Bird bird=null,OpposedLoad.Shift? shift=null){

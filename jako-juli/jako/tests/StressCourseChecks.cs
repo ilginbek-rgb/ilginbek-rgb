@@ -7,9 +7,9 @@ namespace Tunek
     public static partial class Checks
     {
         static void CourseTicks(StressCourse course,int index,int t,double x,double change,double credit){
-            course.Open(index,t+.4);
+            course.Open(index,t+.4,credit);
             for(int i=1;i<=5;i++)course.Sample(t+i,i==1||i==5?x:x+change);
-            course.Close(index,t+5.25,credit);
+            course.Close(index,t+5.25);
         }
 
         // Recompute from all earlier observations. Solve the normal
@@ -25,7 +25,7 @@ namespace Tunek
                 y[n]=.08*(rng.NextDouble()-.5)+.07*(cue[n]-1)+.1*(x[n]-.5);
                 weights[n]=.1+.85*rng.NextDouble();
                 int t=7*n;
-                trace.Open(cue[n],t+.7);trace.Sample(t+1,x[n]);
+                trace.Open(cue[n],t+.7,weights[n]);trace.Sample(t+1,x[n]);
                 var frozen=trace.Pending;
                 forecasts[n]=frozen;
                 if(frozen.HasValue&&frozen.Value.Comparable){
@@ -59,7 +59,7 @@ namespace Tunek
                 for(int k=2;k<5;k++)trace.Sample(t+k,x[n]+y[n]);
                 trace.Sample(t+5,x[n]);
                 if(!trace.Pending.Equals(frozen))throw new Exception("Result leaked into forecast");
-                trace.Close(cue[n],t+6,weights[n]);
+                trace.Close(cue[n],t+6);
                 var r0=trace.Latest.Value;
                 if(r0.At!=t+5||!r0.Before.Equals(frozen)||!NearToe(r0.Deviation,y[n])||trace.Pending.HasValue)
                     throw new Exception("Stress course recorded at wrong time");
@@ -78,7 +78,7 @@ namespace Tunek
             if(!trace.Latest.Value.Before.Value.Comparable)throw new Exception("Constant level lost cue effect");
             var settled=trace.Latest;
             StressCourse.Forecast? prior=null;
-            for(int n=0;n<8;n++){
+            for(int n=0;n<7;n++){
                 int t=300+10*n;
                 trace.Open(0,t+.2);trace.Sample(t+1,.4);
                 if(!trace.Pending.HasValue||n>0&&!trace.Pending.Equals(prior))throw new Exception("Extra update");
@@ -90,12 +90,14 @@ namespace Tunek
                     if(n==3&&k==2)trace.Sample(t+1,.4);
                 }
                 if(n==4)trace.Cancel();
-                trace.Close(n==5?1:0,n==6?t+4:t+6,n==7?0:1);
+                trace.Close(n==5?1:0,n==6?t+4:t+6);
                 if(!trace.Latest.Equals(settled)||trace.Pending.HasValue)throw new Exception("Learned a broken course");
             }
+            CourseTicks(trace,0,390,.4,.06,0);
+            if(!trace.Latest.Equals(settled))throw new Exception("Zero-weight course");
             trace.Clear();trace.Open(0,400.5);
             for(int i=1;i<=5;i++)trace.Sample(400+i,i*.125);
-            trace.Close(0,420,1);
+            trace.Close(0,420);
             var reading=trace.Latest.Value;
             Check(!reading.Before.HasValue&&reading.At==405&&NearToe(reading.Deviation,0)&&
                 CareReading.CourseLine(reading,420)==""&&CareReading.CourseLine(reading,404)=="",

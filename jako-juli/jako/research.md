@@ -14,6 +14,27 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## What short encounters can teach
+
+Imagine stress readings of 0.50, 0.56, 0.50, 0.44 and 0.50. The [five-reading score](#what-happened-between-two-equal-stress-readings) is zero. The first three readings show a rise of 0.06 above the mean of their endpoints. We can also observe that rise when the encounter ends after the third reading.
+
+**[Two independent forecasts](src/StressCourse.cs).** At the first body sample the observer freezes both estimates. Each uses the same regression and error history method described below, with its own statistics. A validated encounter with three or four samples updates only the short estimate. Five samples update each estimate once. A missing tick invalidates the interval. The [panel](src/CareReading.cs) waits for confirmation and dates each result to the last sample it used. It never joins readings from different encounters. Only these two fits use cue strength frozen at selection instead of discounting it further for time spent waiting for the outcome. Neither feeds back into the bird’s decisions.
+
+**How a pattern appears or disappears.** In the [synthetic comparison](tests/EarlyCourseStudy.cs), one cue typically went with a positive deviation and the other with a negative one. Agreement was 80% in the stable and hidden rows and 50% in the other two. In the hidden row, the probability of continuing was 20% after agreement and 80% after disagreement, leaving a 50% agreement rate in the long subset in expectation. In the spurious row those continuation probabilities were 90% and 10%. The expected agreement among long encounters was then 90%, although the cue was no better than chance overall. In the other rows continuation was independent.
+
+**Mean squared error on the same three readings.** Each row covers 32 new synthetic runs of 256 initial encounters followed by 128 at new starting values, giving 4,096 forecasts scored before learning each outcome. The starting levels changed from 0.42 and 0.58 to 0.33 and 0.67. Long encounters had an equal and opposite fourth deviation, so every five-reading score was zero.
+
+| Pattern | Start alone | All triples | Long only | Shuffled | Duration weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stable | 0.001682 | 0.001127 | 0.001129 | 0.001143 | 0.001154 |
+| Hidden | 0.001682 | 0.001127 | 0.001713 | 0.001155 | 0.001084 |
+| Spurious | 0.001691 | 0.001706 | 0.002415 | 0.001718 | 0.001853 |
+| Independent | 0.001691 | 0.001706 | 0.001732 | 0.001739 | 0.001724 |
+
+Long only learned the early deviation solely from encounters that later reached five samples. Shuffling eligibility retained the same number per phase. Duration weight used every triple but multiplied 0.8 by exp(−duration / 30), with durations of 3 or 35 simulated seconds. It had the lowest average error in the hidden row. All triples beat long only in 32 of 32 runs in both selection cases, while the starting level alone did slightly better when the cue was unrelated. Encounters shorter than three readings remain unmeasured.
+
+[Alex’s transfer to new examples](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivated changing starting levels. [A study of African greys](https://pmc.ncbi.nlm.nih.gov/articles/PMC5028759/) measured corticosterone metabolites in droppings. [Research on selective dropout](https://pmc.ncbi.nlm.nih.gov/articles/PMC6114233/) concerns a statistical problem in another setting. Our short windows and stress scores are simulation choices. They provide no hormonal or emotional diagnosis.
+
 ## What happened between two equal stress readings
 
 A sequence of 0.40, 0.46, 0.46, 0.46, 0.40 ends where it started. The [new observer](src/StressCourse.cs) still records a deviation of +0.06. It subtracts the mean of the two ends from the mean of the three middle readings. A straight trend scores zero. Different paths can give the same score.

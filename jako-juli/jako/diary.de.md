@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die Begegnungen mit frühem Ende
+
+Ein Hinweis mit 50 % Trefferwahrscheinlichkeit kam in der Auswahl langer Begegnungen rechnerisch auf 90 %. Die [neue kurze Prognose](research.de.md#was-kurze-begegnungen-zeigen) lernt aus drei bestätigten Messungen und benötigt keine fünfte. In allen 32 simulierten Läufen sank dadurch der Fehler. Die Anzeige trennt die Zeitfenster. Beide Prognosen lassen die Reaktion offen.
+
 ## 2. Januar 2027 · Wenn der Stress zum Ausgangswert zurückkehrt
 
 Der [Stressbeobachter](research.de.md#was-zwischen-zwei-gleichen-stresswerten-geschah) misst jetzt auch den Verlauf dazwischen. Ein verlässlicher Hinweis verbesserte die Prognose bei neuen Ausgangswerten in allen 32 simulierten Folgen. Als der Zusammenhang verschwand, stieg der mittlere Fehler durch den alten Hinweis. Die Anzeige zeigt die gemessene Abweichung und frühere Prognosefehler. Jakos Entscheidungen bleiben unberührt.
