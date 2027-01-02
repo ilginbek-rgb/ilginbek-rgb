@@ -14,6 +14,20 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Which tone comes next
+
+A sound rises through three frequency bands. Another passes through the same bands in reverse. Can that difference help predict the *next* sound, even with an unfamiliar middle band?
+
+In [64 synthetic runs per condition](tests/CallTransitionStudy.cs), the middle band changed after 64 pairs. On the first new pair with the old association intact, the mean error was **0.200** with the learned weight on order and **0.502** with the three input sections pooled. With unrelated endings across all 48 follow-up pairs the scores were **0.499** and **0.498**. Lower is better. The score measures how far apart the predicted and observed spectra are, using total variation averaged over three equal sections of the voiced frames.
+
+**What if the association reverses?** The old expectation costs more than pooling for the first two blocks. The first block with a lower mean error spans pairs 17–24. Each point averages 512 predictions. The model keeps learning between pairs.
+
+![After the switch, mean error with learned weighting falls from 0.706 to 0.262. Pooling stays near 0.50.](call-transition.svg)
+
+The [session memory](src/CallTransition.cs) compares two forecasts for the next eligible tonal sound. Each tracks 12 bands per section. The model fits their relative weight from earlier errors, retaining 95% of prior evidence per pair. On the device clock the forecast must be ready by the next onset. A gap over eight seconds or a change in visual context breaks the sequence. [Checks](tests/CallTransitionChecks.cs) replayed the arithmetic from scratch on 63 forecasts. The [observation panel](src/CareReading.cs) can show the latest errors for up to eight seconds. This path saves no audio and sends no commands.
+
+[Chapter 15 of *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/21) motivated the acoustic comparison. [Giret et al.](https://pubmed.ncbi.nlm.nih.gov/21361465/) tested automated classification of African grey vocalizations. [Cazala et al.](https://pubmed.ncbi.nlm.nih.gov/31147525/) measured sensitivity to local syllable order in zebra finch neurons. The timing, bands and weights are engineering choices. The synthetic results cannot identify a caller or establish what a living grey anticipates.
+
 ## When the same cue returns
 
 Imagine five sounds in rotation. After one, fatigue often falls as the stress signal rises. The two changes can cancel in the total. Can the [observer](src/OpposedLoad.cs) learn how much cancels when a sound only has a weak link to the outcome?

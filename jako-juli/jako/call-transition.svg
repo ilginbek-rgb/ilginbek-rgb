@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="337" viewBox="0 0 740 337" role="img" aria-labelledby="heading note">
+  <title id="heading">Prediction error after reversal · Fehler nach dem Wechsel · Bağ tersine döndükten sonraki hata</title>
+  <desc id="note">Mean spectral distance for successive blocks of eight pairs in 64 synthetic runs. The dashed control omits input order. The solid model learns its weight from earlier pairs.</desc>
+  <rect width="740" height="337" rx="14" fill="#f3f7f5"/>
+  <g font-family="Segoe UI,DejaVu Sans,sans-serif" font-size="14" fill="#223f42">
+    <g stroke="#cdded9" fill="none">
+      <path d="M66 246H674"/>
+      <path d="M66 216H674"/>
+      <path d="M66 186H674"/>
+      <path d="M66 156H674"/>
+      <path d="M66 126H674"/>
+      <path d="M66 96H674"/>
+      <path d="M66 66H674"/>
+    </g>
+    <g text-anchor="end">
+      <text x="54" y="251">0.2</text>
+      <text x="54" y="221">0.3</text>
+      <text x="54" y="191">0.4</text>
+      <text x="54" y="161">0.5</text>
+      <text x="54" y="131">0.6</text>
+      <text x="54" y="101">0.7</text>
+      <text x="54" y="71">0.8</text>
+    </g>
+    <g text-anchor="middle">
+      <text x="90" y="278">1–8</text>
+      <text x="202" y="278">9–16</text>
+      <text x="314" y="278">17–24</text>
+      <text x="426" y="278">25–32</text>
+      <text x="538" y="278">33–40</text>
+      <text x="650" y="278">41–48</text>
+    </g>
+    <g fill="none" stroke-linejoin="round">
+      <path d="M67 28h36" stroke="#146456" stroke-width="4"/>
+      <path d="M397 28h36" stroke="#974020" stroke-width="3" stroke-dasharray="6 4"/>
+      <polyline points="90,155.55 202,155.01 314,156.92 426,156.13 538,155.2 650,156.47" stroke="#974020" stroke-width="3" stroke-dasharray="6 4"/>
+      <polyline points="90,94.12 202,146.54 314,177.92 426,202.4 538,216.8 650,227.33" stroke="#146456" stroke-width="4"/>
+    </g>
+    <text x="112" y="33" fill="#146456" font-weight="600">Learned · Gelernt · Öğrenilen</text>
+    <text x="442" y="33" fill="#863817" font-weight="600">Pooled · Gemittelt · Sırasız</text>
+    <g fill="#146456" text-anchor="middle" font-weight="600">
+      <circle cx="90" cy="94.12" r="5" stroke="white" stroke-width="1.5"/>
+      <text x="90" y="82.12">0.706</text>
+      <circle cx="202" cy="146.54" r="5" stroke="white" stroke-width="1.5"/>
+      <text x="202" y="134.54">0.532</text>
+      <circle cx="314" cy="177.92" r="5" stroke="white" stroke-width="1.5"/>
+      <text x="314" y="198.92">0.427</text>
+      <circle cx="426" cy="202.4" r="5" stroke="white" stroke-width="1.5"/>
+      <text x="426" y="223.4">0.345</text>
+      <circle cx="538" cy="216.8" r="5" stroke="white" stroke-width="1.5"/>
+      <text x="538" y="237.8">0.297</text>
+      <circle cx="650" cy="227.33" r="5" stroke="white" stroke-width="1.5"/>
+      <text x="650" y="248.33">0.262</text>
+    </g>
+    <text x="370" y="314" text-anchor="middle">Pairs after reversal · Paare nach dem Wechsel · Değişimden sonraki çiftler</text>
+  </g>
+</svg>

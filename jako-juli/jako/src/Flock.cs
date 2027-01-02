@@ -439,6 +439,7 @@ namespace Tunek
         // ages out. A pending interval also carries the compact call shape.
         readonly List<PeerListening> recent=new List<PeerListening>();
         readonly AmbientTimeline ambient=new AmbientTimeline();
+        internal readonly CallTransition Sequence=new CallTransition();
         readonly PassiveActivity passive=new PassiveActivity();
         PeerTrack single;
         double[] activity,measuredActivity,eligibility;
@@ -457,10 +458,11 @@ namespace Tunek
         void ClearFocus(){visits.Clear();focus=trial=stimulus=-1;activity=measuredActivity=eligibility=null;trialPeer=null;observer=null;NearestPerch=null;PairInterest=ApproachValue=CallValue=Interest=ReplyBias=Familiarity=chooseAt=0;}
         void LoseView(){seen.Clear();ClearFocus();}
         void ResetPairing(){
-            generation++;recent.Clear();ambient.Clear();passive.Clear();motionTimes.Clear();motionRun=null;motionPeer=null;sharedView=false;
+            generation++;recent.Clear();ambient.Clear();passive.Clear();Sequence.Interrupt();
+            motionTimes.Clear();motionRun=null;motionPeer=null;sharedView=false;
             heardVoice=null;heardAt=-1000;trial=-1;
         }
-        public void Clear(){LoseView();SelfMotion.Clear();solo=Uncertain;ResetPairing();single=null;observed=-1000;overlapUntil=0;presence.Clear();current=null;room.Clear();}
+        public void Clear(){LoseView();SelfMotion.Clear();solo=Uncertain;ResetPairing();Sequence.Clear();single=null;observed=-1000;overlapUntil=0;presence.Clear();current=null;room.Clear();}
         internal void InterruptApproach(){if(trialAction==SocialCircuit.Approach){trial=-1;eligibility=null;}}
         public void BeginAction(Bird bird,int action){
             double now=bird.ObservationTime;
@@ -572,6 +574,7 @@ namespace Tunek
                 if(clip.SameSamples(exposure))return;
             }
             recent.Add(exposure);
+            Sequence.Observe(exposure,sound,now);
             if(!VisualClock.By(exposure.At,observed))exposure.Sound=(byte[])sound.Clone();
             else Associate(bird,exposure,sound);
         }

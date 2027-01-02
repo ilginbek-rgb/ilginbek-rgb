@@ -14,6 +14,20 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Welcher Ton folgt
+
+Ein Laut steigt über drei Frequenzbänder an. Ein anderer durchläuft dieselben Bänder in umgekehrter Reihenfolge. Hilft dieser Unterschied, den *nächsten* Laut vorherzusagen, wenn das mittlere Band neu ist?
+
+In [64 synthetischen Durchläufen je Bedingung](tests/CallTransitionStudy.cs) wechselte das mittlere Band nach 64 Paaren. Beim ersten neuen Paar mit unveränderter Zuordnung betrug der mittlere Fehler **0,200** mit gelernter Gewichtung der Reihenfolge und **0,502** beim Mitteln der drei Eingangsabschnitte. Bei unabhängigen Folgetönen lagen die Werte über alle 48 weiteren Paare bei **0,499** und **0,498**. Je kleiner der Wert, desto ähnlicher die Spektren. Wir messen den Totalvariationsabstand zwischen Vorhersage und Beobachtung für jedes Drittel der stimmhaften Abschnitte und bilden den Mittelwert.
+
+**Was geschieht, wenn sich die Zuordnung umkehrt?** In den ersten beiden Blöcken schadet die alte Erwartung. Erstmals liegt der mittlere Fehler im Block 17–24 unter dem der Vergleichsrechnung. Jeder Punkt umfasst 512 Vorhersagen. Das Modell lernt nach jedem Paar weiter.
+
+![Nach dem Wechsel fällt der mittlere Fehler mit gelernter Gewichtung von 0,706 auf 0,262. Die Vergleichsrechnung bleibt nahe 0,50.](call-transition.svg)
+
+Der [Sitzungsspeicher](src/CallTransition.cs) vergleicht zwei Vorhersagen für den nächsten geeigneten tonalen Laut mit zwölf Frequenzbändern je Drittel. Das Mischgewicht ergibt sich aus früheren Fehlern. Pro Paar behalten ältere Beobachtungen 95 % ihres Gewichts. Die Vorhersage muss laut Geräteuhr bei Beginn des nächsten Lauts vorliegen. Eine Pause über acht Sekunden oder ein Wechsel des visuellen Kontexts unterbricht die Folge. Die [Kontrollen](tests/CallTransitionChecks.cs) berechneten 63 Vorhersagen aus der gesamten Vorgeschichte erneut. Die [Anzeige](src/CareReading.cs) zeigt die jüngsten Fehler bis zu acht Sekunden lang. Dieser Teil speichert keine Tonaufnahmen und erteilt keine Handlungsbefehle.
+
+[Kapitel 15 von *The Alex Studies*](https://ereader.perlego.com/1/book/1812692/21) gab den Anstoß zum akustischen Vergleich. [Giret und Kollegen](https://pubmed.ncbi.nlm.nih.gov/21361465/) untersuchten die automatische Klassifikation von Graupapageienlauten. [Cazala und Kollegen](https://pubmed.ncbi.nlm.nih.gov/31147525/) maßen bei Zebrafinken, wie Nervenzellen auf die lokale Silbenfolge reagieren. Zeiten, Bänder und Gewichte sind Modellannahmen. Die Rechnung klärt weder die Herkunft eines Lauts noch die Erwartung eines lebenden Graupapageis.
+
 ## Wenn derselbe Reiz wiederkehrt
 
 Fünf Geräusche wechseln sich ab. Nach einem davon sinkt oft die Müdigkeit, während das Stresssignal steigt. In der Summe können sich die Änderungen aufheben. Kann der [Beobachter](src/OpposedLoad.cs) vorhersagen, wie viel sich ausgleicht, selbst wenn der Zusammenhang mit dem einzelnen Geräusch unsicher ist?

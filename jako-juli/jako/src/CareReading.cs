@@ -48,7 +48,7 @@ namespace Tunek
     internal sealed class CareReading
     {
         internal string Forms,StressChange,FootContact,FootDetail,ObjectDetail,BillDetail,BodyForecast="";
-        internal string FaceLearning="",VoiceLearning="";
+        internal string FaceLearning="",VoiceLearning="",CallLearning="";
         internal string Name,Details,Clock,Action,Attention,Camera,Objects,Screen,Audio,Caption,Mood,Condition,Warning;
         internal bool Live,Low;
         internal double SoundLevel;
@@ -368,6 +368,14 @@ namespace Tunek
             r.Audio=!fresh?"Mikrofon verisi bekleniyor":asleep?"Uykuda dinleme kapalı":!listen?"Kendi sesini ayırıyor":
                 signals.Active(utc)?"Ses algılanıyor":"Ses eşiğin altında";
             r.SoundLevel=fresh&&!asleep&&listen?signals.Level(utc):-1;
+            if(desktop&&listen&&!b.Paused){
+                var sequence=b.Attention.Flock.Sequence.Current(t);
+                if(sequence.HasValue){
+                    var q=sequence.Value;
+                    r.CallLearning=string.Format(Tr,"Önceki {0} ses çiftiyle son tahmin\nTayf hatası · sıra bilgisi olmadan %{1:0.0}, öğrenilen ağırlıkla %{2:0.0}",
+                        q.Prior,100*q.FlatError,100*q.Error);
+                }
+            }
             r.Caption=fresh&&!asleep?signals.Last(t):"";
             var obj=view?b.Attention.Language.AttendedObject(b,t):null;
             bool observes=b.Action==Act.Bakiniyor||b.Action==Act.Dinleniyor;

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Eski beklentinin bedeli
+
+İki tanıdık örüntünün ardından gelen sesleri yer değiştirince eski bağ ilk tahminleri kötüleştirdi. 64 yapay dizinin ortalamasında [sırayı ayırt etmek](research.tr.md#sıradaki-ses) sekizer çiftlik üçüncü grupta yeniden avantaj sağladı. Bağımsız seslerde belirgin bir kazanç yoktu. Açık kaynak sürümünü ayrı bir kopyada doğruladık. Canlı oturuma dokunmadık.
+
 ## 2 Ocak 2027 · Sessiz sanılan parmak
 
 Basınç artışından gelen iki atım ile azalıştan gelen iki atım birbirini götürüyordu. İki yöndeki etkinliği de hesaba katınca [başka parmaklara düşen yükü](biology.tr.md#tek-parmağın-altındaki-iki-sinyal) daha iyi tahmin edebildik. Bağlantı tersine döndüğünde ilk hata büyüdü. Simülasyonda dal daha hızlı gelirken birleşik tahmin üç doğrulanmış kavramadan sonra yeniden avantaj kazandı.

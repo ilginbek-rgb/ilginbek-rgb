@@ -14,6 +14,20 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Sıradaki ses
+
+Bir ses üç frekans bandından geçerek yükseliyor. Bir başkası aynı bantları ters sırada geçiyor. Ortadaki bant yabancı olduğunda bile bu fark *sonraki* sesi tahmin etmeye yardım eder mi?
+
+[Her koşul için 64 yapay dizide](tests/CallTransitionStudy.cs) ilk 64 çiftten sonra orta bandı değiştirdik. Bağlantı aynı kaldığında ilk yeni çiftte ortalama hata, sıraya öğrenilen ağırlığı verince **0,200**, girişin üç bölümünü ortalayınca **0,502** oldu. Sonraki sesin öncekinden bağımsız olduğu koşulda son 48 çiftin ortalamaları **0,499** ve **0,498** çıktı. Hata küçüldükçe tahmin gerçek tayfa yaklaşıyor. Sesli kareleri üç eşit bölüme ayırıp tahminle ölçüm arasındaki toplam değişim uzaklığını her bölümde hesaplıyor, sonra ortalamasını alıyoruz.
+
+**Bağ tersine dönerse ne oluyor?** İlk iki grupta eski beklenti hatayı artırdı. Sırayı hesaba katan tahminin ortalama hatası ilk kez 17–24. çiftlerin oluşturduğu grupta daha düşük çıktı. Her nokta 512 tahminin ortalaması. Model her çiftten sonra öğrenmeyi sürdürüyor.
+
+![Bağ tersine dönünce öğrenilen ağırlıkla hata 0,706’dan 0,262’ye iniyor. Sırayı ayırmayan hesap 0,50 civarında kalıyor.](call-transition.svg)
+
+[Oturum belleği](src/CallTransition.cs) bir sonraki uygun tonlu ses için bölüm başına 12 bant kullanan iki tahmini karşılaştırıyor. Geçmiş hatalar her tahmine ne kadar ağırlık verileceğini belirliyor. Her çiftte eski kanıtın ağırlığının %95’i korunuyor. Cihaz saatine göre tahmin en geç sonraki ses başladığında hazır olmalı. Sekiz saniyeyi aşan ara veya görsel bağlam değişikliği diziyi kesiyor. [Kontrollerde](tests/CallTransitionChecks.cs) 63 tahmini tüm geçmişten bağımsız olarak yeniden hesapladık. [Gözlem paneli](src/CareReading.cs) son hataları en çok sekiz saniye gösterebiliyor. Bu devre ses kaydetmiyor ve davranış komutu vermiyor.
+
+Sesleri karşılaştırma fikri [*The Alex Studies* kitabının 15. bölümünden](https://ereader.perlego.com/1/book/1812692/21) geldi. [Giret ve ekibi](https://pubmed.ncbi.nlm.nih.gov/21361465/) Afrika grisi seslerinin otomatik sınıflandırılmasını inceledi. [Cazala ve ekibi](https://pubmed.ncbi.nlm.nih.gov/31147525/) zebra ispinozlarında sinir hücrelerinin yerel hece sırasına duyarlılığını ölçtü. Süreler, bantlar ve ağırlıklar modelin sayısal varsayımları. Bu sonuçlar sesin kime ait olduğunu veya gerçek bir Afrika grisinin ne beklediğini göstermiyor.
+
 ## Aynı ipucu yeniden geldiğinde
 
 Beş sesin sırayla geldiğini düşünelim. Birinin ardından yorgunluk azalırken stres sinyali sık sık artıyor. Toplam aynı kalabilir. Sesle sonuç arasındaki bağ zayıf olsa bile [gözlemci](src/OpposedLoad.cs) bu iki değişimin birbirini ne ölçüde dengeleyeceğini öğrenebilir mi?

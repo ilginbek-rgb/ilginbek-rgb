@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The cost of an old expectation
+
+When we swapped the sounds that followed two familiar patterns, the old association made the first predictions worse. Across 64 synthetic runs, [the advantage of tracking order returned](research.md#which-tone-comes-next) in the third block of eight pairs. With unrelated sounds there was no clear gain. We checked the public source in isolation and left the running birds undisturbed.
+
 ## 2 January 2027 · When the toe seemed quiet
 
 Two rises and two falls cancelled out. Tracking both directions helped predict pressure on [a different group of toes](biology.md#two-signals-under-one-toe). When the link reversed, the first prediction got worse. With the faster moving branch the combined estimate recovered its advantage after three confirmed grips in the simulation.

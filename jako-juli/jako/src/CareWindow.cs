@@ -20,7 +20,8 @@ namespace Tunek
         readonly Button[] buttons=new Button[7];
         readonly TextBlock name,details,clock,condition,mood,action,warning,feedback,stressChange;
         readonly TextBlock bodyForecast;
-        readonly TextBlock level,footContact,faceLearning,voiceLearning;
+        readonly TextBlock level,footContact,faceLearning,voiceLearning,callLearning;
+        readonly FrameworkElement callRow;
         readonly ColumnDefinition signal=new ColumnDefinition(),silence=new ColumnDefinition();
         readonly Brush quiet=Ink.Brush("#506960"),alert=Ink.Brush("#98501F");
         DateTime messageUntil;
@@ -125,7 +126,11 @@ namespace Tunek
             voiceLearning=Label("",12,"#46655A");
             vision.Children.Add(ReadingRow("Yüz belleği",faceLearning,82));
             hearing.Children.Add(ReadingRow("Ses ve yüz",voiceLearning,99));
-            faceLearning.MaxHeight=voiceLearning.MaxHeight=Double.PositiveInfinity;
+            callLearning=Label("",12,"#46655A");
+            callRow=ReadingRow("Ses dizisi",callLearning,99);
+            callRow.Visibility=Visibility.Collapsed;
+            hearing.Children.Add(callRow);
+            faceLearning.MaxHeight=voiceLearning.MaxHeight=callLearning.MaxHeight=Double.PositiveInfinity;
             var left=Card(vision);left.Margin=new Thickness(0,0,7,0);panels.Children.Add(left);
             var right=Card(hearing);right.Margin=new Thickness(7,0,0,0);panels.Children.Add(right);main.Children.Add(panels);
             var note=Label("Dikkat ve ruh hâli modelin tahminidir. Sözcük tanıma yanılabilir. Son sözcükler en fazla 8 saniye görünür.",12,"#506960");
@@ -210,6 +215,8 @@ namespace Tunek
             if(!Equals(sense[2].ToolTip,r.ObjectDetail))sense[2].ToolTip=r.ObjectDetail;
             Set(sense[5],String.IsNullOrEmpty(r.Caption)?"Yakın zamanda sözcük ayırt edilmedi":r.Caption);
             Set(faceLearning,r.FaceLearning);Set(voiceLearning,r.VoiceLearning);
+            Set(callLearning,r.CallLearning);
+            callRow.Visibility=String.IsNullOrEmpty(r.CallLearning)?Visibility.Collapsed:Visibility.Visible;
             var volume=Math.Max(0,r.SoundLevel);
             signal.Width=new GridLength(volume,GridUnitType.Star);silence.Width=new GridLength(1-volume,GridUnitType.Star);
             Set(level,r.SoundLevel<0?"":(volume==0?"≤ −72":Math.Round((volume-1)*72).ToString())+" dBFS");
