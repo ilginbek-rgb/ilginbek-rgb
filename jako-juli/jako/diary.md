@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The other way round
+
+An L and its mirror used to look equally familiar. The new [shape memory](research.md#the-direction-of-a-silhouette) can learn both views separately. It also missed 123 earlier matches when part of a shape was hidden. Look at pair C for a case where eight new measurements still cannot tell the shapes apart.
+
 ## 2 January 2027 · The direction of a change
 
 One landing, two speed changes. Adding their separate effects predicted more stored heat. Updating the two together gave less. In [example 313](biology.md#two-speeds-at-first-touch), the difference after recovery came from the pressure signals. Only 3 of 25 such reversals at 4 m/s² survived all four shifts of the clock. These were isolated calculations.

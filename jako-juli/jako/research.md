@@ -14,6 +14,32 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## The direction of a silhouette
+
+Look at A. Both shapes have the same colour, width, height and area. Even the average distances from the two centre lines agree. The earlier memory accepted the reflected L as familiar. Now the two views can be learned separately.
+
+![Three silhouette pairs. A separates at 0.559. The moved notch in B scores 0.250, just inside the 0.255 matching radius. C still gives identical measurements.](visible-shapes.svg)
+
+**[What the surface contributes](src/FormOutline.cs)**
+
+Eight numbers describe where a visible surface fills its bounding box. We compare left with right, top with bottom, and different combinations of inner and outer quarters. The calculation reuses the visible areas measured for [colour contrast](src/FormContrast.cs). Missing colour supplies no pigment. The resulting gap can still change the visible shape. The larger of the shape distance and the earlier distance counts. A [shift of the colours](src/FormOffsets.cs) inside the same outline cannot explain a different silhouette.
+
+**[What still looks familiar](tests/FormOutlineStudy.cs)**
+
+We enumerated 7,943 connected shapes spanning a 4 × 4 square. Among the 64,771 pairs that agreed on the earlier shape measures, all matched before and **11,873** still matched. In 59 pairs even the new numbers agreed exactly, as in C. We used this catalogue to develop the measurements. All 7,943 originals still matched at a new position at both 13 and 20 pixels across, up from 12. All 76,304 single-tile removals that preserved the bounding box also matched.
+
+Next we drew 1,024 asymmetric shapes per row, each with a vertical spine and different widths along it. Each query follows two confirmed visits. Counts show direct matches to the original.
+
+| New grid | Reflection, old → new | Resized, new | One column hidden, new | Up to two columns hidden, old → new |
+|---|---:|---:|---:|---:|
+| 5 × 5 | 1,024 → 247 | 1,024 | 1,024 | 474 → 474 |
+| 7 × 7 | 1,024 → 266 | 1,024 | 1,024 | 525 → 496 |
+| 9 × 9 | 1,024 → 278 | 1,024 | 1,024 | 1,010 → 916 |
+
+The wider cover cost 123 earlier matches. A visible gap can be a feature or an obstruction. The model cannot always tell them apart. [A previous memory](src/FormMemory.cs) acquires these numbers only from a new confirmed encounter. If two incompatible outlines match the same older trace, their shapes stay out of that update. [Independent area calculations](tests/FormOutlineChecks.cs) agreed for all 1,536 responses. No mask, image or object name enters this record.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) and [Pepperberg’s comparisons with Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated holding colour constant while changing shape. [Lohmann and colleagues](https://pubmed.ncbi.nlm.nih.gov/3365942/) studied mirror discrimination in pigeons. The grid and thresholds are engineering choices. This measures familiarity with a rendered view. It establishes neither object identity nor a concept of reflection. The running session and action selection were untouched.
+
 ## When a familiar pattern stops helping
 
 Suppose a sound used to precede a drop in strain when thirst was high. Should that history still matter if the sound now predicts just as little as it does after a tiring flight? The [session model](src/ReliefComposition.cs) can now reduce the contribution of the six individual needs to its next estimate while keeping the underlying fit.

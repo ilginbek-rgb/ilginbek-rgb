@@ -264,7 +264,7 @@ namespace Tunek
         internal readonly List<ParrotSight> Birds=new List<ParrotSight>();
         internal sealed class Sample
         {
-            internal double[] Values,Graded,Spread,Contrast;
+            internal double[] Values,Graded,Spread,Contrast,Outline;
             internal FormOffsets Offsets;
             internal bool External;
         }
@@ -282,7 +282,7 @@ namespace Tunek
                     double[] graded;FormOffsets offsets;
                     var code=parts[i].Features(f,out graded,out offsets);
                     if(code!=null)input.Forms.Add(new Sample{Values=code,Graded=graded,Spread=offsets.Spread,
-                        Contrast=offsets.Contrast,Offsets=offsets,External=i>=9&&i<=13});
+                        Contrast=offsets.Contrast,Outline=offsets.Outline,Offsets=offsets,External=i>=9&&i<=13});
                 }
             }
             return input;

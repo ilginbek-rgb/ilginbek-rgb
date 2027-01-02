@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Spiegelverkehrt
+
+Ein L und sein Spiegelbild wirkten bisher gleich vertraut. Das neue [Formgedächtnis](research.de.md#die-richtung-einer-silhouette) kann beide Ansichten getrennt lernen. Bei teilweise verdeckten Formen gingen allerdings 123 frühere Treffer verloren. Paar C zeigt, wo selbst acht neue Messwerte keinen Unterschied erkennen lassen.
+
 ## 2. Januar 2027 · Die Richtung einer Änderung
 
 Eine Landung, zwei Geschwindigkeitsänderungen. Die Summe der Einzeleffekte sagte mehr gespeicherte Wärme voraus. Die gemeinsame Rechnung ergab weniger. In [Beispiel 313](biology.de.md#zwei-geschwindigkeiten-beim-ersten-kontakt) entstand der Unterschied nach der Erholung durch die Drucksignale. Nur 3 von 25 solchen Umkehrungen bei 4 m/s² blieben bei allen vier zeitlichen Verschiebungen erhalten. Die Rechnungen liefen separat.

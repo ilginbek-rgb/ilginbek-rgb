@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="912" height="230" viewBox="0 0 912 230" role="img" aria-labelledby="title description">
+  <title id="title">Three pairs of silhouettes with identical earlier shape summaries</title>
+  <desc id="description">A mirrored L pair separates at distance 0.559. A shifted notch scores 0.250, just below the 0.255 threshold. The two angular shapes in C have identical scores.</desc>
+  <rect width="912" height="230" fill="#f3f6f4" rx="14"/>
+  <g font-family="sans-serif" font-size="18" fill="#254047" text-anchor="middle">
+    <path d="M304 20V210 M608 20V210" stroke="#bccfce"/>
+    <text x="152" y="35" font-weight="bold">A</text>
+    <rect x="26" y="55" width="112" height="112" fill="#dbe4e4"/>
+    <path fill="#285660" d="M26 55h28v28h-28ZM26 83h28v28h-28ZM26 111h28v28h-28ZM26 139h28v28h-28ZM54 139h28v28h-28ZM82 139h28v28h-28ZM110 139h28v28h-28Z"/>
+    <rect x="166" y="55" width="112" height="112" fill="#dbe4e4"/>
+    <path fill="#285660" d="M250 55h28v28h-28ZM250 83h28v28h-28ZM250 111h28v28h-28ZM166 139h28v28h-28ZM194 139h28v28h-28ZM222 139h28v28h-28ZM250 139h28v28h-28Z"/>
+    <text x="152" y="205" font-weight="bold" fill="#087467">0.559 &gt; 0.255</text>
+    <text x="456" y="35" font-weight="bold">B</text>
+    <rect x="330" y="55" width="112" height="112" fill="#dbe4e4"/>
+    <path fill="#285660" d="M330 55h28v28h-28ZM358 55h28v28h-28ZM386 55h28v28h-28ZM414 55h28v28h-28ZM330 83h28v28h-28ZM386 83h28v28h-28ZM414 83h28v28h-28ZM330 111h28v28h-28ZM358 111h28v28h-28ZM330 139h28v28h-28Z"/>
+    <rect x="470" y="55" width="112" height="112" fill="#dbe4e4"/>
+    <path fill="#285660" d="M470 55h28v28h-28ZM498 55h28v28h-28ZM526 55h28v28h-28ZM554 55h28v28h-28ZM470 83h28v28h-28ZM498 83h28v28h-28ZM554 83h28v28h-28ZM470 111h28v28h-28ZM498 111h28v28h-28ZM470 139h28v28h-28Z"/>
+    <text x="456" y="205" font-weight="bold" fill="#95451e">0.250 &lt; 0.255</text>
+    <text x="760" y="35" font-weight="bold">C</text>
+    <rect x="634" y="55" width="112" height="112" fill="#dbe4e4"/>
+    <path fill="#285660" d="M662 55h28v28h-28ZM662 83h28v28h-28ZM690 83h28v28h-28ZM718 83h28v28h-28ZM634 111h28v28h-28ZM662 111h28v28h-28ZM690 111h28v28h-28ZM690 139h28v28h-28Z"/>
+    <rect x="774" y="55" width="112" height="112" fill="#dbe4e4"/>
+    <path fill="#285660" d="M830 55h28v28h-28ZM774 83h28v28h-28ZM802 83h28v28h-28ZM830 83h28v28h-28ZM802 111h28v28h-28ZM830 111h28v28h-28ZM858 111h28v28h-28ZM802 139h28v28h-28Z"/>
+    <text x="760" y="205" font-weight="bold" fill="#95451e">0.000 &lt; 0.255</text>
+  </g>
+</svg>

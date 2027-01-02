@@ -15,6 +15,9 @@ namespace Tunek
         readonly int[] area=new int[16];
         readonly int[] rgb=new int[5*48];
         internal FormContrast(int width,int height){w=width;h=height;}
+        // Empty cells are evidence about the visible shape even when
+        // they provide too little light to measure a colour contrast.
+        internal double[] Outline(){return FormOutline.Project(area,w*h);}
 
         // In units of a quarter pixel the four equal bins have integer
         // edges. Cells receive the exact overlap, including on odd grids.

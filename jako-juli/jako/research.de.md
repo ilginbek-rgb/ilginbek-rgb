@@ -14,6 +14,32 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Die Richtung einer Silhouette
+
+Bei A stimmen Farbe, Breite, Höhe und Fläche überein. Sogar die mittleren Abstände zu den beiden Mittellinien sind gleich. Das bisherige Gedächtnis stufte das gespiegelte L als vertraut ein. Jetzt lassen sich die beiden Ansichten getrennt lernen.
+
+![Drei Silhouettenpaare. A trennt sich bei 0,559. Die versetzte Kerbe in B liegt mit 0,250 knapp unter der Grenze von 0,255. Bei C bleiben alle Messwerte gleich.](visible-shapes.svg)
+
+**[Was die Fläche beiträgt](src/FormOutline.cs)**
+
+Acht Zahlen beschreiben, wo die sichtbare Fläche ihr umschließendes Rechteck ausfüllt. Wir vergleichen links mit rechts, oben mit unten und verschiedene Kombinationen der inneren und äußeren Viertel. Die Rechnung nutzt die bereits für den [Farbkontrast](src/FormContrast.cs) gemessenen Flächen. Eine Lücke liefert keine Farbe, kann jedoch die sichtbare Form ändern. Es zählt der größere Abstand aus Formvergleich und bisheriger Messung. Eine [Verschiebung der Farben](src/FormOffsets.cs) innerhalb derselben Kontur kann eine andere Silhouette nicht erklären.
+
+**[Welche Ansichten vertraut bleiben](tests/FormOutlineStudy.cs)**
+
+Wir erfassten 7.943 zusammenhängende Formen, die alle vier Seiten eines 4 × 4-Feldes berühren. Von den 64.771 Paaren mit gleichen früheren Formmaßen passten zuvor alle zusammen, jetzt noch **11.873**. Bei 59 Paaren bleiben sogar die neuen Werte identisch, wie in C. Dieser Katalog diente zur Entwicklung der Messung. Alle 7.943 Originale blieben an einer anderen Stelle bei 13 und 20 statt 12 Pixeln Breite vertraut. Gleiches galt für alle 76.304 Fälle mit einer verdeckten Kachel bei unverändertem Begrenzungsrahmen.
+
+Danach zeichneten wir pro Zeile 1.024 asymmetrische Formen mit einem senkrechten Steg und wechselnden Breiten. Jeder Vergleich folgt auf zwei bestätigte Begegnungen. Die Zahlen geben direkte Übereinstimmungen mit dem Original an.
+
+| Neues Raster | Spiegelung, bisher → neu | Neue Größe, neu | Eine Spalte verdeckt, neu | Bis zu zwei Spalten verdeckt, bisher → neu |
+|---|---:|---:|---:|---:|
+| 5 × 5 | 1.024 → 247 | 1.024 | 1.024 | 474 → 474 |
+| 7 × 7 | 1.024 → 266 | 1.024 | 1.024 | 525 → 496 |
+| 9 × 9 | 1.024 → 278 | 1.024 | 1.024 | 1.010 → 916 |
+
+Bei breiterer Abdeckung gingen 123 frühere Treffer verloren. Das Modell kann eine Aussparung in der Form und eine Verdeckung nicht immer unterscheiden. [Eine frühere Gedächtnisspur](src/FormMemory.cs) erhält die neuen Werte erst bei einer weiteren bestätigten Begegnung. Passen zwei unvereinbare Konturen zur selben alten Spur, bleiben ihre Formwerte bei dieser Aktualisierung außen vor. [Unabhängige Flächenrechnungen](tests/FormOutlineChecks.cs) stimmten bei allen 1.536 Werten überein. Die Spur speichert weder Maske noch Bild oder Objektname.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) und [Pepperbergs Vergleiche mit Alex](https://pubmed.ncbi.nlm.nih.gov/16812572/) regten dazu an, bei gleicher Farbe die Form zu verändern. [Lohmann und Kollegen](https://pubmed.ncbi.nlm.nih.gov/3365942/) untersuchten die Unterscheidung von Spiegelbildern bei Tauben. Raster und Grenzwerte sind technische Festlegungen. Gemessen wird die Vertrautheit einer gerenderten Ansicht. Das belegt weder Objektidentität noch ein Verständnis von Spiegelung. Die laufende Sitzung und die Handlungswahl blieben unverändert.
+
 ## Wenn ein vertrautes Muster an Aussagekraft verliert
 
 Angenommen, nach einem Laut ließ die Belastung früher besonders bei starkem Durst nach. Wie viel zählt diese Erfahrung noch, wenn der Laut bei Durst inzwischen genauso wenig vorhersagt wie nach einem anstrengenden Flug? Das [Sitzungsmodell](src/ReliefComposition.cs) kann den Beitrag der sechs einzelnen Bedürfnisse zur nächsten Schätzung verringern. Die gelernte Beziehung bleibt dabei erhalten.

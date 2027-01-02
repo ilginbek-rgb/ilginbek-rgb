@@ -14,6 +14,32 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Siluetin yönü
+
+A çiftinde renk, genişlik, yükseklik ve alan aynı. İki orta çizgiye olan ortalama uzaklıklar bile eşit. Önceki bellek, L’nin ayna görüntüsünü tanıdık sayıyordu. Artık iki görünüm ayrı ayrı öğrenilebiliyor.
+
+![Üç siluet çifti. A, 0,559 uzaklıkta ayrılıyor. B’deki çentiğin yer değiştirmesi 0,250 ile 0,255 sınırının hemen altında kalıyor. C’de bütün ölçümler hâlâ aynı.](visible-shapes.svg)
+
+**[Yüzeyden belleğe ne gidiyor?](src/FormOutline.cs)**
+
+Sekiz sayı, görünen yüzeyin kendisini çevreleyen dikdörtgenin hangi kısımlarını doldurduğunu anlatıyor. Sol ile sağı, üst ile altı ve içteki çeyreklerle dıştakilerin farklı birleşimlerini karşılaştırıyoruz. Hesap, [renk karşıtlığı](src/FormContrast.cs) için ölçülen görünür alanları kullanıyor. Bir boşluktan renk bilgisi gelmiyor ama boşluk silueti değiştirebiliyor. Yeni şekil uzaklığı ile önceki uzaklıktan büyük olanı sayılıyor. Aynı dış hat içinde [renklerin kayması](src/FormOffsets.cs) farklı bir silueti açıklayamıyor.
+
+**[Hangi görünümler hâlâ tanıdık?](tests/FormOutlineStudy.cs)**
+
+4 × 4 kare alanın dört kenarına da ulaşan 7.943 bitişik şekli taradık. Eski şekil ölçümleri eşit olan 64.771 çiftin önceden tamamı eşleşiyordu. Şimdi **11.873** çift eşleşiyor. C’de olduğu gibi 59 çiftin yeni ölçümleri bile birbirinin aynısı. Ölçümleri geliştirirken bu örneklerden yararlandık. Başka bir konuma taşıyıp genişliği 12 pikselden 13 ve 20 piksele çıkardığımızda 7.943 özgün şeklin tümü yine eşleşti. Sınırları değişmeden tek karesi örtülen 76.304 görünümde de eşleşme korundu.
+
+Sonra her satır için dikey bir şerit boyunca genişliği değişen 1.024 asimetrik şekil çizdik. Her sorgudan önce iki doğrulanmış karşılaşma vardı. Sayılar özgün şekille doğrudan eşleşen görünümleri gösteriyor.
+
+| Yeni ızgara | Ayna görüntüsü, eski → yeni | Yeni boyut, yeni | Bir sütun örtülü, yeni | En çok iki sütun örtülü, eski → yeni |
+|---|---:|---:|---:|---:|
+| 5 × 5 | 1.024 → 247 | 1.024 | 1.024 | 474 → 474 |
+| 7 × 7 | 1.024 → 266 | 1.024 | 1.024 | 525 → 496 |
+| 9 × 9 | 1.024 → 278 | 1.024 | 1.024 | 1.010 → 916 |
+
+Daha geniş örtüde eski eşleşmelerin 123’ünü kaybettik. Model, şeklin kendi boşluğuyla önüne giren bir engeli her zaman ayıramıyor. [Eski bir bellek izi](src/FormMemory.cs) bu sayıları ancak yeni bir doğrulanmış karşılaşmayla ediniyor. Aynı eski izle eşleşen iki siluet birbiriyle uyuşmuyorsa o güncellemede şekil bilgisi bekletiliyor. [Bağımsız alan hesabı](tests/FormOutlineChecks.cs) 1.536 ölçümün tamamıyla uyuştu. Bu izde maske, görüntü veya nesne adı saklanmıyor.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) ve [Pepperberg’in Alex ile yaptığı karşılaştırmalar](https://pubmed.ncbi.nlm.nih.gov/16812572/) rengi sabit tutup şekli değiştirmemize esin verdi. [Lohmann ve arkadaşları](https://pubmed.ncbi.nlm.nih.gov/3365942/) ayna görüntülerini ayırt etmeyi güvercinlerde inceledi. Izgara ve eşikler mühendislik tercihleri. Burada 3B bir yüzeyin görünümünün ne kadar tanıdık geldiğini ölçüyoruz. Bu sonuçlar nesnenin kimliğini veya yansıma kavramının öğrenildiğini kanıtlamıyor. Canlı oturuma ve hareket seçimine dokunulmadı.
+
 ## Öğrenilmiş bir bağ zayıfladığında
 
 Diyelim ki bir sesin ardından özellikle susuzluk yüksekken bedensel yük hafifliyordu. Artık aynı ses susuzken de yorucu bir uçuştan sonra da pek bilgi vermiyorsa eski deneyim ne kadar ağırlık taşımalı? [Oturum belleği](src/ReliefComposition.cs), öğrendiği bağı silmeden altı ihtiyacın dağılımına bir sonraki tahminde daha az ağırlık verebiliyor.

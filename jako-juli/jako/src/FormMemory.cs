@@ -12,10 +12,12 @@ namespace Tunek
         public VisualUnit GradedPigment;
         public VisualUnit PigmentSpread;
         public VisualUnit LocalContrast;
+        public VisualUnit VisibleShape;
         public double Last;
         internal FormSignal Signal {
             get{return new FormSignal(Pattern.Centre,GradedPigment==null?null:GradedPigment.Centre,
-                PigmentSpread==null?null:PigmentSpread.Centre,LocalContrast==null?null:LocalContrast.Centre);}
+                PigmentSpread==null?null:PigmentSpread.Centre,LocalContrast==null?null:LocalContrast.Centre,
+                VisibleShape==null?null:VisibleShape.Centre);}
         }
         internal void Learn(FormSignal observation){
             if(Pattern==null)Pattern=new VisualUnit{Centre=observation.Raw,Visits=1};
@@ -26,12 +28,18 @@ namespace Tunek
             if(observation.Spread==null)return;
             if(PigmentSpread==null)PigmentSpread=new VisualUnit{Centre=observation.Spread,Visits=1};
             else PigmentSpread.Adjust(observation.Spread);
+            if(observation.Outline!=null){
+                if(VisibleShape==null)VisibleShape=new VisualUnit{Centre=observation.Outline,Visits=1};
+                else VisibleShape.Adjust(observation.Outline);
+            }
             if(observation.Contrast==null)return;
             if(LocalContrast==null)LocalContrast=new VisualUnit{Centre=observation.Contrast,Visits=1};
             else LocalContrast.Adjust(observation.Contrast);
         }
         internal bool ValidPigment(){
             var g=GradedPigment;
+            if(VisibleShape!=null&&(PigmentSpread==null||VisibleShape.Visits<1||
+                VisibleShape.Visits>PigmentSpread.Visits||!FormOutline.Valid(VisibleShape.Centre)))return false;
             if(LocalContrast!=null&&(PigmentSpread==null||LocalContrast.Visits<1||
                 LocalContrast.Visits>PigmentSpread.Visits||!FormContrast.Valid(LocalContrast.Centre)))return false;
             if(g==null)return PigmentSpread==null;
@@ -141,7 +149,14 @@ namespace Tunek
             foreach(var code in measurements)
                 if(!distinct.Any(other=>other.Same(code)))distinct.Add(code);
             if(distinct.Count==1)return distinct[0];
-            return FormSignal.Average(distinct);
+            var mean=FormSignal.Average(distinct);
+            // An older trace can match several shapes by colour alone.
+            // Preserve the shared evidence but defer the shape update if
+            // the silhouettes would reject each other as direct matches.
+            if(mean.Outline!=null&&distinct.Any(a=>distinct.Any(b=>
+                FormOutline.Squared(a.Outline,b.Outline)>Radius*Radius)))
+                return new FormSignal(mean.Raw,mean.Graded,mean.Spread,mean.Contrast);
+            return mean;
         }
         void Recruit(List<Measurement> unseen){
             var centres=new List<LearnedForm>();
@@ -215,7 +230,7 @@ namespace Tunek
                 // A publisher restart interrupts a pair of capture samples.
                 // Its identifier never enters a learned appearance.
                 string stream=external?frame.MeshSession:null;
-                var code=new FormSignal(sample.Values,sample.Graded,sample.Spread,sample.Contrast);
+                var code=new FormSignal(sample.Values,sample.Graded,sample.Spread,sample.Contrast,sample.Outline);
                 double lag=(frame.At-stamp).TotalSeconds;
                 var same=surfaces.Find(c=>c.External==external&&c.Appearance.Same(code));
                 int match=same==null?Match(code):same.Match;

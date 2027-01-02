@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Aynadaki şekil
+
+L ile ayna görüntüsü önceden aynı derecede tanıdık geliyordu. Yeni [şekil belleği](research.tr.md#siluetin-yönü) bu iki görünümü ayrı öğrenebiliyor. Ancak şeklin bir kısmı örtüldüğünde önceki eşleşmelerin 123’ünü kaybetti. C çiftinde sekiz yeni ölçüm bile farkı yakalayamıyor.
+
 ## 2 Ocak 2027 · İki hız birlikte değişince
 
 Aynı inişte iki hızın etkilerini ayrı hesaplayıp topladığımızda depolanan ısı arttı. İki hızı birlikte güncellediğimizde azaldı. [313 numaralı örnekte](biology.tr.md#temas-anında-iki-hız) toparlanma sonundaki fark basınç sinyallerinden geldi. 4 m/s² serisindeki 25 terslikten yalnızca 3’ü dört zamanlamada da sürdü. Hesaplar canlı oturumdan ayrı yapıldı.
