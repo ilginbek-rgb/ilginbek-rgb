@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Same pulses, different timing
+
+[When should a synapse spend energy?](biology.md#when-recovery-costs-energy) We moved one part of the cost from the moment of release to the time it took to restore the supply. In 20 isolated flights each foot received the same impulses as before. The reserves could be smaller, yet the endings still needed energy after the last signal. This comparison runs outside the live session.
+
 ## 2 January 2027 · Two pixels at the tail
 
 The two crossings that failed with short intervals first now pass. [Measuring the strips together](research.md#the-width-of-the-tail) saved two pixels of sideways correction on screen at 24 Hz. At 30 Hz the trunk kept descending. The target and landing stayed the same in these isolated runs. The previous count of 24 supported poses covered three landings, eight poses each.

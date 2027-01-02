@@ -46,7 +46,7 @@ namespace Tunek
         // Parallel comparison only. The deficit is local to one terminal.
         // 25% use and 80 ms recovery are numerical assumptions. A delayed
         // arrival consumes a fraction of what remained, after the time step.
-        const double Use=.25;
+        internal const double Use=.25;
         static readonly double Unrecovered=ResidualFraction(1);
         // Fixed recovery only, after the last in-flight impulse has arrived.
         internal static double ResidualFraction(int ticks){

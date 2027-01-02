@@ -7,7 +7,7 @@ namespace Tunek
         // Offline only. Start at the oldest edge of the first complete
         // window. Subsequent reads append only the newly covered ticks.
         // Missing history requires a new series and an explicit fresh start.
-        internal sealed class SkinSeries
+        internal sealed partial class SkinSeries
         {
             const int Window=PlantarAfferents.WindowMs;
             readonly PadOnset pads;

@@ -1656,7 +1656,8 @@ namespace Tunek
         static FootBalance AdvanceFootEvents(long after,long end,FootBalance prior,BodyFlux other,
             double baseline,double oxygenEnergy,double oxygenWater,double emit,double arrival,double relay,
             SensoryReserve total,double share,Func<long,BodyFlux> intervalFlux,RespiratoryLag respiratory,
-            double releaseJ,Func<long,int,PlantarAfferents.ReleaseWindow> read){
+            double releaseJ,Func<long,int,PlantarAfferents.ReleaseWindow> read,
+            Func<int,double,double> releaseWork=null){
             Validate(baseline,"baseline");
             if(!(oxygenEnergy>0))throw new ArgumentOutOfRangeException("oxygenEnergy");
             var each=new SensoryReserve(total.CapacityJ*.5,total.RechargeW*.5,total.Efficiency);
@@ -1680,7 +1681,8 @@ namespace Tunek
                 for(int foot=0;foot<2;foot++){
                     // Combine simultaneous costs before checking inventory.
                     var pulses=read(i,foot);
-                    var cost=SensoryCost(pulses,false,emit,arrival,releaseJ,relay);
+                    var cost=SensoryCost(pulses,false,emit,arrival,releaseJ,relay,
+                        releaseLoad:releaseWork==null?(double?)null:releaseWork(foot,pulses.Sum));
                     if(!cost.HasValue)return null;
                     signals.Add(pulses);
                     if(cost.Value>0){lastDraw=i;fullAgain=null;}
@@ -1734,7 +1736,7 @@ namespace Tunek
         // Instantaneous peaks and integrated budgets share the same cost.
         // Aggregate simultaneous events from the selected feet first.
         internal static double? SensoryCost(PlantarAfferents.ReleaseWindow? observed,bool activity,
-            double emitJ,double arrivalJ,double releaseJ,double relayJ,double? arrivalLoad=null){
+            double emitJ,double arrivalJ,double releaseJ,double relayJ,double? arrivalLoad=null,double? releaseLoad=null){
             Validate(emitJ,"emitJ");Validate(arrivalJ,"arrivalJ");
             Validate(releaseJ,"releaseJ");Validate(relayJ,"relayJ");
             if(!observed.HasValue)return null;
@@ -1744,10 +1746,11 @@ namespace Tunek
             Validate(sum,"release");
             if(w.Emitted<0||w.Arrivals<0||relay<0||sum>w.Arrivals)
                 throw new ArgumentOutOfRangeException("observed");
-            // The optional multi-tick cost affects energy only. Keep the
-            // actual arrival count for validating release and relay events.
+            // Delayed work affects energy only. Validate actual release
+            // against arrivals even when replenishment continues in silence.
             Validate(arrivalLoad,"arrivalLoad");
-            return Finite(emitJ*w.Emitted+arrivalJ*(arrivalLoad??w.Arrivals)+releaseJ*sum+relayJ*relay).Value;
+            Validate(releaseLoad,"releaseLoad");
+            return Finite(emitJ*w.Emitted+arrivalJ*(arrivalLoad??w.Arrivals)+releaseJ*(releaseLoad??sum)+relayJ*relay).Value;
         }
         HeatWaterBalance AddSensory(double seconds,PlantarAfferents.ReleaseWindow? observed,
             bool activity,BodyFlux other,double baselineOxygenMlPerSec,double energyJPerMl,double waterMgPerMl,

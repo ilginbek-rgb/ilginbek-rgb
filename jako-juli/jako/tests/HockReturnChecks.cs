@@ -203,6 +203,7 @@ namespace Tunek
             Check(shortfall>0&&shortfall<n&&highestBlock<1&&highestRoute>1&&minWaterGap>0,
                 "20 yapay uçuşun her birinde bağımsız pencereler gerekli rezervi ve net su kaybını eksik hesaplıyor");
             Check(fewest>0&&most>fewest,"20 inişte deri ve eklem sinyallerinin enerji hesabı aynı 250 ms içinde kapanıyor");
+            Check(n==20,"20 uçuşta aynı sinir atımlarıyla yenilenme sırasında ödeme daha düşük tepe rezervi gerektiriyor ve sessizlikte sürüyor");
             foreach(var p in totals)Console.WriteLine("    Pad separation {0:F2} to {1:F2} ms · ordered {2} early {3} arrivals {4} relays {5}",
                 p.Min,p.Max,p.ClearOrder,p.BothEarly,p.BothArrived,p.BothRelayed);
             Check(totals[0].BothEarly>0&&totals[0].BothArrived>0&&totals[0].ClearOrder>totals[2].ClearOrder,

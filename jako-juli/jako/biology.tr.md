@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Sinir ucu yenilenirken harcanan enerji
+
+[Hareketli dal örneğinde](tests/RefillChecks.cs) salımın maliyetini hemen hesaba kattığımızda hızlı yaklaşım **daha az** ayak rezervi gerektirdi. Aynı maliyeti sinir ucundaki kaynak yenilendikçe hesaba kattığımızda hızlı yaklaşım **daha fazla** rezerv gerektirdi. Her hız için iki hesap da aynı sinir atımlarını kullandı.
+
+| Tek ayağın başlangıçta ihtiyaç duyduğu en düşük rezerv (J/kg) | Yavaş yaklaşım | Hızlı yaklaşım |
+|---|---:|---:|
+| Salım sırasında | 0,012301 | 0,012021 |
+| Yarısı salımda, yarısı yenilenirken | 0,008906 | 0,009408 |
+| Kaynak yenilenirken | 0,006285 | 0,006818 |
+
+Dal 100 ms boyunca hareket etti. İki yolda da ilk temas sürenin yarısında gerçekleşti. Son çökme yastık yarıçapının %45’iydi. Tablo sabit toparlanma hızına ait. 200 hız çiftini karşılaştırdık. Maliyeti ikiye bölünce 9 çiftte, tamamını kaydırınca 20 çiftte sıralama tersine döndü. Toparlanma önceki etkinliğe bağlı olduğunda bu sayılar 11 ve 21 oldu. Farkların çoğu çok küçüktü. İki farkın da en az 0,0001 J/kg olmasını istediğimizde tam kaydırmada sırasıyla yalnızca 3 ve 4 çift kaldı.
+
+**[20 yapay uçuş](tests/SkinRoute.cs).** İki saniyenin sonunda maliyeti tamamen kaydırdığımızda, aynı rotada iki ayağın gerektirdiği başlangıç rezervlerinden büyük olanı 0,0629–0,0667 J/kg azaldı. Modelde 0,0965–0,1015 J/kg daha az ısı ve 0,00126–0,00140 mg/kg daha fazla su kaldı. Sinir uçlarında daha sonra harcanacak enerji 0,0992–0,1042 J/kg idi. Yeni duyu atımları kesildikten 48 ms sonra, yoldaki sinyaller ulaştığında, bunun 0,0556–0,0579 J/kg kadarı hâlâ bekliyordu. Yenilenme, depoların dolması ve buharlaşma tamamlandığında iki hesabın toplamı model gereği eşit.
+
+**[Hesap](src/RefillTrial.cs).** Her varışta kaynak, salım ağırlığının dörtte biri kadar azalıyor. Her milisaniyede yenilenen miktarı salım birimiyle bulmak için yeni salım ağırlığına toplam açıktaki azalmanın dört katını ekliyoruz. Sadece salım birimi başına 0,001 J/kg maliyetin zamanı değişiyor. Atımın çıkış, varış ve sonraki hücreye iletim maliyetleri kendi anlarında kalıyor. Ayakların depoları ayrı. Hesap dinlenmiş sinir uçlarıyla başlıyor, eksik zaman aralıklarını kabul etmiyor ve hareketle öğrenmeyi etkilemiyor.
+
+**Kanıt.** [Kemirgenlerin hipokampus hücrelerindeki ölçümler](https://pmc.ncbi.nlm.nih.gov/articles/PMC4566209/) endositozun önemli miktarda ATP gerektirdiğini gösteriyor. [Kuşlarda işitme kayıtları](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257163/) sinapsın toparlanmasını, [iki Avustralya papağanı türündeki ölçümler](https://pubmed.ncbi.nlm.nih.gov/29440360/) tüm bedenin soğumasını inceliyor. Bunların hiçbiri Afrika grisinin ayağında bu maliyetleri veya süreleri ölçmedi. Maliyetin paylaşımı ve sinir ucundaki kaynakla ilişkisi model varsayımları.
+
 ## Sinir uçları daha erken, enerji depoları daha geç toparlandı
 
 İlk yapay uçuşu iki farklı sinaps modeliyle inceledik. Yakın geçmişteki etkinliğin toparlanmayı hızlandırdığı modelde 84 sinir ucunun tamamı eşiğe **56 ms önce** ulaştı. İki enerji deposunun da dolması ise **108 ms daha uzun** sürdü. İkinci hesapta sinir uçları toplamda daha fazla salım yaptı ve sonraki hücrelerde 186 ek atım oluştu. İki modelin enerji hesabını ayrı tuttuk.

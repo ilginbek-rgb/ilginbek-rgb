@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Aynı atımlar, farklı zamanlama
+
+[Bir sinaps ne zaman enerji harcar?](biology.tr.md#sinir-ucu-yenilenirken-harcanan-enerji) Maliyetin bir kısmını salım anından kaynağın yenilendiği süreye taşıdık. 20 ayrı yapay uçuşta her ayak öncekiyle aynı sinir atımlarını aldı. Daha küçük depolar yetti ama sinir uçları son sinyalden sonra da enerjiye ihtiyaç duydu. Karşılaştırmayı canlı oturumun dışında yaptık.
+
 ## 2 Ocak 2027 · Kuyrukta iki piksel
 
 Kısa aralıkla başladığında daha önce takılan iki geçiş de kontrolü geçti. [Tüy şeritlerini birlikte ölçünce](research.tr.md#kuyruğun-genişliği) 24 Hz’de ekrandaki yana itme iki piksel azaldı. 30 Hz’de gövde alçalmaya devam etti. Bu ayrı denemelerde hedef ve iniş değişmedi. Önceki 24 destekli duruş sayısı üç inişin toplamıydı. Her iniş için sekiz duruş ölçtük.

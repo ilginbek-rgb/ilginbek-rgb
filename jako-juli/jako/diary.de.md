@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Energiebedarf nach dem letzten Impuls
+
+[Wann verbraucht eine Synapse Energie?](biology.de.md#wann-die-erholung-energie-kostet) Wir haben einen Teil der Kosten von der Freisetzung auf die Zeit des Wiederauffüllens verlegt. In 20 simulierten Flügen erhielt jeder Fuß dieselben Impulse wie zuvor. Kleinere Reserven reichten aus und die Endigungen brauchten nach dem letzten Signal weiter Energie. Die Auswertung läuft getrennt von der laufenden Sitzung.
+
 ## 2. Januar 2027 · Zwei Pixel am Schwanz
 
 Beide Überflüge, die mit dem kurzen Intervall zuerst gescheitert waren, bestanden nun die Prüfung. [Die gemeinsame Messung der Federstreifen](research.de.md#die-breite-des-schwanzes) sparte bei 24 Hz zwei Pixel seitliche Korrektur auf dem Bildschirm. Bei 30 Hz sank der Rumpf weiter. Ziel und Landung blieben in diesen getrennten Durchläufen gleich. Die früher angegebenen 24 gestützten Posen verteilten sich auf drei Landungen mit je acht Posen.

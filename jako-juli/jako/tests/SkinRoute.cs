@@ -13,6 +13,7 @@ namespace Tunek
             readonly HockAfferents left,right;
             readonly HeatWaterBalance.SkinSeries frames,blocks,limited;
             readonly HeatWaterBalance.SkinSeries weighted,weightedBlocks;
+            readonly RefillFlight refill=new RefillFlight();
             readonly int[][] draw={new int[2000],new int[2000]};
             readonly PlantarAfferents.ReleaseWindow[,] traffic=new PlantarAfferents.ReleaseWindow[4,2000];
             double eventual,water;
@@ -30,6 +31,7 @@ namespace Tunek
             }
             internal void Measure(int frame,double now,SkinTailStudy tails){
                 tails.Activity.Observe(frame,now,pads,left,right);
+                refill.Observe(frame,now,pads,left,right);
                 if(frame<10)return;
                 var current=frames.Read(now);
                 var w=weighted.Read(now);
@@ -38,6 +40,7 @@ namespace Tunek
                     throw new Exception("Skin route alignment");
                 tails.Measure(frame,pads,left,right,w,copy);
                 tails.Activity.Compare(frame,now,w,copy);
+                refill.Compare(frame,w);
                 if(frame%10!=0)return;
                 SameSkinAccount(current,blocks.Read(now));
                 SameSkinAccount(w,weightedBlocks.Read(now));

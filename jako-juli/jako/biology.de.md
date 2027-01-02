@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wann die Erholung Energie kostet
+
+Bei einem [bewegten Ast](tests/RefillChecks.cs) brauchte der Fuß beim schnelleren Anflug **weniger** Reserve, wenn die Kosten sofort bei der Freisetzung anfielen. Derselbe Anflug brauchte **mehr**, wenn die Kosten beim Wiederauffüllen anfielen. Für jede Geschwindigkeit erhielten beide Rechnungen dieselben Nervenimpulse.
+
+| Nötige Anfangsreserve eines Fußes (J/kg) | Langsamer Anflug | Schneller Anflug |
+|---|---:|---:|
+| Bei der Freisetzung | 0,012301 | 0,012021 |
+| Je zur Hälfte | 0,008906 | 0,009408 |
+| Beim Wiederauffüllen | 0,006285 | 0,006818 |
+
+Der Ast bewegte sich 100 ms lang. Beide Bahnen erreichten die Tangente zur Halbzeit und endeten mit einer Überlappung von 45 % des Ballenradius. Die Tabelle gilt für eine feste Erholungsrate. Von 200 Geschwindigkeitspaaren kehrte sich die Reihenfolge bei hälftiger Aufteilung 9 Mal und bei vollständiger Verlagerung 20 Mal um. Bei aktivitätsabhängiger Erholung waren es 11 und 21 Fälle. Viele Unterschiede waren klein. Sollten beide Abstände mindestens 0,0001 J/kg betragen, blieben bei vollständiger Verlagerung nur 3 beziehungsweise 4 Fälle.
+
+**[Zwanzig simulierte Flüge](tests/SkinRoute.cs).** Nach zwei Sekunden lag die größere der beiden nötigen Fußreserven bei voller Verlagerung auf denselben Bahnen um 0,0629–0,0667 J/kg niedriger. Das Modell speicherte 0,0965–0,1015 J/kg weniger Wärme und 0,00126–0,00140 mg/kg mehr Wasser. Lokal standen noch 0,0992–0,1042 J/kg Arbeit aus. Nach 48 ms ohne neue Impulse an den Rezeptoren, aber mit den noch eintreffenden Signalen, waren es 0,0556–0,0579 J/kg. Nach vollständiger Erholung, Auffüllung der Reserven und Verdunstung stimmen die Gesamtsummen konstruktionsbedingt überein.
+
+**[Rechnung](src/RefillTrial.cs).** Bei jeder Ankunft sinkt der Vorrat um ein Viertel des Freisetzungsgewichts. Die Erholung pro Millisekunde in Freisetzungseinheiten ergibt sich aus dem neuen Gewicht plus der vierfachen Abnahme des gesamten Defizits. Nur die 0,001 J/kg je Freisetzungseinheit verschieben sich zeitlich. Die Kosten von Aussendung, Ankunft und Weiterleitung behalten ihren Zeitpunkt. Die Fußreserven bleiben getrennt. Die getrennte Auswertung beginnt mit erholten Endigungen, verwirft Lücken und beeinflusst weder Bewegung noch Lernen.
+
+**Belege.** [Messungen an Hippocampusneuronen von Nagern](https://pmc.ncbi.nlm.nih.gov/articles/PMC4566209/) zeigen einen erheblichen ATP-Bedarf der Endozytose. [Messungen im Hörsystem von Vögeln](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257163/) betreffen die Erholung der Synapsen. Bei [zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) wurde die Kühlung des ganzen Körpers untersucht. Keine dieser Arbeiten misst die hier verwendeten Kosten oder Zeitverläufe am Fuß eines Graupapageis. Die Aufteilung und die Kopplung an den Vorrat sind Annahmen.
+
 ## Früher erholt und später wieder aufgefüllt
 
 Beim ersten simulierten Flug erreichten alle 84 Nervenendigungen die Erholungsmarke **56 ms früher**, wenn die jüngste Aktivität ihre Erholung beschleunigte. Beide Energiespeicher waren aber erst **108 ms später** wieder voll. Im zweiten Modell setzten die Endigungen insgesamt mehr frei und die nachgeschalteten Zellen erzeugten 186 zusätzliche Impulse. Jedes Modell erhielt eine eigene Energiebilanz.

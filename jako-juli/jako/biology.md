@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When recovery costs energy
+
+In a [moving branch example](tests/RefillChecks.cs), a faster approach needed **less** reserve when the foot paid for release immediately. The same approach needed **more** when the charge followed recovery. The nerve impulses were identical across the two calculations for each speed.
+
+| Minimum opening reserve for one foot (J/kg) | Slower approach | Faster approach |
+|---|---:|---:|
+| Charge at release | 0.012301 | 0.012021 |
+| Split equally | 0.008906 | 0.009408 |
+| Charge as supply returns | 0.006285 | 0.006818 |
+
+The branch moved for 100 ms. Both paths reached the same tangent halfway through and ended with an overlap of 45% of a pad radius. The table uses fixed recovery. Among 200 speed pairs the ranking reversed in 9 with the equal split and 20 with the full shift. With activity-dependent recovery the counts were 11 and 21. Many differences were tiny. Requiring both margins to reach 0.0001 J/kg left only 3 and 4 reversals respectively for the full shift.
+
+**[Twenty simulated flights](tests/SkinRoute.cs).** At two seconds, shifting the whole release-dependent charge reduced the larger of the two feet’s minimum reserves by 0.0629–0.0667 J/kg on matched paths. The model held 0.0965–0.1015 J/kg less heat and 0.00126–0.00140 mg/kg more water. It still owed 0.0992–0.1042 J/kg of local work. After 48 ms without new emissions, with pending signals allowed to arrive, 0.0556–0.0579 J/kg remained. Once all work, reserve replacement and evaporation finish, both accounts have the same total by construction.
+
+**[Calculation](src/RefillTrial.cs).** Each arrival depletes a quarter of its release weight. At each millisecond the amount restored in release units is the new weight plus four times the drop in total deficit. Only the 0.001 J/kg per unit of release moves in time. Emission, arrival and relay charges keep their original clocks. The two feet have separate stores. The replay starts with rested endings and rejects gaps. It cannot change movement or learning.
+
+**Evidence.** [Measurements in rodent hippocampal neurons](https://pmc.ncbi.nlm.nih.gov/articles/PMC4566209/) identify a substantial ATP requirement for endocytosis. [Avian auditory recordings](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257163/) concern synaptic recovery. [Galah and mulga parrot measurements](https://pubmed.ncbi.nlm.nih.gov/29440360/) concern whole-body cooling. None measures these prices or time courses in African grey feet. The split and the link to terminal supply are assumptions.
+
 ## Faster synapses and a slower refill
 
 On the first simulated flight, all 84 nerve endings reached the recovery mark **56 ms earlier** when recent activity helped them recover. Yet the two energy reserves finished refilling **108 ms later**. The second model had released more in total and produced 186 extra pulses at the next neurons. We charged each model separately for what it transmitted.

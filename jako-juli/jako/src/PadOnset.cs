@@ -52,7 +52,17 @@ namespace Tunek
         internal PlantarAfferents.ReleaseWindow Tick(int index,int foot){
             if(elapsed<Window||index<0||index>=Window||foot<0||foot>1)
                 throw new ArgumentOutOfRangeException();
-            var counts=history[2*((elapsed+index)%Window)+foot];
+            return TrafficAt(elapsed-Window+index,foot);
+        }
+        internal bool AtTick(double now,long tick){
+            return now==at&&tick==elapsed&&Math.Abs(now-origin-tick*Step)<=SensoryTrace.TimeTolerance;
+        }
+        internal PlantarAfferents.ReleaseWindow LatestTick(int foot){
+            if(elapsed<1||foot<0||foot>1)throw new ArgumentOutOfRangeException();
+            return TrafficAt(elapsed-1,foot);
+        }
+        PlantarAfferents.ReleaseWindow TrafficAt(long index,int foot){
+            var counts=history[2*(index%Window)+foot];
             return new PlantarAfferents.ReleaseWindow{Emitted=counts.Sent,Arrivals=counts.Arrived,
                 RelayPulses=counts.Relayed,Sum=counts.Release};
         }

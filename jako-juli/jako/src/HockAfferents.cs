@@ -86,6 +86,9 @@ namespace Tunek
             return contrast[tick%contrast.Length];
         }
         internal bool AtAnchor(double now){return now==at&&Current(now);}
+        internal bool AtTick(double now,long tick){
+            return AtAnchor(now)&&tick==ElapsedMs&&Math.Abs(now-origin-tick*Step)<=SensoryTrace.TimeTolerance;
+        }
         internal bool CompleteAt(double now){
             return Current(now)&&ElapsedMs>=Window&&now-at<=SensoryTrace.TimeTolerance&&
                 Math.Abs(now-origin-ElapsedMs*Step)<=SensoryTrace.TimeTolerance;
@@ -113,9 +116,17 @@ namespace Tunek
             return Between(first,first+1);
         }
         internal PlantarAfferents.ReleaseWindow Transmission(int index){
-            var x=Tick(index);
+            if(ElapsedMs<Window||index<0||index>=Window)throw new ArgumentOutOfRangeException("index");
+            return TransmissionAt(ElapsedMs-Window+index);
+        }
+        internal PlantarAfferents.ReleaseWindow LatestTick(){
+            if(ElapsedMs<1)throw new InvalidOperationException();
+            return TransmissionAt(ElapsedMs-1);
+        }
+        PlantarAfferents.ReleaseWindow TransmissionAt(long zeroBased){
+            var x=Between(zeroBased,zeroBased+1);
             return new PlantarAfferents.ReleaseWindow{Emitted=x.Emitted,Arrivals=x.Arrived,
-                RelayPulses=x.Relayed,Sum=release[(ElapsedMs+index)%Window]};
+                RelayPulses=x.Relayed,Sum=release[zeroBased%Window]};
         }
     }
 }
