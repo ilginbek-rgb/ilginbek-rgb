@@ -29,9 +29,14 @@ namespace Tunek
                 internal double Contrast {get{return relay.Score;}}
                 internal double Unsigned {get{return unsigned.Score;}}
 
-                internal RelayOrder(ShearTrace low,ShearTrace high,double seconds){
+                // Begin a readout after a completed tick without
+                // resetting tissue, queued spikes or terminal pools.
+                // Earlier spikes can still arrive during the readout.
+                internal RelayOrder(ShearTrace low,ShearTrace high,double seconds,int after=0){
                     if(low==null||high==null)throw new ArgumentNullException(low==null?"low":"high");
                     if(low==high)throw new ArgumentException("Expected two sites");
+                    if(after<0||after>low.Ticks||after>high.Ticks)throw new ArgumentOutOfRangeException("after");
+                    Through=after;
                     Validate(seconds,"seconds");
                     if(seconds==0)throw new ArgumentOutOfRangeException("seconds");
                     lower=low;higher=high;

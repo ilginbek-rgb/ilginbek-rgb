@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İkinci temas
+
+Parmağa aynı anlarda aynı darbeler ulaştığında farklı bir sinyal çıkabilir mi? [Eşleşen 508 simülasyonun 222’sinde](biology.tr.md#bir-önceki-temasın-izi) böyle oldu. Yalnızca ikinci aralığın salım miktarlarıyla 222 değişimin tamamını yeniden elde ettik. Önceden öğrenilen kazancı sabit tuttuk. Jako’nun hareketlerine dokunmadık.
+
 ## 2 Ocak 2027 · Dört sayının sakladığı ipucu
 
 Gözlemci yalnızca sinyalin gücüne bakarak kaynağı ayırt edebilir mi? Sırayla değişen dört düzeyde bu mümkündü. [Yanıltıcı 3.840 karşılaştırmayı dışarıda bıraktık](research.tr.md#sinyalin-gücü-kaynağı-ele-verdiğinde) ve simülasyondaki stres değişimini tahmin etmeyi sürdürdük. Rastgele sırayla gelen 64 düzeyde deneyim arttıkça bu tür karşılaştırmalar 1.531’den 50’ye düştü. Gözlemci Jako’nun kararlarına karışmıyor.

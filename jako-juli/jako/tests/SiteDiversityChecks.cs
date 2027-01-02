@@ -19,24 +19,36 @@ namespace Tunek
             }
             return fired;
         }
-        static Traffic[] PopulationReference(double[] current,double gain,double spread,bool weighted,int[] delays=null){
+        static Traffic[] PopulationReference(double[] current,double gain,double spread,bool weighted,int[] delays=null,
+            bool activity=false,int[] masks=null){
             int ticks=current.Length;
             var expected=new Traffic[ticks];
             var drive=new double[ticks];
             int fibre=0;
             foreach(double scale in new[]{1-spread,1.0,1+spread}){
-                int delay=delays==null?3:delays[fibre++];
+                int slot=fibre++;
+                int delay=delays==null?3:delays[slot];
                 var fired=PopulationPulses(current,gain*scale);
                 var release=new double[ticks];
+                var elapsed=new double[ticks];
                 for(int t=0;t<ticks;t++){
                     if(fired[t])expected[t].Emitted++;
                     if(t<delay||!fired[t-delay])continue;
                     expected[t].Arrivals++;
+                    if(masks!=null)masks[t]|=1<<slot;
+                    // Integrate every earlier arrival's contribution
+                    // directly from time zero. Difference these clocks
+                    // to recover a particular deficit, including the
+                    // effect of activity preceding that deficit.
+                    elapsed[t]=t;
+                    if(activity)for(int i=delay;i<t;i++)if(fired[i-delay])
+                        elapsed[t]+=10*(1-Math.Exp((i-t)/40.0));
                     // Every past release removed one quarter of that
                     // amount from this ending alone. Recover each loss
                     // from its own arrival time.
                     double available=1;
-                    for(int i=0;i<t;i++)available-=.25*release[i]*Math.Exp((i-t)/80.0);
+                    for(int i=0;i<t;i++)if(release[i]!=0)
+                        available-=.25*release[i]*Math.Exp((elapsed[i]-elapsed[t])/80.0);
                     release[t]=available;expected[t].Sum+=available;
                     for(int j=t;j<ticks;j++)drive[j]+=(weighted?available:1)*Math.Exp((t-j)/12.0);
                 }

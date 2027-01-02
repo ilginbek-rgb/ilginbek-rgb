@@ -10,6 +10,26 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Bir önceki temasın izi
+
+Simülasyondaki **512 kaymanın 508’inde** ikinci ölçüm sırasında on iki sinir ucuna da tek başına temastaki darbelerin aynısı, aynı anlarda ulaştı. Bu eşleşmelerin **222’sinde** aktarım hücrelerinin sıra sinyali değişti. Sinyal 150 kez kayboldu, 30 kez ortaya çıktı ve 42 kez yön değiştirdi. İlk temas tek başına bu 222 ölçüm aralığında hiçbir aktarım darbesi üretmedi.
+
+**[İki teması nasıl ayırdık?](tests/RecontactChecks.cs)** Hareketli dalda iki basınç profili yüzey deseninin aynı noktasından başladı. [Önceden öğrenilen kazancı](tests/SiteGainStudy.cs) sabit tuttuk. İkinci yaklaşmanın hızı ve temas anı tahminden sonra değişebildi. İkinci yaklaşma başlarken yalnızca [sıra karşılaştırmasını](src/RelayOrder.cs) sıfırdan başlattık. 250 ms’lik kaydın sonuna kadar her sinir ucunu her milisaniyede karşılaştırdık. İlk paragraftaki sonuç 128 ms satırına ait. Yükleri ayrı bir geometride tanımladık. Uçuşa veya kavramaya komut vermedik.
+
+| Yaklaşmalar arası süre | Aynı varışlar | Sinyal değişti | Yalnız salımla tekrarlanabildi | Kaymasız yuvarlanmada aynı varışlar | Yuvarlanmada sinyal değişti |
+|---|---:|---:|---:|---:|---:|
+| 32 ms | 0 | — | — | 0 | — |
+| 64 ms | 143 | 77 | 75 | 177 | 20 |
+| 128 ms | 508 | 222 | 222 | 509 | 74 |
+
+**[Geçmiş nerede etkili oldu?](src/ShearTrace.cs)** Her sinir ucu elindeki kaynağın dörtte birini salıyor. Yeni karşılaştırmada aynı uca daha önce ulaşan darbeler toparlanmayı hızlandırıyor. Yerel etkinlik izi 40 ms zaman sabitiyle sönüyor. Her birim etkinlik temel toparlanma hızını (1/80 ms⁻¹) %25 artırıyor. İkinci aralığın salım miktarlarını geçmişi olmayan aktarım hücrelerine verdik. 128 ms’de sıfıra geçişler ve sıfırdan çıkışlar dahil tüm değişimler tekrarlandı. Kaymasız yuvarlanmadaki 74 değişimin tümünde varışlar aynıyken sinyal kayboldu. 32 ms’de ilk kayma tek başına 60 kez sıra sinyali üretti. Varışları eşleşen örnek bulamadık.
+
+**İki ayrı karşılaştırma.** 222 değişimi hesaplarken iki temasla yalnız ikinci teması karşılaştırdık. İkisinde de toparlanma etkinliğe bağlıydı. Her iki teması da koruyup sabit toparlanmadan etkinliğe bağlı toparlanmaya geçtiğimizde 128 ms aralıkta 512 kayma sinyalinden yalnız 14’ü yön değiştirdi. İşaret tek başına güvenilir bir kayma göstergesi değil. Bu hesap Jako’nun normal duyularından ayrı çalışıyor.
+
+**Hız ve maliyet.** 128 ms aralıkta ilk yükü sabit tutunca tahminden üç sapmayı yalnız hız, birini yalnız zamanlama, birini de ikisi birlikte açıkladı. 512 kayma çiftinde yeni toparlanma hesabıyla rezervi yenilemek için gereken ortalama enerji 20,983’ten 21,036 mJ/kg’a çıktı. Gecikmeli buharlaşma tamamlandığında modelde ek 0,033 mJ/kg ısı kaldı ve 3,31 ng/kg daha fazla su kaybedildi. Her hesap tek bir sinyal yolunun giderini bir kez içeriyor. [Bağımsız toplamlar](tests/SiteDiversityChecks.cs) etkinliğe bağlı toparlanmanın 36.000 kanal adımını doğruladı.
+
+[Alex’in boyut karşılaştırmasını yeni örneklere taşıması](https://pubmed.ncbi.nlm.nih.gov/1935007/) öğrenilmiş bir değeri değişen koşullarda sınamaya ilham verdi. [Pasifik papağancıkları](https://elifesciences.org/articles/46415) ayak temaslarını yüzeye göre uyarladı. [Sıçan beyinciğindeki sinapslarda](https://pmc.ncbi.nlm.nih.gov/articles/PMC6793194/) toparlanmanın bir bileşeni kalsiyuma duyarlıydı. [Sinapsların enerji kullanımı](https://pubmed.ncbi.nlm.nih.gov/24529383/) ile [Avustralya papağanlarında buharlaşmayla soğuma](https://pubmed.ncbi.nlm.nih.gov/29440360/) ayrı karşılaştırmalar sunuyor. Etkinlik izi, süreler ve maliyetler model varsayımları. Afrika grisi parmaklarına özgü ölçülerle kalibrasyon yapamadık.
+
 ## Ortalama iletim süresi aynı olan üç lif
 
 Ayak iki kez aynı yönde kaydı. Sinyallerin zaman sırası tersine döndü. İletim süreleri 4, 2 ve 3 ms olduğunda **71 tersine dönüşün 41’inde** toplam enerji gideri de aynı kaldı. Yalnızca darbe sayısına veya toplam gidere baksaydık bu değişimleri kaçıracaktık.

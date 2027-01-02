@@ -10,6 +10,26 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## What the first touch leaves behind
+
+In **508 of 512** simulated slides, all twelve nerve endings received the same impulses at the same times during a second readout as during an isolated contact. In **222** of those matches the relay order signal changed. It disappeared 150 times, appeared 30 times and reversed 42 times. A previous touch alone produced no relay spikes in those 222 readouts.
+
+**[How we separated the two touches](tests/RecontactChecks.cs).** Two pressure profiles began at the same material phase on a moving support. We kept [gain learned earlier](tests/SiteGainStudy.cs) fixed. The second approach could change speed and contact time after the forecast. At the second approach boundary only the [order comparison](src/RelayOrder.cs) started afresh. We compared each ending at every millisecond through the end of the 250 ms record. The first paragraph describes the 128 ms row. These are imposed loads in separate geometry, with no flight or grip commands.
+
+| Approach spacing | Matching arrivals | Order changed | Change reproduced by release alone | Matches on rolling without slip | Order changed on rolling |
+|---|---:|---:|---:|---:|---:|
+| 32 ms | 0 | — | — | 0 | — |
+| 64 ms | 143 | 77 | 75 | 177 | 20 |
+| 128 ms | 508 | 222 | 222 | 509 | 74 |
+
+**[Where the history persisted](src/ShearTrace.cs).** Each terminal releases a quarter of its available pool. In the new comparison its earlier arrivals accelerate recovery. A local activity trace decays over 40 ms and each unit increases the baseline recovery rate (1/80 ms⁻¹) by 25%. We replayed the second interval’s release amounts into fresh relay cells. At 128 ms this reproduced every changed sign, including transitions through zero. On rolling, all 74 changes removed a signal despite identical arrivals. At 32 ms the first slide alone still gave an order signal in 60 cases. No matched comparison was possible.
+
+**Two distinct comparisons.** The 222 changes compare two contacts with the second contact alone, using activity-dependent recovery in both. Keeping both contacts and switching from fixed to activity-dependent recovery reversed just 14 of the 512 sliding signals at 128 ms. Neither sign identifies slip reliably. The comparison runs separately from Jako’s normal sensing.
+
+**Speed and cost.** With the first load held fixed at 128 ms spacing, speed alone explained three changes from forecast, timing alone one and the two together one more. Across all 512 pairs of slides the new recovery law raised mean refill input from 20.983 to 21.036 mJ/kg. Once delayed evaporation settled, the model retained an extra 0.033 mJ/kg of heat and lost an extra 3.31 ng/kg of water. Each calculation pays for one pathway once. [Independent sums](tests/SiteDiversityChecks.cs) verified 36,000 activity-dependent channel steps.
+
+[Alex’s transfer of size judgments](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivated testing a learned quantity under changed conditions. [Pacific parrotlets](https://elifesciences.org/articles/46415) adjusted foot contact to the surface. [Rat cerebellar synapses](https://pmc.ncbi.nlm.nih.gov/articles/PMC6793194/) showed a calcium-sensitive component of recovery. [Presynaptic energy use](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [evaporative cooling in Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide separate comparisons. The activity trace, timings and costs are simulation assumptions. We have no calibration for African grey toes.
+
 ## Three fibres with the same mean delay
 
 The foot slid the same way twice. The timing signal changed direction. In **41 of 71 reversals** with delays of 4, 2 and 3 ms, even the total energy bill stayed the same. Counting spikes or measuring the total cost would miss these changes.

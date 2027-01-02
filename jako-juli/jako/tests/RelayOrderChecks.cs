@@ -6,22 +6,27 @@ namespace Tunek
 {
     public static partial class Checks
     {
-        static void OrderReference(){
+        static void OrderReference(int after=0){
             // Sum all ordered pairs directly. A coincident pair has
             // zero weight. Use irregular updates and duplicate polls.
             double err=0;
             int n=0,distinct=0;
             var random=new Random(763921);
             for(int trial=0;trial<48;trial++){
-                var a=new Shear(true,24,true);var b=new Shear(true,24,true);
+                var pathType=after==0?FootTransmission.FixedRecovery:FootTransmission.ActivityRecovery;
+                var a=new Shear(true,24,pathType);var b=new Shear(true,24,pathType);
                 double tau=.0005+.0095*random.NextDouble();
-                var path=new Shear.RelayOrder(a,b,tau);
-                var swap=new Shear.RelayOrder(b,a,tau);
-                double direct=0,plain=0;
-                for(int t=1;t<=250;t++){
+                for(int t=0;t<after;t++){
                     a.Observe(2*random.NextDouble()-1);
                     b.Observe(2*random.NextDouble()-1);
-                    for(int i=1;i<t;i++){
+                }
+                var path=new Shear.RelayOrder(a,b,tau,after);
+                var swap=new Shear.RelayOrder(b,a,tau,after);
+                double direct=0,plain=0;
+                for(int t=after+1;t<=250;t++){
+                    a.Observe(2*random.NextDouble()-1);
+                    b.Observe(2*random.NextDouble()-1);
+                    for(int i=after+1;i<t;i++){
                         double w=Math.Exp((i-t)*.001/tau);
                         for(int x=0;x<2;x++)for(int y=0;y<2;y++){
                             double v=w*(b.Read(i,x==0).RelayPulses*a.Read(t,y==0).RelayPulses-
@@ -39,7 +44,8 @@ namespace Tunek
                 }
             }
             Console.WriteLine("    Order reference n {0} opposite {1} max {2:E6}",n,distinct,err);
-            Check(n==960&&distinct>0&&err<1e-10,
+            Check(n==48*(20-after/13)&&distinct>0&&err<1e-10,after>0?
+                "Yeni okuma aralığı daha önceki darbe çiftlerini dışarıda tutuyor ve devam eden sinir sinyalini koruyor":
                 "İki bölgedeki aktarım sırası bütün darbe çiftlerinden yeniden hesaplanıyor. Yerleri değişince işaret tersine dönüyor");
         }
 

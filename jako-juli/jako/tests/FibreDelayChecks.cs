@@ -31,14 +31,16 @@ namespace Tunek
                 "Sabit iletim kuyruğunun tüm uzunluklarında ardışık atımlar korunuyor, varsayılan gecikme değişmiyor");
         }
 
-        static void FibreReference(){
+        static void FibreReference(bool activity=false){
             var random=new Random(71094);
             double error=0;int samples=0,split=0;
             foreach(var ticks in new[]{new[]{3,3,3},new[]{2,3,4},new[]{4,3,2},new[]{3,4,2},new[]{1,17,30},new[]{4,4,4}})
             foreach(double spread in new[]{0,.25,.5})foreach(bool weighted in new[]{false,true})
             foreach(bool rate in new[]{false,true})foreach(double gain in new[]{13.5,24.0}){
                 var layout=new Delays(ticks[0],ticks[1],ticks[2]);
-                var site=new Shear(rate,gain,weighted,spread,delays:layout);
+                if(activity&&!weighted)continue;
+                var site=activity?new Shear(rate,gain,FootTransmission.ActivityRecovery,spread,delays:layout):
+                    new Shear(rate,gain,weighted,spread,delays:layout);
                 var pos=new double[250];var neg=new double[250];
                 double x=0;
                 for(int t=0;t<250;t++){
@@ -47,10 +49,12 @@ namespace Tunek
                     x=Shear.Integrate(x,value,rate,out pos[t],out neg[t]);
                 }
                 foreach(bool positive in new[]{true,false}){
-                    var batch=PopulationReference(positive?pos:neg,gain,spread,weighted,ticks);
+                    var masks=new int[250];
+                    var batch=PopulationReference(positive?pos:neg,gain,spread,weighted,ticks,activity,masks);
                     for(int i=0;i<batch.Length;i++){
                         var a=site.Read(i+1,positive);var b=batch[i];
-                        if(a.Emitted!=b.Emitted||a.Arrivals!=b.Arrivals||a.RelayPulses!=b.RelayPulses)
+                        if(a.Emitted!=b.Emitted||a.Arrivals!=b.Arrivals||a.RelayPulses!=b.RelayPulses||
+                            site.ArrivalMask(i+1,positive)!=masks[i])
                             throw new Exception("Dispersed conduction differs from impulse history");
                         if(spread==0&&a.Arrivals>0&&a.Arrivals<3)split++;
                         error=Math.Max(error,Math.Abs(a.Sum-b.Sum));samples++;
@@ -58,7 +62,8 @@ namespace Tunek
                 }
             }
             Console.WriteLine("    Fibre history {0} split {1} error {2:E7}",samples,split,error);
-            Check(samples==72000&&split>0&&error<1e-10,
+            Check(samples==(activity?36000:72000)&&split>0&&error<1e-10,activity?
+                "Her sinir ucunun kendi varış geçmişiyle hızlanan toparlanması bağımsız zaman integraliyle uyuşuyor":
                 "Eşit duyarlılıktaki uçlar da farklı zamanlarda iletebiliyor. Salım ve aktarım doğrudan geçmiş hesabıyla uyuşuyor");
         }
 

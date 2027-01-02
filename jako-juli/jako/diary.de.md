@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Die zweite Berührung
+
+Können dieselben Impulse am Zeh ankommen und dennoch ein anderes Signal auslösen? In [222 von 508 vergleichbaren Simulationen](biology.de.md#was-von-der-ersten-berührung-bleibt) geschah genau das. Die Freisetzungsmengen aus dem zweiten Zeitfenster reichten aus, um alle 222 Änderungen zu reproduzieren. Die gelernte Verstärkung blieb konstant. Jakos Bewegungen blieben unangetastet.
+
 ## 2. Januar 2027 · Der Hinweis in vier Zahlen
 
 Reichte die Stärke aus, um die Quelle zu erkennen? Bei vier wechselnden Stufen war das möglich. Wir konnten [3.840 irreführende Vergleiche ausschließen](research.de.md#wenn-die-stärke-die-quelle-verrät) und die simulierte Stressänderung weiterhin schätzen. Bei 64 Stufen in zufälliger Reihenfolge sank die Zahl solcher Vergleiche mit zunehmender Erfahrung von 1.531 auf 50. Der Beobachter greift nicht in Jakos Entscheidungen ein.

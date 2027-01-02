@@ -15,7 +15,8 @@ namespace Tunek
             static readonly double Leak=Math.Exp(-Dt/Membrane);
             static readonly double Factor=Tissue/(Tissue-Membrane);
             static readonly double Weight=Factor*(Decay-Leak)/(1-Leak);
-            readonly bool rate,recovery;
+            readonly bool rate;
+            readonly FootTransmission recovery;
             readonly double gain,spread,relayGain;
             double strain;
             internal int Ticks {get;private set;}
@@ -28,12 +29,17 @@ namespace Tunek
                 }
             }
             internal ShearTrace(bool rate,double gain,bool recovery=false,double spread=0,double relayGain=1,
+                FibreDelays? delays=null):this(rate,gain,recovery?FootTransmission.FixedRecovery:FootTransmission.Raw,
+                    spread,relayGain,delays){}
+            internal ShearTrace(bool rate,double gain,FootTransmission path,double spread=0,double relayGain=1,
                 FibreDelays? delays=null){
+                if(path!=FootTransmission.Raw&&path!=FootTransmission.FixedRecovery&&path!=FootTransmission.ActivityRecovery)
+                    throw new ArgumentOutOfRangeException("path");
                 if(!(spread>=0&&spread<1))throw new ArgumentOutOfRangeException("spread");
                 if(!(relayGain>=.5&&relayGain<=2))throw new ArgumentOutOfRangeException("relayGain");
                 Validate(gain,"gain");Finite(2*gain*(1+spread));
                 this.spread=spread;this.relayGain=relayGain;
-                this.rate=rate;this.gain=gain;this.recovery=recovery;
+                this.rate=rate;this.gain=gain;this.recovery=path;
                 if(delays.HasValue)forward=back=new Path(delays.Value);
             }
 
@@ -64,14 +70,19 @@ namespace Tunek
             struct Ending {
                 PlantarAfferents.Cell sensor;
                 PlantarAfferents.Synapse terminal;
+                double activity;
                 internal Ending(int ms):this(){terminal=new PlantarAfferents.Synapse(ms);}
-                internal double Step(double input,bool recovery,ref Traffic events){
+                internal double Step(double input,FootTransmission recovery,ref Traffic events,ref int mask,int bit){
                     bool fired=sensor.StepCurrent(input);
-                    double release=terminal.Advance(fired);
+                    // This trace belongs to one terminal. Only arrivals
+                    // there can speed its next recovery. The same release
+                    // drives the relay and enters the energy account.
+                    double release=recovery==FootTransmission.ActivityRecovery?
+                        terminal.Advance(fired,ref activity):terminal.Advance(fired);
                     if(fired)events.Emitted++;
-                    if(release>0)events.Arrivals++;
+                    if(release>0){events.Arrivals++;mask|=bit;}
                     events.Sum+=release;
-                    return recovery?terminal.WeightedConductance:terminal.Conductance;
+                    return recovery==FootTransmission.Raw?terminal.Conductance:terminal.WeightedConductance;
                 }
             }
             struct Path {
@@ -82,18 +93,20 @@ namespace Tunek
                     low=new Ending(delays.Low);middle=new Ending(delays.Middle);high=new Ending(delays.High);
                     staggered=delays.Low!=delays.Middle||delays.High!=delays.Middle;
                 }
-                internal Traffic Step(double input,bool recovery,double spread,double outputGain){
+                internal Traffic Step(double input,FootTransmission recovery,double spread,double outputGain,out int mask){
                     var events=new Traffic();
-                    double drive=middle.Step(input,recovery,ref events);
+                    mask=0;
+                    double drive=middle.Step(input,recovery,ref events,ref mask,2);
                     if(spread==0&&!staggered){
                         // Identical states remain synchronous. Preserve
                         // the original single calculation and triple cost.
                         drive*=3;
+                        if(mask!=0)mask=7;
                         events.Emitted*=3;events.Arrivals*=3;events.Sum*=3;
                     }else{
                         // Three independent paths, unchanged total input.
-                        drive+=low.Step(input*(1-spread),recovery,ref events);
-                        drive+=high.Step(input*(1+spread),recovery,ref events);
+                        drive+=low.Step(input*(1-spread),recovery,ref events,ref mask,1);
+                        drive+=high.Step(input*(1+spread),recovery,ref events,ref mask,4);
                     }
                     events.RelayPulses=relay.StepCurrent(outputGain*drive)?1:0;
                     return events;
@@ -102,6 +115,9 @@ namespace Tunek
             Path forward,back;
             const int Window=PlantarAfferents.WindowMs;
             readonly Traffic[] plus=new Traffic[Window],minus=new Traffic[Window];
+            // Counts alone can conceal a swap between two terminals.
+            // Low, middle and high use bits 0..2 for each polarity.
+            readonly byte[] arrivals=new byte[Window];
             internal void Observe(double load){
                 if(Ticks==Window)throw new InvalidOperationException("Shear window full");
                 double a,b;
@@ -109,9 +125,15 @@ namespace Tunek
                 Record(a,b);
             }
             void Record(double a,double b){
-                plus[Ticks]=forward.Step(gain*a,recovery,spread,relayGain);
-                minus[Ticks]=back.Step(gain*b,recovery,spread,relayGain);
+                int up,down;
+                plus[Ticks]=forward.Step(gain*a,recovery,spread,relayGain,out up);
+                minus[Ticks]=back.Step(gain*b,recovery,spread,relayGain,out down);
+                arrivals[Ticks]=(byte)(up|(down<<3));
                 Ticks++;
+            }
+            internal int ArrivalMask(int tick,bool positive){
+                if(tick<1||tick>Ticks)throw new ArgumentOutOfRangeException("tick");
+                return (arrivals[tick-1]>>(positive?0:3))&7;
             }
             internal Traffic Read(int tick,bool positive){
                 if(tick<1||tick>Ticks)throw new ArgumentOutOfRangeException("tick");

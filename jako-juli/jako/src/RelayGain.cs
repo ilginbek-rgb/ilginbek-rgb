@@ -13,6 +13,7 @@ namespace Tunek
                 long last;
                 int count;
                 double pulses,mass;
+                FootTransmission? history;
                 internal double Reference {get;private set;}
                 internal double Value {get;private set;}
                 internal RelayGain(){Value=1;}
@@ -22,7 +23,8 @@ namespace Tunek
                 internal bool Observe(long serial,ShearTrace a,ShearTrace b){
                     if(serial<=last||a==null||b==null||a==b||
                         a.Ticks!=Window||b.Ticks!=Window||a.relayGain!=Value||b.relayGain!=Value||
-                        !a.recovery||!b.recovery||a.gain!=b.gain||
+                        a.recovery==FootTransmission.Raw||a.recovery!=b.recovery||
+                        history.HasValue&&history.Value!=a.recovery||a.gain!=b.gain||
                         a.spread!=b.spread||a.rate!=b.rate)return false;
                     double release=0,spikes=0;
                     for(int i=0;i<Window;i++){
@@ -32,6 +34,7 @@ namespace Tunek
                     }
                     last=serial;
                     if(release==0)return false;
+                    history=a.recovery;
                     mass+=release;pulses+=spikes;
                     if(count<64)count++;
                     if(Reference==0){

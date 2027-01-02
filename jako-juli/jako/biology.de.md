@@ -10,6 +10,26 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Was von der ersten Berührung bleibt
+
+Bei **508 von 512** simulierten Gleitkontakten trafen während der zweiten Messung an allen zwölf Nervenendigungen dieselben Impulse zu denselben Zeiten ein wie bei einem einzelnen Kontakt. In **222** dieser Fälle änderte sich das Reihenfolgesignal der Relaiszellen. Es verschwand 150-mal, trat 30-mal neu auf und kehrte sich 42-mal um. Der erste Kontakt allein erzeugte in diesen 222 Messfenstern keinen Relaisimpuls.
+
+**[Wie wir die Berührungen getrennt haben](tests/RecontactChecks.cs).** Beide Druckverläufe begannen an derselben Stelle des Oberflächenmusters auf einer bewegten Stütze. Die [zuvor gelernte Verstärkung](tests/SiteGainStudy.cs) blieb konstant. Geschwindigkeit und Kontaktzeit konnten sich nach der Prognose für den zweiten Anflug ändern. Zu dessen Beginn startete nur der [Reihenfolgevergleich](src/RelayOrder.cs) neu. Wir verglichen jede Endigung in jeder Millisekunde bis zum Ende der 250 ms langen Aufzeichnung. Der erste Absatz beschreibt die Zeile für 128 ms. Die Lasten stammen aus einer separaten Geometrie ohne Flug- oder Greifbefehle.
+
+| Abstand der Anflüge | Gleiche Ankünfte | Signal geändert | Durch Freisetzung allein reproduziert | Gleiche Ankünfte beim Rollen ohne Gleiten | Signal beim Rollen geändert |
+|---|---:|---:|---:|---:|---:|
+| 32 ms | 0 | — | — | 0 | — |
+| 64 ms | 143 | 77 | 75 | 177 | 20 |
+| 128 ms | 508 | 222 | 222 | 509 | 74 |
+
+**[Wo die Vorgeschichte wirkt](src/ShearTrace.cs).** Jede Endigung setzt ein Viertel ihres verfügbaren Vorrats frei. In der neuen Vergleichsrechnung beschleunigen frühere Ankünfte an derselben Endigung die Erholung. Die lokale Aktivität klingt mit einer Zeitkonstante von 40 ms ab. Jede Einheit erhöht die Grundrate (1/80 ms⁻¹) um 25 %. Wir spielten die Freisetzungsmengen des zweiten Zeitfensters in frische Relaiszellen ein. Bei 128 ms ließen sich alle Änderungen einschließlich der Übergänge zu oder von null reproduzieren. Beim Rollen verschwand in allen 74 Fällen ein Signal trotz identischer Ankünfte. Bei 32 ms lieferte schon der erste Gleitkontakt allein in 60 Fällen ein Reihenfolgesignal. Es gab keine passenden Paare.
+
+**Zwei verschiedene Vergleiche.** Die 222 Änderungen ergeben sich beim Vergleich beider Kontakte mit dem zweiten Kontakt allein, jeweils mit aktivitätsabhängiger Erholung. Bei gleicher Kontaktfolge kehrte der Wechsel von fester zu aktivitätsabhängiger Erholung bei 128 ms nur 14 der 512 Gleitsignale um. Keines der beiden Vorzeichen belegt zuverlässig ein Gleiten. Der Vergleich läuft getrennt von Jakos regulärer Wahrnehmung.
+
+**Geschwindigkeit und Kosten.** Bei 128 ms Abstand und gleicher erster Last erklärte die Geschwindigkeit allein drei Abweichungen von der Prognose, der Zeitpunkt allein eine und beide gemeinsam eine weitere. Über 512 Gleitpaare erhöhte die neue Erholung den mittleren Energiebedarf zum Auffüllen der Reserve von 20,983 auf 21,036 mJ/kg. Nach der verzögerten Verdunstung blieben zusätzlich 0,033 mJ/kg Wärme gespeichert und 3,31 ng/kg mehr Wasser gingen verloren. Jede Rechnung erfasst einen Signalweg einmal. [Unabhängige Summen](tests/SiteDiversityChecks.cs) bestätigten 36.000 Kanalschritte mit aktivitätsabhängiger Erholung.
+
+[Alex’ Übertragung von Größenurteilen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regte die Prüfung einer gelernten Größe unter veränderten Bedingungen an. [Blaugenick-Sperlingspapageien](https://elifesciences.org/articles/46415) passten den Fußkontakt an die Oberfläche an. [Kleinhirnsynapsen von Ratten](https://pmc.ncbi.nlm.nih.gov/articles/PMC6793194/) zeigten eine calciumabhängige Komponente der Erholung. [Energieverbrauch an Synapsen](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Verdunstungskühlung bei australischen Papageien](https://pubmed.ncbi.nlm.nih.gov/29440360/) liefern getrennte Vergleiche. Aktivitätsspur, Zeiten und Kosten sind Modellannahmen. Für die Zehen von Graupapageien fehlen uns Kalibrierdaten.
+
 ## Drei Fasern mit gleicher mittlerer Laufzeit
 
 Der Fuß glitt zweimal in dieselbe Richtung. Das Zeitsignal wechselte das Vorzeichen. Bei Laufzeiten von 4, 2 und 3 ms blieb in **41 von 71 Umkehrungen** sogar der gesamte Energiebedarf gleich. Allein an der Impulszahl oder den Gesamtkosten wären diese Wechsel nicht zu erkennen.
