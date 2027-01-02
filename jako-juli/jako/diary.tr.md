@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Aynı sahnede iki ipucu
+
+Tanıdık sözcük değişse bile bir önceki görsel sonuç işe yarayabiliyor. Her iki ipucunun bilgi verdiği [32 yapay dizinin](research.tr.md#son-görüntü-bir-sonrakini-haber-verdiğinde) tamamında ikisini birlikte kullanmayı öğrenen devre, sözcük modelinden daha az hata yaptı. Algılanma sayılarını koruyup görsel sonuçları karıştırınca bu üstünlük yalnızca üç dizide kaldı. Önceden işe yarayan örüntü geçerliliğini yitirince de bir süre hataya yol açtı. Bu karşılaştırma yalnızca gözlem panelini besliyor.
+
 ## 2 Ocak 2027 · Boyun henüz doğrulmadan
 
 Modelde boyun hâlâ eğikken duyu sinyali yön değiştirdi. Değişen referans, boynun konumuna yetişmişti. [Güncel devre](biology.tr.md#boyun-iki-ölçüm-arasında-gevşerken) bir milisaniye içinde gerçekleşen bu geçişte iki yönü de hesaba katıyor.

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Two clues in the same scene
+
+The last visual result can help even when the familiar word changes. In [32 simulated sequences](research.md#when-the-last-sighting-predicts-the-next) where both cues mattered, learning their combined contribution beat the word model every time. Shuffling visual results while preserving the detection counts left just three wins. A previously useful pattern also caused errors when it stopped holding. The comparison only feeds the observation panel.
+
 ## 2 January 2027 · Before the neck returns to rest
 
 In the model, the neck was still bent when the sensory signal reversed. Its reference had caught up with it. Our [updated observer](biology.md#when-the-neck-relaxes-between-readings) can now count both directions even when the change happens within one millisecond.

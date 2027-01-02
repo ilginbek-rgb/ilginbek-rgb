@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Zwei Hinweise in derselben Szene
+
+Auch wenn das vertraute Wort wechselt, kann das letzte visuelle Ergebnis helfen. In [32 simulierten Folgen](research.de.md#was-die-letzte-sichtung-vorhersagt) mit zwei nützlichen Hinweisen war die gelernte Kombination jedes Mal besser als das Wortmodell. Nach dem Mischen der visuellen Ergebnisse bei gleichen Trefferzahlen blieb der Vorteil nur dreimal erhalten. Ein früher nützliches Muster verursachte auch Fehler, als es seine Gültigkeit verlor. Der Vergleich dient allein der Beobachtung.
+
 ## 2. Januar 2027 · Noch vor der Ruhelage
 
 Im Modell war der Hals noch gebeugt, als das sensorische Signal die Richtung wechselte. Die Referenz hatte die Verschiebung eingeholt. Der [aktualisierte Beobachter](biology.de.md#wenn-der-hals-zwischen-zwei-messungen-nachgibt) erfasst jetzt beide Richtungen, auch bei einem Wechsel innerhalb einer Millisekunde.

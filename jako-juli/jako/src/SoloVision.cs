@@ -81,6 +81,8 @@ namespace Tunek
         internal PairedSight.Comparison SequenceComparison;
         internal PairedSight.Comparison ContextComparison;
         SightBackground[] backgrounds;
+        internal SightContinuity.Summary Continuity;
+        SightContinuity[] streams;
         PairedDetection leading,trailing;
         [XmlElement("Object")] public List<SoloObject> Objects=new List<SoloObject>();
         // Never invent an isolated sighting to store a contrast. At the
@@ -178,6 +180,7 @@ namespace Tunek
             internal double Pooled,Word,Transfer,Combined,Background,Scoped;
             internal PairedSight.Trial Pair;
             internal PairedDetection Observation;
+            internal SightContinuity.Trial? Stream;
             internal SoloDirection Score(bool hit){
                 // Two pending windows can both precede the very first
                 // score. Resolve the row once, without refitting either.
@@ -240,6 +243,8 @@ namespace Tunek
                     double share=local==null?.5:local.BackgroundTrust.Weight(w.Series,w.At);
                     trial.Scoped=p+share*(trial.Background-p);
                 }
+                double context=!seq.HasValue?trial.Pair.Adaptive:seq.Value.Context.HasValue?trial.Scoped:seq.Value.Mixed;
+                trial.Stream=SightContinuity.Freeze(ref streams,trial.Cue,w.Series,w.At,context);
                 w.SoloTrials.Add(trial);
             }
         }
@@ -255,10 +260,15 @@ namespace Tunek
                 int comparable=0;double baseline=0,adjusted=0,mixed=0;
                 int triples=0;double previous=0,one=0,two=0,revised=0,calibrated=0,pattern=0,rateMix=0,polarity=0,damped=0;
                 double background=0,scoped=0;
+                var window=new SightContinuity.Summary();
                 foreach(var t in w.SoloTrials){
                     bool hit=scene[t.Cue]>0;
                     if(!hit&&uncertain!=null&&uncertain.Contains(t.Cue))continue;
                     var direction=t.Score(hit);
+                    if(t.Stream.HasValue){
+                        window.Include(t.Stream.Value,hit);
+                        SightContinuity.Complete(pool.Solo.streams,t.Cue,w.Series,w.At,t.Stream.Value,hit);
+                    }
                     count++;
                     original+=PairedSight.Loss(t.Pair.Original,hit);
                     adaptive+=PairedSight.Loss(t.Pair.Adaptive,hit);
@@ -287,6 +297,7 @@ namespace Tunek
                     }
                 }
                 pool.Solo.Comparison.Add(count,original,adaptive);
+                pool.Solo.Continuity.AddWindow(window);
                 pool.Solo.SequenceComparison.Add(comparable,baseline,adjusted,mixed);
                 pool.Solo.ContextComparison.Add(triples,previous,one,two,revised,calibrated,pattern,rateMix,polarity,damped,background,scoped);
                 w.SoloTrials=null;

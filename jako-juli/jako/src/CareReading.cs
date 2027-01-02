@@ -471,6 +471,11 @@ namespace Tunek
                 "\nBu bilginin ağırlığını her sözcük ve konumdaki geçmiş isabetlere göre ayarlayınca {11:0.000}",
                 context.Windows,context.Original,context.Adaptive,context.Mixed,context.Revised,context.Calibrated,
                 context.Pattern,context.RateMix,context.Polarity,context.Damped,context.Background,context.Scoped);
+            var stream=memory.Continuity;
+            if(stream.Windows>0)line+=string.Format(Tr,
+                "\nÖnceki algı sonucu bilinen {0} sözcük çiftinde hata · Sözcük bağlamı {1:0.000} · Görülme sıklığı {2:0.000}"+
+                "\nYalnızca son görsel sonuçla {3:0.000} · Sözcük bağlamına görsel sıranın katkısı eklenince {4:0.000}",
+                stream.Windows,stream.Context,stream.Rate,stream.Conditional,stream.Adjusted);
             return line;
         }
         internal static string FlightBendLine(FlightBend.Report report,bool flying){

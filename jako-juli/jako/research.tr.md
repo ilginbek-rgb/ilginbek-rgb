@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Son görüntü bir sonrakini haber verdiğinde
+
+Görsel algılayıcı genellikle bir önceki sonucu veriyorsa doğru tahminde duyulan sözcüğün payı ne kadar? [Alex’in büyüklük karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/1935007/) aynı ilişkiyi yeni örneklerde inceleme fikrine esin verdi. Ayrı bir [güvercin deneyinde](https://pmc.ncbi.nlm.nih.gov/articles/PMC11450055/) bir uyaran dizisinin son öğesi tek başına birçok kuşun seçimini açıklayabildi. Türler ve görevler farklı. Burada bir nesne sınıfının algılanıp algılanmayacağını tahmin ediyoruz.
+
+**[Devre ne öğreniyor?](src/SightContinuity.cs)** Tanıdık bir sözcüğün yanında yeni bir sözcük duyulduğunda [dil modeli](src/SoloVision.cs) tanıdık sözcüğün o konumdaki geçmişinden yararlanıyor. Her nesne sınıfı için ikinci hesap sözcüğü ve konumunu dışarıda bırakıyor. Genel algılanma sıklığını, bir önceki uygun gözlemde nesnenin algılanıp algılanmamasına göre hesaplanan sıklıkla karşılaştırıyor. İki hesap aynı geçişleri kullanıyor. Her sıklık (ağırlıklı algılanma sayısı + 0,5) / (toplam ağırlık + 1) biçiminde hesaplanıyor. Her iki başlangıç durumu görülene kadar aradaki fark *d* sıfır kalıyor.
+
+Önceki bağlam tahmini *p* ve sonuç *y* için *d* × (*y* − *p*) değerlerinin ağırlıklı toplamını, *d*² değerlerinin ağırlıklı toplamının bir fazlasına bölüyoruz. Yeni farkı bu katsayıyla çarpıp bağlam tahminine ekliyoruz. Katsayı ve tahmin 0 ile 1 arasında kalıyor. Her katkının ağırlığı 32 tamamlanmış geçişte yarıya iniyor. Tüm ayarlar model varsayımı.
+
+**[Yapay verilerle karşılaştırma](tests/SightContinuityChecks.cs).** %90 güvenilirlikle yaptığımız ön incelemenin ardından her satırda 32 yeni rastgele dizinin 161–320. karşılaşmalarını değerlendirdik. Her çiftte X veya Y ilk ya da ikinci sırada, yanında her defasında yeni bir sözcük var. Sonuç %80 olasılıkla bir öncekiyle aynı oluyor, değişiyor veya sözcük ipucunu izliyor (X baştaysa veya Y sondaysa algılanma bekleniyor). Bağımsız sonuçlarda iki olasılık eşit. İki ipucu birlikteyken tekrar ve sözcük olasılıklarının ortalamasını alıyoruz. Son iki satırda kural yarı yolda değişiyor. Tabloda her satır için 5.120 tahminin ortalama karesel hatası var.
+
+| Örüntü | Sözcük bağlamı | Sıklık | Önceki sonuç | Birlikte | Bağlamdan iyi / 32 |
+|---|---:|---:|---:|---:|---:|
+| Tekrar | 0,239825 | 0,245309 | 0,160254 | 0,173726 | 32 |
+| Dönüşümlü | 0,253551 | 0,254697 | 0,159646 | 0,166323 | 32 |
+| Sözcük ve konumu | 0,160772 | 0,252137 | 0,254879 | 0,160791 | 2 |
+| Bağımsız | 0,253710 | 0,253469 | 0,256212 | 0,253904 | 1 |
+| İki ipucu | 0,234783 | 0,251297 | 0,231437 | 0,221470 | 32 |
+| Tekrar → sözcük | 0,191217 | 0,253078 | 0,267354 | 0,196119 | 3 |
+| Sözcük → tekrar | 0,248376 | 0,244402 | 0,174341 | 0,202502 | 32 |
+
+**Sıra kontrolü.** Her sözcük, konum ve yarı için sonuçları kendi içinde karıştırdık. Sözcük sırası ve algılanma sayıları aynı kaldı. İki ipucu birlikteyken bağlam tahminine göre kazanım 0,013313’ten 0,000119’a düştü. Tekrarın yerini sözcük ipucu aldığında eski örüntü başta hatayı artırdı. İlk 16 karşılaşmada ortalama ek hata 0,031688, son 80 karşılaşmada 0,000179 oldu.
+
+[Panel](src/CareReading.cs) her konuşma aralığına eşit ağırlık veriyor. Tahminler sonuç gelmeden sabitleniyor. Bekleyen veya belirsiz sonuç ilgili sınıfın dizisini kesiyor. Geç gelen sonuç kendi tahminini puanlayabiliyor ama daha yeni bir sonucun yerini alamıyor. Yeni kamera dizisi bu devreyi sıfırlıyor. Devre görüntü veya ses kaydetmiyor, öğrendiği ağırlıkları oturum dışına taşımıyor ve ses ya da hareket seçmiyor. Bu karşılaştırmalar sözcüklerin anlaşıldığını göstermiyor.
+
 ## Ortak ölçümün iki değişime etkisi
 
 Beden yükü 0,8’den 0,2’ye düşüp 0,6’ya yükseldi. Rahatlamanın ardından genellikle rahatsızlık mı geliyor? Yalnızca ortadaki ölçüm bu izlenimi yaratabilir. İlk farkta eksi, ikinci farkta artı işaretiyle yer alıyor. Ölçümler birbirinden bağımsız ve varyansları eşit olsa bile ardışık ham farkların korelasyonu −0,5.

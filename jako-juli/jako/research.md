@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the last sighting predicts the next
+
+If a detector usually repeats its last result, how much of a successful forecast belongs to the spoken word? [Alex’s comparisons of relative size](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivate changing examples while keeping a relation intact. In a separate [pigeon experiment](https://pmc.ncbi.nlm.nih.gov/articles/PMC11450055/), the last stimulus alone often guided choices in a sequence task. These are different species and tasks. Here we predict one binary detector result.
+
+**[What the observer learns](src/SightContinuity.cs).** In a pair with a familiar word and a new companion, the [word model](src/SoloVision.cs) uses the history available for that position. For each eligible detector, a second estimate ignores word identity and position. It compares the overall detection rate with the rate following a result of the same kind as the preceding observation (detection or miss). Both use the same transitions between eligible pairs. Each rate is (weighted hits + 0.5) / (weight + 1). The difference *d* stays zero until both starting states have been observed.
+
+For an earlier context prediction *p* and outcome *y*, the learned weight is the discounted sum of *d* × (*y* − *p*) divided by one plus the discounted sum of *d*². The new estimate adds the weighted difference to the context forecast. We bound the weight and forecast to [0, 1]. Counts and sums halve in 32 completed transitions. All settings are model assumptions.
+
+**[Synthetic comparison](tests/SightContinuityChecks.cs).** Each row scores encounters 161–320 in 32 runs with fresh seeds, after an exploratory comparison at 90% reliability. Each pair contains X or Y in either position beside a new companion. At 80% reliability the result repeats, alternates or follows the word cue (X first or Y second predicts a detection). Independent results have even odds. With both cues, we average the repeat and word probabilities. The last two rows switch rules halfway. Entries are mean squared errors over 5,120 predictions.
+
+| Pattern | Word context | Rate | Previous result | Combined | Wins over context / 32 |
+|---|---:|---:|---:|---:|---:|
+| Repeat | 0.239825 | 0.245309 | 0.160254 | 0.173726 | 32 |
+| Alternate | 0.253551 | 0.254697 | 0.159646 | 0.166323 | 32 |
+| Word and position | 0.160772 | 0.252137 | 0.254879 | 0.160791 | 2 |
+| Independent | 0.253710 | 0.253469 | 0.256212 | 0.253904 | 1 |
+| Both cues | 0.234783 | 0.251297 | 0.231437 | 0.221470 | 32 |
+| Repeat → word | 0.191217 | 0.253078 | 0.267354 | 0.196119 | 3 |
+| Word → repeat | 0.248376 | 0.244402 | 0.174341 | 0.202502 | 32 |
+
+**Order control.** We shuffled results separately within each word, position and half, preserving the spoken sequence and detection counts. With both cues the combined advantage over context fell from 0.013313 to 0.000119. When repetition gave way to the word cue, the old pattern initially hurt. The added error averaged 0.031688 over the first 16 encounters after the switch and 0.000179 over the last 80.
+
+The [panel](src/CareReading.cs) weights each speech window equally. Predictions freeze before the outcome. A pending or unclear predecessor breaks the chain for that detector. Late responses can score their own prediction but cannot replace a newer result. Camera changes reset this observer. It saves no recordings or learned weights and has no path to speech or movement. These comparisons cannot establish comprehension.
+
 ## When two changes share a measurement
 
 The load falls from 0.8 to 0.2 and then rises to 0.6. Does relief tend to precede discomfort? The middle measurement alone can create that impression. It enters the first difference with a minus sign and the next with a plus sign. Even for independent levels with the same variance, the correlation between adjacent raw differences is −0.5.

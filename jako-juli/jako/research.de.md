@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Was die letzte Sichtung vorhersagt
+
+Wenn ein Detektor meist sein letztes Ergebnis wiederholt, wie viel trägt dann das gehörte Wort zur Prognose bei? [Alex’ Größenvergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/) regen dazu an, dieselbe Beziehung an neuen Beispielen zu prüfen. In einem [Versuch mit Tauben](https://pmc.ncbi.nlm.nih.gov/articles/PMC11450055/) genügte vielen Tieren bei einer Abfolge von Reizen der letzte Reiz zur Entscheidung. Arten und Aufgaben unterscheiden sich. Hier geht es um ein einziges binäres Detektorergebnis.
+
+**[Was der Beobachter lernt](src/SightContinuity.cs).** Bei einem vertrauten Wort mit einem neuen Begleitwort nutzt das [Wortmodell](src/SoloVision.cs) die verfügbare Vorgeschichte dieser Position. Eine zweite Schätzung je Detektor lässt Wort und Position außer Acht. Sie vergleicht die allgemeine Trefferquote mit der Quote nach dem letzten auswertbaren Ergebnis, einem Treffer oder einem Ausbleiben. Beide nutzen dieselben Übergänge. Jede Quote beträgt (gewichtete Treffer + 0,5) / (Gewicht + 1). Die Differenz *d* bleibt null, bis beide Ausgangszustände vorliegen.
+
+Für frühere Kontextprognosen *p* und Ergebnisse *y* teilen wir die gewichtete Summe von *d* × (*y* − *p*) durch eins plus die gewichtete Summe von *d*². Mit diesem Faktor multiplizieren wir die neue Differenz und addieren sie zur Kontextprognose. Faktor und Prognose liegen zwischen 0 und 1. Das Gewicht jedes Beitrags halbiert sich nach 32 abgeschlossenen Übergängen. Alle Einstellungen sind Modellannahmen.
+
+**[Synthetischer Vergleich](tests/SightContinuityChecks.cs).** Nach einem Vorversuch mit 90 % Zuverlässigkeit werteten wir pro Zeile die Begegnungen 161–320 in 32 Läufen mit neuen Zufallsfolgen aus. In jedem Paar steht X oder Y an erster oder zweiter Stelle neben einem neuen Begleitwort. Mit 80 % Wahrscheinlichkeit wiederholt sich das Ergebnis, wechselt oder folgt dem Worthinweis (X vorne oder Y hinten sagt einen Treffer voraus). Bei unabhängigen Ergebnissen sind beide Ausgänge gleich wahrscheinlich. Für beide Hinweise zusammen mitteln wir die Wahrscheinlichkeiten aus Wiederholung und Wort. In den letzten beiden Zeilen wechselt die Regel zur Hälfte. Die Tabelle zeigt mittlere quadratische Fehler über je 5.120 Prognosen.
+
+| Muster | Wortkontext | Häufigkeit | Letztes Ergebnis | Kombiniert | Besser als Kontext / 32 |
+|---|---:|---:|---:|---:|---:|
+| Wiederholung | 0,239825 | 0,245309 | 0,160254 | 0,173726 | 32 |
+| Wechsel | 0,253551 | 0,254697 | 0,159646 | 0,166323 | 32 |
+| Wort und Position | 0,160772 | 0,252137 | 0,254879 | 0,160791 | 2 |
+| Unabhängig | 0,253710 | 0,253469 | 0,256212 | 0,253904 | 1 |
+| Beide Hinweise | 0,234783 | 0,251297 | 0,231437 | 0,221470 | 32 |
+| Wiederholung → Wort | 0,191217 | 0,253078 | 0,267354 | 0,196119 | 3 |
+| Wort → Wiederholung | 0,248376 | 0,244402 | 0,174341 | 0,202502 | 32 |
+
+**Kontrolle der Reihenfolge.** Wir mischten die Ergebnisse für jedes Wort, jede Position und jede Hälfte getrennt. Wortfolge und Trefferzahlen blieben erhalten. Bei beiden Hinweisen sank der Vorteil gegenüber dem Kontext von 0,013313 auf 0,000119. Nach dem Wechsel von Wiederholung zum Worthinweis schadete das alte Muster zunächst. Der zusätzliche Fehler betrug in den ersten 16 Begegnungen im Mittel 0,031688 und in den letzten 80 noch 0,000179.
+
+Das [Fenster](src/CareReading.cs) gewichtet jeden Sprachabschnitt gleich. Die Prognosen stehen vor dem Ergebnis fest. Ein ausstehendes oder ungewisses Ergebnis unterbricht die Folge für diesen Detektor. Späte Antworten können die eigene Prognose bewerten, aber kein neueres Ergebnis ersetzen. Eine neue Kameraserie setzt den Beobachter zurück. Er speichert keine Aufnahmen oder Gewichte über die Sitzung hinaus und steuert weder Sprache noch Bewegung. Aus den Vergleichen lässt sich kein Wortverständnis ableiten.
+
 ## Wenn zwei Veränderungen einen Messpunkt teilen
 
 Die Belastung sinkt von 0,8 auf 0,2 und steigt dann auf 0,6. Folgt auf Erleichterung häufig Unbehagen? Schon der mittlere Messwert kann diesen Eindruck erzeugen. Er geht mit einem Minuszeichen in die erste Differenz und mit einem Pluszeichen in die nächste ein. Selbst bei unabhängigen Werten gleicher Varianz beträgt die Korrelation benachbarter Rohdifferenzen −0,5.
