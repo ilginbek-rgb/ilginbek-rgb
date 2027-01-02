@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · A frequent sight can look like a pattern
+
+We changed the word beside a familiar one at every encounter. When a detector fired independently a quarter of the time, [including the frequency of detection](research.md#how-much-does-order-tell-us) reduced prediction error in 63 of 64 simulated runs. When the sequence reversed every 40 encounters, it increased error in 62 of 64. Both estimates remain visible for comparison.
+
 ## 2 January 2027 · The cue or the sequence
 
 We shuffled the cues while the simulated stress and fatigue pattern continued. The old panel still made 145 frequency statements. Only 44 matched the next observation. [Using the two preceding changes](research.md#when-two-earlier-changes-explain-the-next-one) withheld all 145. When the cue relationship survived a shuffle, the panel retained 1,335 of 1,440 correct statements. This changes how the panel weighs evidence during a session.

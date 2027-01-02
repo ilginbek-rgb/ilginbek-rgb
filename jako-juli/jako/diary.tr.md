@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Sık görülen bir şey örüntü gibi görünebilir
+
+Tanıdık bir sözcüğün yanına her karşılaşmada farklı bir sözcük koyduk. Algılayıcı birbirinden bağımsız olarak %25 olasılıkla sinyal verdiğinde [görülme sıklığını hesaba katmak](research.tr.md#görülme-sıklığı-ve-sıra) 64 yapay koşunun 63’ünde hatayı azalttı. Sıra ilişkisi her 40 karşılaşmada bir tersine dönünce 64 koşunun 62’sinde hata arttı. İki tahmini de panelde ayrı ayrı karşılaştırabiliyoruz.
+
 ## 2 Ocak 2027 · Duyum mu, sıra mı
 
 Stres ve yorgunluk dizisi sürerken duyumların sırasını karıştırdık. Önceki panelin 145 sıklık yorumundan 44’ü sonraki gözlemle örtüştü. [Son iki değişimi hesaba katınca](research.tr.md#son-iki-değişim-bir-sonrakini-açıklıyorsa) panel bu 145 yorumu da yapmadı. Duyumla bağ korunduğundaysa 1.440 doğru bildirimin 1.335’i kaldı. Bu değişiklik panelin oturum içinde kanıtları nasıl değerlendirdiğiyle ilgili.

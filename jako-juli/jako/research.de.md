@@ -14,6 +14,38 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Was die Reihenfolge verrät
+
+Ein vertrautes Wort bekommt jedes Mal ein anderes Nachbarwort. Der Detektor schlägt in einem Viertel der Fälle an. Hilft die Reihenfolge der beiden letzten Ergebnisse bei der nächsten Vorhersage? [Alex übertrug einen Größenvergleich auf neue Beispiele.](https://pubmed.ncbi.nlm.nih.gov/1935007/) Diese Frage zur Übertragung aus *The Alex Studies* gab den Anstoß zum Wechsel des Nachbarworts. Wir schätzen die Wahrscheinlichkeit eines Detektortreffers. Wortverständnis lässt sich daraus nicht ableiten.
+
+Der [Vergleich](src/SightPatterns.cs) gibt der bisherigen Vorhersage aus der Reihenfolge anfangs das halbe Gewicht. Den Rest teilen sich zwölf feste Trefferquoten von 1/24, 3/24, …, 23/24 zu gleichen Teilen. Alle Vorhersagen stehen vor dem Ergebnis fest. Jedes in zeitlicher Folge eintreffende Ergebnis multipliziert die Gewichte mit der jeweils zugewiesenen Wahrscheinlichkeit. Danach normieren wir sie. Nach 256 Hörereignissen desselben Wortes halbieren sich der Abstand zu den Anfangsgewichten und der Beitrag früherer Beobachtungen. Die gewichtete Zahl verwertbarer Beobachtungen mal dem Gesamtgewicht der festen Quoten ergibt *s*. Die bisherige Vorhersage rückt um den Anteil *s / (16 + s)* zum gewichteten Mittel. Die Zahlen sind Modellannahmen aus Vorversuchen.
+
+Der [Test](tests/SightPatternChecks.cs) mischt zwei Wörter an zwei Positionen. Jede Zeile umfasst 64 Läufe mit neuen Startwerten. Bei den 16 Regeln sind es je 16 Läufe mit 11 % Rauschen. Das Lernen läuft durchgehend. Wir vergleichen die mittleren quadratischen Fehler der Begegnungen 161–320. Kleinere Werte sind besser. Die Umkehr beginnt bei Begegnung 161. „Wechsel“ bedeutet, dass das Ergebnis von dem zwei Beobachtungen zuvor in derselben Reihe abweicht. Ein fehlendes Ergebnis unterbricht die Folge. Die letzte Spalte zählt die Läufe mit kleinerem oder größerem Fehler.
+
+| Erkennung | Verwertbar / klar | Reihenfolge | Mit Quoten | Kleiner / größer |
+|---|---:|---:|---:|---:|
+| 5 % | 10240/10240 | 0,052299 | 0,050972 | 63/1 |
+| 95 % | 10240/10240 | 0,052251 | 0,050823 | 64/0 |
+| 25 % | 10240/10240 | 0,195154 | 0,192350 | 63/1 |
+| 50 % | 10240/10240 | 0,253993 | 0,254122 | 25/39 |
+| 5 % → 50 % | 10240/10240 | 0,277491 | 0,278803 | 3/61 |
+| 95 % → 50 % | 10240/10240 | 0,275329 | 0,276479 | 4/60 |
+| 5 % → 95 % | 10240/10240 | 0,108825 | 0,105975 | 60/4 |
+| 81 % → 17 % | 10240/10240 | 0,192038 | 0,190836 | 49/15 |
+| Wechsel 95 % | 10240/10240 | 0,070419 | 0,070473 | 0/64 |
+| Wechsel 95 % → 5 % | 10240/10240 | 0,112297 | 0,112237 | 27/37 |
+| Wechsel 95 % → 50 % | 10240/10240 | 0,260458 | 0,260595 | 7/57 |
+| Umkehr alle 40 Begegnungen | 10240/10240 | 0,221665 | 0,222453 | 2/62 |
+| Umkehr, 20 % fehlen | 5326/8240 | 0,139826 | 0,140068 | 16/48 |
+| Umkehr, 50 % fehlen | 1301/5105 | 0,173623 | 0,175292 | 10/54 |
+| 16 Regeln | 40960/40960 | 0,125502 | 0,125495 | 61/195 |
+| 25 %, 20 % fehlen | 5326/8240 | 0,195506 | 0,193433 | 54/10 |
+| 25 %, 50 % fehlen | 1301/5105 | 0,193714 | 0,192762 | 38/26 |
+
+Bei einer festen Trefferquote von 25 % sank der Fehler in 63 von 64 Läufen. Als die Hälfte der Ergebnisse verdeckt war, hatten nur 1.301 von 5.105 klaren Beobachtungen zwei nutzbare Vorgänger. Über alle klaren Beobachtungen einschließlich der identischen Ersatzwerte sank der Fehler bei dieser festen Quote von 0,195433 auf 0,195190. Bei denselben Lücken und einer Umkehr der Folge stieg er von 0,198330 auf 0,198756. Die [Anzeige](src/CareReading.cs) führt beide Werte getrennt. Keiner beeinflusst die Wahl einer Handlung.
+
+[Ältere Speicherstände](tests/SightTripleChecks.cs) behalten das bisherige Modell. Die neue Auswertung beginnt ohne eigene Beobachtungen. Pro Wort, Position und Detektor speichert sie 13 Gewichte und eine gewichtete Anzahl. Verspätete Ergebnisse zählen für den Vorhersagefehler, verändern aber diesen neueren Zustand nicht.
+
 ## Wenn zwei frühere Veränderungen die nächste erklären
 
 In einer simulierten Folge machte die Anzeige 1.440 richtige Aussagen über Stress und Müdigkeit. Eine Vorhersage ohne den aktuellen Sinnesreiz war genauso genau. Beide hatten eine Reihenfolge gelernt.

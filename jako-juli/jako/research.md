@@ -14,6 +14,38 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## How much does order tell us
+
+Imagine hearing the same word next to a different word each time. The camera detector fires in one encounter out of four. Would the order of the last two results help predict the next one? [Alex transferred a comparison of relative size to new examples.](https://pubmed.ncbi.nlm.nih.gov/1935007/) That question about transfer in *The Alex Studies* motivated changing the accompanying word. Our model predicts a binary detection. The score cannot establish word comprehension.
+
+The [comparison](src/SightPatterns.cs) assigns half the initial weight to the existing sequence forecast and splits the rest equally across twelve constant rates, 1/24, 3/24, …, 23/24. Every candidate makes a prediction before the result arrives. Each new result in order multiplies the weights by its predicted likelihood, then we normalize. Weights drift halfway back to their starting values over 256 hearings of that word. The count of usable observations decays at the same rate. Multiply that count by the combined weight of the constant rates to get *s*. We move a fraction *s / (16 + s)* from the original prediction towards the weighted mean. These are engineering assumptions selected in pilot runs.
+
+The [test](tests/SightPatternChecks.cs) interleaves two words in two positions. Each row uses 64 runs with fresh seeds, except the 16 rules with 16 runs each and 11% noise. We learn throughout and compare mean squared errors over encounters 161–320. Lower is better. A reversal starts at encounter 161. “Switch” means the detector disagrees with its result two observations earlier in the same stream. A missing result interrupts the sequence. The last column counts runs with lower or higher error.
+
+| Detection | Usable / clear | Sequence | With rates | Lower / higher |
+|---|---:|---:|---:|---:|
+| 5% | 10240/10240 | 0.052299 | 0.050972 | 63/1 |
+| 95% | 10240/10240 | 0.052251 | 0.050823 | 64/0 |
+| 25% | 10240/10240 | 0.195154 | 0.192350 | 63/1 |
+| 50% | 10240/10240 | 0.253993 | 0.254122 | 25/39 |
+| 5% → 50% | 10240/10240 | 0.277491 | 0.278803 | 3/61 |
+| 95% → 50% | 10240/10240 | 0.275329 | 0.276479 | 4/60 |
+| 5% → 95% | 10240/10240 | 0.108825 | 0.105975 | 60/4 |
+| 81% → 17% | 10240/10240 | 0.192038 | 0.190836 | 49/15 |
+| Switch 95% | 10240/10240 | 0.070419 | 0.070473 | 0/64 |
+| Switch 95% → 5% | 10240/10240 | 0.112297 | 0.112237 | 27/37 |
+| Switch 95% → 50% | 10240/10240 | 0.260458 | 0.260595 | 7/57 |
+| Switch rate reverses every 40 | 10240/10240 | 0.221665 | 0.222453 | 2/62 |
+| Switch reversal, 20% missing | 5326/8240 | 0.139826 | 0.140068 | 16/48 |
+| Switch reversal, 50% missing | 1301/5105 | 0.173623 | 0.175292 | 10/54 |
+| 16 rules | 40960/40960 | 0.125502 | 0.125495 | 61/195 |
+| 25%, 20% missing | 5326/8240 | 0.195506 | 0.193433 | 54/10 |
+| 25%, 50% missing | 1301/5105 | 0.193714 | 0.192762 | 38/26 |
+
+At a constant 25% hit rate, error fell in 63 of 64 runs. When half the results were hidden, only 1,301 of 5,105 clear observations had two usable predecessors. Counting every clear observation, including the identical fallback estimates, error fell from 0.195433 to 0.195190 at that constant rate. With the same gaps and a reversing sequence it rose from 0.198330 to 0.198756. The [panel](src/CareReading.cs) keeps both scores separate. Neither one selects an action.
+
+[Older saves](tests/SightTripleChecks.cs) retain the sequence model. The new comparison starts with zero support. For each eligible word, position and detector it saves 13 weights and one support value. Late arrivals contribute their original forecast errors but cannot revise this newer state.
+
 ## When two earlier changes explain the next one
 
 In a simulated sequence the panel made 1,440 correct statements about changes in stress and fatigue. A predictor that never received the current cue was just as accurate. Both had learned a schedule.

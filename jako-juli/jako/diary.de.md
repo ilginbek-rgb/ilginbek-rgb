@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Wenn Häufigkeit wie ein Muster aussieht
+
+Bei jeder Begegnung wechselte das Wort neben dem vertrauten Wort. Bei unabhängigen Treffern mit 25 % Wahrscheinlichkeit senkte die [zusätzliche Schätzung der Häufigkeit](research.de.md#was-die-reihenfolge-verrät) den Vorhersagefehler in 63 von 64 simulierten Läufen. Kehrte sich die Folge alle 40 Begegnungen um, stieg der Fehler in 62 von 64 Läufen. Beide Schätzungen bleiben zum Vergleich sichtbar.
+
 ## 2. Januar 2027 · Der Reiz oder die Reihenfolge
 
 Wir mischten die Reize und ließen die simulierte Folge von Stress und Müdigkeit weiterlaufen. Die bisherige Anzeige machte 145 Häufigkeitsaussagen. Nur 44 trafen auf die nächste Beobachtung zu. [Mit den beiden vorherigen Veränderungen](research.de.md#wenn-zwei-frühere-veränderungen-die-nächste-erklären) entfielen alle 145. Blieb die Beziehung zum Reiz beim Mischen erhalten, blieben 1.335 von 1.440 richtigen Aussagen übrig. Das betrifft die Bewertung der Hinweise während einer Sitzung.

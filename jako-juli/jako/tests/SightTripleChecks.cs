@@ -49,6 +49,37 @@ namespace Tunek
             if(patterns.Updates!=2||!patterns.Weights.SequenceEqual(h.Patterns.Weights)||
                 !CareReading.PairedSightLine(pool).Contains("Olası örüntüler"))
                 throw new Exception("Pattern persistence or panel");
+            var rates=patterns.Rates;
+            if(rates.Support!=h.Patterns.Rates.Support||!rates.Weights.SequenceEqual(h.Patterns.Rates.Weights)||
+                !CareReading.PairedSightLine(pool).Contains("Görülme sıklığı"))throw new Exception("Frequency persistence");
+            double rateSupport=rates.Support;
+            foreach(double bad in new[]{double.NaN,double.NegativeInfinity,0,2.0}){
+                rates.Support=bad;
+                if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Invalid rate support");
+            }
+            rates.Support=rateSupport;
+            double[] posterior=rates.Weights;
+            foreach(double bad in new[]{double.NaN,double.PositiveInfinity,-.1,2.0,0.0}){
+                rates.Weights=(double[])posterior.Clone();
+                rates.Weights[0]=bad;
+                if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Invalid rate posterior");
+            }
+            rates.Weights=new double[12];
+            if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Short rate posterior");
+            rates.Weights=posterior;
+            doc.Descendants("Patterns").Elements("Rates").Remove();
+            doc.Save(store.FileName);
+            var noRates=Store.Read(store.FileName);
+            var older=history(noRates);
+            var neutralRate=SightTriples.Forecast(false,true,.1,older.Latest+1,older);
+            if(older.Patterns.Rates!=null||!older.Patterns.Weights.SequenceEqual(patterns.Weights)||
+                neutralRate.Pattern!=neutralRate.RateMix)throw new Exception("Retroactive rate confidence");
+            for(int i=0;i<3;i++){
+                var test=DecodeSoloTest(noRates,1050+20*i,"y"+(char)('p'+i));
+                SettleSolo(noRates,test,i==1);
+            }
+            Check(older.Patterns.Updates==3&&older.Patterns.Rates.Support==1&&noRates.Mind.Language.Valid(noRates.Time),
+                "Eski örüntü geçmişi korunuyor. Yeni sıklık hesabı ilk karşılaştırılabilir gözlemle başlıyor");
             doc.Descendants("Triples").Elements("Patterns").Remove();
             doc.Save(store.FileName);
             var previous=Store.Read(store.FileName);

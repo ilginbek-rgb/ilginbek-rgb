@@ -11,6 +11,59 @@ namespace Tunek
         const int Baseline=33;
         [XmlAttribute] public long Updates;
         [XmlAttribute] public double[] Weights;
+        public RateEvidence Rates;
+
+        // The last two detections can appear informative by chance. Compare
+        // the entire pattern forecast with twelve alternatives that ignore
+        // the row. Each alternative assigns one fixed hit rate to all rows.
+        public sealed class RateEvidence
+        {
+            const int Sequence=12;
+            [XmlAttribute] public double Support;
+            [XmlAttribute] public double[] Weights;
+
+            static double Keep(long gap){return Math.Pow(.5,gap/256.0);}
+            static double Prior(int i){return i==Sequence?.5:.5/Sequence;}
+            static double Probability(int i,double pattern){
+                return i==Sequence?pattern:(i+.5)/Sequence;
+            }
+            double Before(int i,double keep){
+                return Support==0?Prior(i):Prior(i)+keep*(Weights[i]-Prior(i));
+            }
+            internal double Predict(double pattern,long gap){
+                double keep=Keep(gap),sum=0;
+                for(int i=0;i<=Sequence;i++)sum+=Before(i,keep)*Probability(i,pattern);
+                // Shrink the correction when comparisons are scarce or
+                // when most of the evidence still favours the sequence.
+                double evidence=keep*Support*(1-Before(Sequence,keep));
+                return Life.Unit(pattern+evidence/(16+evidence)*(sum-pattern));
+            }
+            internal void Learn(double pattern,bool hit,long gap){
+                if(Support==0)Weights=new double[Sequence+1];
+                double keep=Keep(gap),mass=0;
+                for(int i=0;i<=Sequence;i++){
+                    double p=Probability(i,pattern);
+                    Weights[i]=Before(i,keep)*(hit?p:1-p);
+                    mass+=Weights[i];
+                }
+                for(int i=0;i<=Sequence;i++)Weights[i]/=mass;
+                Support=1+keep*Support;
+            }
+            internal bool Valid(long updates){
+                double limit=(1-Keep(updates))/(1-Keep(1));
+                if(!(Support>=1&&Support<=limit+1e-10)||Weights==null||Weights.Length!=Sequence+1)return false;
+                double sum=0;
+                for(int i=0;i<=Sequence;i++){
+                    // Even the least likely rate gets some fresh weight on
+                    // every hearing. The sequence also has an equal-odds term.
+                    double p=Probability(i,.02*(1-Retain(1)));
+                    double minimum=Prior(i)*(1-Keep(1))*Math.Min(p,1-p);
+                    if(!(Weights[i]>=minimum-1e-14&&Weights[i]<=1))return false;
+                    sum+=Weights[i];
+                }
+                return Math.Abs(1-sum)<1e-10;
+            }
+        }
 
         static double Prior(int i){return i==Baseline?.8:i==0?.04:.005;}
         static double Retain(long gap){return Math.Pow(.5,gap/16.0);}
@@ -37,6 +90,8 @@ namespace Tunek
             // its frozen error to the comparison, but cannot follow a more
             // recent outcome in the sequence. No retrospective replay.
             if(elapsed<=0)return;
+            if(Rates==null)Rates=new RateEvidence();
+            Rates.Learn(t.Pattern,hit,elapsed);
             if(Updates==0)Weights=new double[Baseline+1];
             double retain=Retain(elapsed),mass=0;
             for(int i=0;i<=Baseline;i++){
@@ -60,7 +115,7 @@ namespace Tunek
                 if(!(Weights[i]>=min-1e-14&&Weights[i]>=0&&Weights[i]<=1))return false;
                 sum+=Weights[i];
             }
-            return Math.Abs(1-sum)<1e-10;
+            return Math.Abs(1-sum)<1e-10&&(Rates==null||Rates.Valid(Updates));
         }
     }
 }

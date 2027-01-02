@@ -14,6 +14,38 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Görülme sıklığı ve sıra
+
+Tanıdık bir sözcüğün yanına her seferinde başka bir sözcük geliyor. Görsel algılayıcı dört karşılaşmadan birinde sinyal veriyor. Son iki sonucun sırası, bir sonrakini tahmin etmeye yardımcı olur mu? [Alex, büyüklük karşılaştırmasını yeni örneklere aktarabildi.](https://pubmed.ncbi.nlm.nih.gov/1935007/) *The Alex Studies* kitabındaki aktarım sorusu, eşlik eden sözcüğü değiştirmemize esin verdi. Burada yalnızca algılayıcının sinyal verme olasılığını ölçüyoruz. Bu ölçüm, sözcüğün anlaşıldığını göstermez.
+
+[Karşılaştırmada](src/SightPatterns.cs) başlangıç ağırlığının yarısı önceki sıra tahminine, kalanı eşit olarak 1/24, 3/24, …, 23/24 değerlerindeki on iki sabit sıklığa gidiyor. Tüm tahminler sonuç gelmeden kesinleşiyor. Sırayla gelen her sonuçta ağırlıkları o sonuca verdikleri olasılıkla çarpıp toplamlarını yeniden bire getiriyoruz. Aynı sözcük 256 kez duyulduğunda hem başlangıç ağırlıklarına olan fark hem de eski gözlemlerin katkısı yarıya iniyor. Geçerli gözlemlerin ağırlıklı sayısını sabit sıklıkların toplam ağırlığıyla çarpıp *s* değerini buluyoruz. Eski tahmini ağırlıklı ortalamaya doğru *s / (16 + s)* oranında kaydırıyoruz. Bunlar ön denemelerde seçilen sayısal varsayımlar.
+
+[Denemede](tests/SightPatternChecks.cs) iki sözcük iki farklı konumda karışık sırayla geliyor. Her satırda yeni başlangıç değerleriyle 64 koşu var. Sonuçlara %11 gürültü eklediğimiz 16 kural için kural başına 16 koşu yaptık. Öğrenme sürerken 161–320. karşılaşmalardaki ortalama karesel hatayı karşılaştırdık. Küçük değer daha iyi. Tersine dönüş 161. karşılaşmada başlıyor. “Değişim” aynı dizide iki gözlem önceki sonucun tersini almak demek. Eksik gözlem diziyi kesiyor. Son sütun hatanın düştüğü ve yükseldiği koşu sayılarını gösteriyor.
+
+| Algılama | Kullanılabilir / net | Sıra | Sıklık da eklenince | Düştü / yükseldi |
+|---|---:|---:|---:|---:|
+| %5 | 10240/10240 | 0,052299 | 0,050972 | 63/1 |
+| %95 | 10240/10240 | 0,052251 | 0,050823 | 64/0 |
+| %25 | 10240/10240 | 0,195154 | 0,192350 | 63/1 |
+| %50 | 10240/10240 | 0,253993 | 0,254122 | 25/39 |
+| %5 → %50 | 10240/10240 | 0,277491 | 0,278803 | 3/61 |
+| %95 → %50 | 10240/10240 | 0,275329 | 0,276479 | 4/60 |
+| %5 → %95 | 10240/10240 | 0,108825 | 0,105975 | 60/4 |
+| %81 → %17 | 10240/10240 | 0,192038 | 0,190836 | 49/15 |
+| Değişim %95 | 10240/10240 | 0,070419 | 0,070473 | 0/64 |
+| Değişim %95 → %5 | 10240/10240 | 0,112297 | 0,112237 | 27/37 |
+| Değişim %95 → %50 | 10240/10240 | 0,260458 | 0,260595 | 7/57 |
+| Her 40 karşılaşmada tersine dönüş | 10240/10240 | 0,221665 | 0,222453 | 2/62 |
+| Tersine dönüş, %20 eksik | 5326/8240 | 0,139826 | 0,140068 | 16/48 |
+| Tersine dönüş, %50 eksik | 1301/5105 | 0,173623 | 0,175292 | 10/54 |
+| 16 kural | 40960/40960 | 0,125502 | 0,125495 | 61/195 |
+| %25, %20 eksik | 5326/8240 | 0,195506 | 0,193433 | 54/10 |
+| %25, %50 eksik | 1301/5105 | 0,193714 | 0,192762 | 38/26 |
+
+Algılama olasılığı %25’te sabitken 64 koşunun 63’ünde hata azaldı. Sonuçların yarısı gizlenince 5.105 net gözlemin yalnızca 1.301’inde önceki iki sonuç biliniyordu. Karşılaştırma yapılamadığında kullanılan ortak tahmini de katarak tüm net gözlemlere baktık. Sabit olasılıkta hata 0,195433’ten 0,195190’a düştü. Aynı boşluklarla sıra ilişkisi tersine döndüğünde ise 0,198330’dan 0,198756’ya yükseldi. [Panel](src/CareReading.cs) iki hesabın hatasını ayrı gösteriyor. İkisi de davranış seçimine katılmıyor.
+
+[Eski kayıtlardaki](tests/SightTripleChecks.cs) sıra modeli korunuyor. Yeni hesap geçmişe gözlem eklemeden başlıyor. Her uygun sözcük, konum ve algılayıcı için 13 ağırlıkla bir ağırlıklı gözlem sayısı saklıyor. Geç gelen sonuç kendi tahmininin hatasına katılıyor, bu yeni durumu geriye dönük değiştirmiyor.
+
 ## Son iki değişim bir sonrakini açıklıyorsa
 
 Yapay bir dizide panel stres ve yorgunluğun değişimi hakkında 1.440 doğru bildirim verdi. O anki duyumu hiç kullanmayan bir tahmin de aynı başarıyı gösterdi. İkisi de sırayı öğrenmişti.
