@@ -10,6 +10,33 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Aynı iniş farklı örnekleme anları
+
+Parmak dala iki ölçüm arasında değiyor. **119 numaralı örnekte** dalın ivme büyüklüğü 4 m/s² iken temas beklenenden 115 µs erken gerçekleşti. Yalnızca zamanı düzeltince ayakta gereken en düşük başlangıç rezervi ortalama 2 µJ/kg azaldı. Tek tek ölçümlerde ise değişim −1.214 ile +1.177 µJ/kg arasındaydı.
+
+**[Aynı yaklaşmanın üç hesabı](tests/OnsetStudy.cs)**
+
+- **A** dal merkezinin sabit hızla ilerleyeceğini varsayarak ilk teması öngörüyor.
+- **B** [ivmelenen dalda](src/RoundEntry.cs) yüzeye dik ve teğet hızları ve parmağın değdiği noktayı güncelliyor. Temas anı A’daki gibi kalıyor.
+- **C** temas anını da güncelliyor. **C − B** yalnızca zamanın etkisini, **C − A** üç düzeltmenin toplam etkisini gösteriyor.
+
+![İki farklı ivmede aynı yaklaşma için gereken en düşük rezervin değişimi. Çizgi gözlenen uç değerleri birleştiriyor, nokta ortalamayı gösteriyor.](contact-clock.svg)
+
+Her satırda bir milisaniye içine dağıtılmış 128 örnekleme anı var. Nokta ortalamayı gösteriyor. İki dizide de zaman düzeltmesinin en geniş aralıkta sonuç verdiği örnek 119’du. [Hesap](src/ContactClock.cs) her karşılaştırmada A, B ve C’nin saatini eşit miktarda kaydırıyor. Her seferinde 24 sinir ucunu, sinapsların toparlanmasını ve bedenin enerji, ısı ve su dengesini ayrı ayrı hesaplıyor. Önce sinyallerin ortalamasını alsaydık geliş sırasını kaybederdik. Bir örnek hesaplanamazsa karşılaştırma geçersiz kalıyor. Yalnız ısı verisi eksikse diğer sonuçlar korunuyor.
+
+**[Hangi sonuçlar yönünü korudu](tests/DrivenSlipStudy.cs)**
+
+Her ivme için sekiz farklı geçmişin her birinden sekiz yaklaşmada birini aldık. Başlangıç sırasını değiştirerek dalın iki dönüş yönüne eşit yer verdik. Basıncın ölçüldüğü her bölgeyi 64 noktadan örnekledik. İlk temastan sonra dala ek ivme uygulamadık. Sinaptik salımın tüm enerji maliyetini toparlanma sırasında hesaba kattık. 250 ms sonunda enerji kullanımını, depolanan ısıyı ve net su değişimini ölçtük.
+
+| İvme | C − A rezerv yönü sabit | C − B rezerv ± | Ulaşan sinyaller ± | Isı ± | Su ± |
+|---|---:|---:|---:|---:|---:|
+| 4 m/s² | 30 | 64 | 44 | 64 | 64 |
+| 16 m/s² | 41 | 64 | 43 | 64 | 63 |
+
+Her satırda 64 yaklaşma var. İlk sayı C − A için rezerv değişiminin **tüm örnekleme anlarında aynı yönde** kaldığı yaklaşmaları gösteriyor. Kalan sütunlar C − B hesabında ilgili büyüklüğün kimi ölçümlerde artıp kimilerinde azaldığı yaklaşmaları sayıyor. J/kg veya mg/kg cinsinden mutlak değeri 10⁻¹⁰ ve altında olan farkları sıfır kabul ettik. İlk sütundaki sayılar 32 örnekle 31 ve 43’tü. Daha sık ölçüm için `FineCount=128` kullandık. İki ölçüm arasında yön yine değişebilir. Toplam rezerv düzeltmesinde 128 yaklaşmanın 14’ünde tek ölçüm ile 128 ölçümün ortalaması ters işaret verdi.
+
+[Pasifik papağancıkları](https://pubmed.ncbi.nlm.nih.gov/31385573/) temas sırasında parmak ve tırnak hareketlerini yüzeye göre ayarladı. [Sinaps deneyleri](https://pubmed.ncbi.nlm.nih.gov/26126824/) keseciklerin yeniden kullanımındaki ATP ihtiyacını inceledi. [Afrika grisi ölçümleri](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) günlük su tüketimini kapsıyor. Milisaniyelik saat ve enerji maliyetleri model varsayımı. Bu ayrı hesap canlı oturumdaki bir inişin nedenini belirleyemez ve kavramayı yönetmez.
+
 ## Son salımdan sonra
 
 Sinapsın enerjiyi **ne zaman** kullandığı, aynı iniş için gereken en düşük enerji rezervini değiştirdi. 10. örnekte iki hızı düzeltince, salımın bütün maliyeti sinyalin ulaştığı an hesaba katıldığında gereken rezerv 111 µJ/kg azaldı. Enerji tüketimini sinir uçlarının toparlanmasına yaydığımızda ise 90 µJ/kg arttı. İki yaklaşmayı da çeyrek milisaniye kaydırınca bu yön değişimi kayboldu.

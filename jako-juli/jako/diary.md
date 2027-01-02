@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Between readings
+
+In 14 of 128 simulated approaches a [single reading](biology.md#one-landing-on-different-clocks) and the mean over 128 clock offsets disagreed on whether the foot would need more or less energy in reserve. Across 71 approaches the direction held at every sampled offset. The calculation leaves flight and grasping untouched.
+
 ## 2 January 2027 · Learning from a different clue
 
 When a different pair of needs began to predict relief, [the newer estimate](research.md#when-the-useful-clue-changes) improved in 63 of 64 full-weight synthetic histories. The advantage was concentrated in the first two groups of 32 encounters. On stable histories, the extra estimate sometimes made things slightly worse.

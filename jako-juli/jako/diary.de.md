@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Zwischen zwei Messungen
+
+Bei 14 von 128 simulierten Anflügen ergaben [eine Einzelmessung](biology.de.md#eine-landung-mit-verschiedenen-abtastzeiten) und der Mittelwert über 128 Zeitversätze gegensätzliche Antworten auf die Frage, ob der Fuß mehr oder weniger Reserve braucht. Bei 71 Anflügen blieb die Richtung über alle Versätze erhalten. Die Rechnung greift weder in Flug noch Griff ein.
+
 ## 2. Januar 2027 · Ein anderer Hinweis
 
 Als ein anderes Paar von Bedürfnissen die Entlastung vorhersagte, verbesserte sich die [neue Schätzung](research.de.md#wenn-ein-anderer-hinweis-zählt) bei vollem Gewicht in 63 von 64 künstlichen Verläufen. Der Vorteil lag vor allem in den ersten beiden Gruppen von je 32 Begegnungen. Bei stabilen Verläufen fiel die Schätzung manchmal etwas schlechter aus.

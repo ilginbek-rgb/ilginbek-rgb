@@ -10,6 +10,33 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Eine Landung mit verschiedenen Abtastzeiten
+
+Die Zehe trifft zwischen zwei Messungen auf den Ast. In Beispiel **119** bei 4 m/s² lag der Kontakt 115 µs früher als erwartet. Allein diese Zeitkorrektur veränderte die geschätzte Mindestreserve im Mittel um −2 µJ/kg. Je nach Lage des Abtastrasters reichte die Änderung von −1.214 bis +1.177 µJ/kg.
+
+**[Drei Rechnungen für denselben Anflug](tests/OnsetStudy.cs)**
+
+- **A** sagt den ersten Kontakt bei gleichbleibender Geschwindigkeit der Astmitte voraus.
+- **B** übernimmt beide Eintrittsgeschwindigkeiten und die Kontaktstelle am [beschleunigten Ast](src/RoundEntry.cs). Der Zeitpunkt bleibt wie in A.
+- **C** aktualisiert auch den Zeitpunkt. **C − B** erfasst den Zeiteffekt allein. **C − A** enthält alle drei Korrekturen.
+
+![Änderung der Mindestreserve für denselben Anflug bei zwei Beschleunigungen. Die Linie verbindet die beobachteten Extremwerte, der Punkt zeigt das Mittel.](contact-clock.svg)
+
+Jede Zeile umfasst 128 Zeitversätze innerhalb einer Millisekunde. Der Punkt zeigt den Mittelwert. Beispiel 119 hatte in beiden Reihen die größte Spannweite beim Zeiteffekt. Der [Vergleich](src/ContactClock.cs) verschiebt A, B und C jeweils um denselben Betrag. Für jeden Versatz berechnen wir alle 24 Nervenendigungen, die Erholung der Synapsen und die Körperbilanz getrennt. Würden wir die Impulse vorher mitteln, ginge ihre Reihenfolge verloren. Scheitert ein Durchlauf, entfällt der Vergleich. Fehlt nur der Wärmewert, bleiben andere Größen auswertbar.
+
+**[Welche Richtung blieb bestehen](tests/DrivenSlipStudy.cs)**
+
+Für jede Beschleunigung nahmen wir aus acht Vorgeschichten jeden achten Anflug. Ein wechselnder Startindex verteilte beide Drehrichtungen gleichmäßig. Pro Druckstelle gab es 64 räumliche Abtastpunkte. Nach der ersten Berührung entfiel der weitere Antrieb. Die gesamte Energie für die Freisetzung wurde während der Erholung fällig. Nach 250 ms erfassten wir Energie, gespeicherte Wärme und Wasserbilanz.
+
+| Beschleunigung | C − A Reserve eindeutig | C − B Reserve ± | Eingehende Impulse ± | Wärme ± | Wasser ± |
+|---|---:|---:|---:|---:|---:|
+| 4 m/s² | 30 | 64 | 44 | 64 | 64 |
+| 16 m/s² | 41 | 64 | 43 | 64 | 63 |
+
+Jede Zeile enthält 64 Anflüge. Die erste Zahl zählt Anflüge mit **demselben strikten Vorzeichen** der Reserveänderung C − A bei allen Versätzen. Die übrigen Spalten zählen für C − B je Größe die Fälle, in denen beide Vorzeichen auftraten. Beträge bis 10⁻¹⁰ in J/kg oder mg/kg blieben unberücksichtigt. Bei 32 Versätzen lag die erste Zahl bei 31 bzw. 43. Das feinere Raster nutzt `FineCount=128`. Zwischen den Messpunkten bleibt die Richtung offen. In 14 von 128 Anflügen hatten Einzelmessung und Mittelwert über 128 Versätze bei der gesamten Reservekorrektur entgegengesetzte Vorzeichen.
+
+[Blaugenick-Sperlingspapageien](https://pubmed.ncbi.nlm.nih.gov/31385573/) passten die Bewegung von Zehen und Krallen beim Kontakt an die Oberfläche an. [Synapsenversuche](https://pubmed.ncbi.nlm.nih.gov/26126824/) untersuchten den ATP-Bedarf beim Recycling von Vesikeln. [Messungen an Graupapageien](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) erfassen die tägliche Trinkmenge. Millisekundentakt und Energiekosten sind Modellannahmen. Diese getrennte Rechnung kann weder eine konkrete Landung erklären noch den Griff steuern.
+
 ## Nach der letzten Freisetzung
 
 Der **Zeitpunkt** des Energieverbrauchs an einer Synapse verändert die geschätzte Mindestreserve für dieselbe Landung. In Paar 10 sank sie nach Korrektur beider Geschwindigkeiten um 111 µJ/kg, wenn der Aufwand für die Freisetzung sofort anfiel. Verteilten wir ihn über die Erholung der Nervenendigungen, stieg sie um 90 µJ/kg. Als wir beide Anflüge um eine Viertelmillisekunde verschoben, verschwand die Umkehr.

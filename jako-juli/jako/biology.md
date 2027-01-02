@@ -10,6 +10,33 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## One landing on different clocks
+
+A toe touches wood between two readings. In example **119** at 4 m/s², bringing contact forward by 115 µs made the estimated minimum reserve rise at some clock offsets and fall at others. Its mean change was −2 µJ/kg. At individual offsets the change ranged from −1,214 to +1,177 µJ/kg.
+
+**[How we separate the effects](tests/OnsetStudy.cs)**
+
+- **A** predicts first touch assuming the branch centre keeps its initial velocity.
+- **B** updates both entry speeds and the patch of wood using the [accelerating branch](src/RoundEntry.cs), but keeps the predicted time.
+- **C** also updates first touch time. **C − B** isolates timing. **C − A** includes all three corrections.
+
+![Change in the minimum starting reserve for the same approach at two accelerations across 128 sampling offsets. The dot marks the mean and the line connects sampled extremes.](contact-clock.svg)
+
+Each row spans 128 offsets within one millisecond. The dot marks the mean. Example 119 had the widest timing range in both series. The [clock comparison](src/ContactClock.cs) gives A, B and C the same offset before it subtracts their results. It reruns all 24 endings, synaptic recovery and body accounting separately each time. Averaging the pulses first would lose their order. A failed replay invalidates the comparison. A missing heat reading leaves the other channels available.
+
+**[What held across offsets](tests/DrivenSlipStudy.cs)**
+
+For each acceleration we took every eighth approach from each of eight histories, rotating the starting index to balance the two directions of rotation. Each pressure site used 64 spatial samples. There was no further drive after first touch. We charged the full release cost during recovery and measured energy, stored heat and net water at 250 ms.
+
+| Acceleration | C − A consistent reserve | C − B reserve ± | Arrivals ± | Stored heat ± | Water ± |
+|---|---:|---:|---:|---:|---:|
+| 4 m/s² | 30 | 64 | 44 | 64 | 64 |
+| 16 m/s² | 41 | 64 | 43 | 64 | 63 |
+
+Counts are out of 64 approaches per row. The first count requires the **same strict sign** of the reserve change for C − A at every sampled offset. The remaining columns count approaches with both positive and negative changes for C − B, one channel at a time. We ignored magnitudes up to 10⁻¹⁰ in J/kg or mg/kg. With 32 offsets the first column gave 31 and 43. The denser grid uses `FineCount=128`. Neither grid guarantees a direction between samples. In 14 of 128 approaches the single nominal reading and the 128-offset mean gave opposite signs for the full reserve correction.
+
+[Pacific parrotlets](https://pubmed.ncbi.nlm.nih.gov/31385573/) adjusted toe and claw motion to the surface at contact. [Experiments on synapses](https://pubmed.ncbi.nlm.nih.gov/26126824/) studied ATP use during vesicle recycling. [African grey measurements](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) cover drinking over a day. The millisecond clock and energy costs are modelling choices. This detached calculation cannot diagnose a live landing or change a grip.
+
 ## After the last release
 
 Changing **when** a synapse uses energy changed the estimated reserve needed for the same landing. In pair 10, correcting both entry speeds reduced the required reserve by 111 µJ/kg if all the release cost fell at arrival. When the cost followed terminal recovery, the correction increased it by 90 µJ/kg. Shifting both approaches by a quarter of a millisecond removed that reversal.

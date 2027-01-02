@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İki ölçüm arasında
+
+Ayakta daha fazla enerji rezervi gerekecek mi? Simülasyondaki 128 yaklaşmanın 14’ünde [tek ölçüm](biology.tr.md#aynı-iniş-farklı-örnekleme-anları) ile 128 farklı örnekleme anının ortalaması bu soruya ters yanıt verdi. 71 yaklaşmada tüm ölçümler aynı yönü gösterdi. Hesap uçuşa veya dalı kavramaya müdahale etmiyor.
+
 ## 2 Ocak 2027 · Başka bir ipucundan öğrenmek
 
 Rahatlamayı farklı bir ihtiyaç çifti haber vermeye başladığında [yeni tahmin](research.tr.md#belirleyici-ipucu-değişince) tam ağırlıklı 64 yapay geçmişin 63’ünde daha iyi sonuç verdi. Kazanç ilk 64 karşılaşmada yoğunlaştı. İlişki sabitken ek tahmin bazen hatayı biraz artırdı.

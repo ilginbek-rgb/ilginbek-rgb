@@ -23,6 +23,7 @@ namespace Tunek
             var power=new HeatWaterBalance.RefillPower(.25,32,FootTickJ);
             var all=new PhaseComparison();var late=new PhaseComparison();
             var traction=samples==256?new TractionStudy():null;
+            var clock=samples==64&&shared!=null?new OnsetStudy():null;
             int reverse=0,held=0,back=0,renewed=0,still=0,agree=0,persist=0;
             double distance=0,maximum=0,loss=0;
             for(int run=0;run<8;run++){
@@ -47,7 +48,13 @@ namespace Tunek
                             1,bounce,.01025,hit.Tangent,forecast.TangentSupport,mu,.25,2,2,rim);
                         var normal=new HeatWaterBalance.ObliqueContact(hit.Closing,hit.NormalSupport,
                             1,bounce,.01025,forecast.Tangent,hit.TangentSupport,mu,.25,2,2,rim);
-                        shared.Entry(64*run+i,forecast.Impact(1,bounce,.01025,mu,.25,2,2),m,tangent,normal,
+                        var planned=forecast.Impact(1,bounce,.01025,mu,.25,2,2);
+                        // Every eighth approach, rotating the offset across
+                        // histories to include both directions of rim travel.
+                        if(clock!=null&&(i+run)%8==0)clock.Note(64*run+i,planned,m,1000*forecast.Time,
+                            1000*hit.Time,phase+forecast.MaterialM/pitch,phase+hit.MaterialM/pitch,
+                            samples,history.Value,power);
+                        shared.Entry(64*run+i,planned,m,tangent,normal,
                             1000*forecast.Time,phase+forecast.MaterialM/pitch,samples,history.Value);
                     }
                     // The support has already switched from +a to -a.
@@ -97,6 +104,7 @@ namespace Tunek
             DrivenReport(acceleration,samples,"entry",all);
             DrivenReport(acceleration,samples,"resume",late);
             if(traction!=null)traction.Report(acceleration);
+            if(clock!=null)clock.Report(acceleration);
             if(all.Total!=512||still+all.Arrivals!=512||renewed!=held||renewed!=late.Total||
                 back>reverse||late.Input>late.Arrivals||late.Orders>late.Arrivals)
                 throw new Exception("Inconsistent sliding comparisons");
