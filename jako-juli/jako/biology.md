@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When the foot slides along the branch
+
+**Can pressure alone tell us when sliding stops?** In [306 synthetic approaches](tests/SlipSignals.cs) we kept the entire normal force trace fixed within each comparison. Changing the friction coefficient from 0.2 to 0.6 changed whether the foot stopped sliding by separation in **294 pairs**. Even when sliding stops, the foot can still bounce away.
+
+| Friction | Stops by separation out of 306 | Mean slip (mm) | Trials with an extra relay pulse | Mean extra signal cost (mJ/kg) |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.2 | 6 | 1.482 | 40 | 0.404 |
+| 0.4 | 220 | 1.014 | 276 | 2.789 |
+| 0.6 | 300 | 0.798 | 306 | 3.092 |
+
+**What the circuit missed.** A second bank of five [pad channels](src/PlantarAfferents.cs) received the magnitude of the tangential force, averaged over 1 ms and divided by 40 N/kg. In 34 of the 294 pairs the pulse counts matched in every channel. The first pulse time distinguished all 34 pairs in retrospect. Across all 918 contacts, 296 produced no extra relay pulse. All 622 first pulses came at or after the end of sliding contact, 514 at or after separation. A late signal cannot warn of slip during that same interval.
+
+**A change after the forecast.** The [approach calculation](tests/ReturnedRailChecks.cs) combined 17 normal speeds (0.17–0.33 m/s), two nominal contact times (4 and 7 ms) and three restitution values (0.25, 0.5 and 1). For each of the 102 constant-speed approaches, two variants started with opposite accelerations of magnitude 0.4 m/s² and reversed at 3 ms. Across the three surfaces, two of 612 comparisons changed the stop outcome. Two changed the extra pulse counts. These were different cases. The grid includes a boundary where sliding stops exactly at separation.
+
+**[Mechanics](src/ObliqueContact.cs).** Two equal masses move freely. The initial tangential speed difference is 0.13 m/s. Friction opposes sliding until the relative speed reaches zero or the normal force ends. An [independent integration](tests/SlipChecks.cs) across 252 cases also varied mass ratio and direction. Maximum errors were below 7 × 10⁻⁹ m/s and 3 × 10⁻¹¹ m. We account for frictional loss separately. Emission, arrival and relay firing cost 1, 2 and 0.5 units of 1/4096 J/kg respectively, with 75% refill efficiency. After reserve refill and delayed evaporation, each extra joule of metabolic input adds 0.625 J of stored heat and costs 0.0625 mg of water in this example.
+
+**Scope.** [Pacific parrotlets](https://elifesciences.org/articles/46415) use both pads and claws. [Lovebirds](https://pubmed.ncbi.nlm.nih.gov/40260591/) have landed on swinging perches in experiments. [Human fingertip measurements](https://elifesciences.org/articles/64679) motivate testing deformation timing. [Heat and evaporation in two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) concern whole animals. The sensor mapping and numbers here are assumptions. This offline model omits claws, rotation and active grip. It supplies no flight or grip command and gives no measured response time for an African grey.
+
 ## The first signal before measured load
 
 **When did the relay fire?** Across [20 simulated landings](tests/PadDoseStudy.cs), we followed each foot from the first observed overlap with the branch through the first measured load. Of 40 feet, 15 produced no relay impulse in that interval under either calculation. Both calculations registered an impulse for the other 25. The first impulse stayed on the same tick for ten feet and came **one millisecond later for 15** with the revised calculation. The landing poses and pressure readings were identical. Contact could have started between observations.

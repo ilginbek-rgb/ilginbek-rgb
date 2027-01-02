@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İlk sinyal geldiğinde kayma bitmişti
+
+[306 çiftin 294’ünde](biology.tr.md#ayak-dal-boyunca-kayarken) aynı basınç altında ayak bir yüzeyde kayarak daldan ayrıldı, diğerinde kayma en geç ayrılma anında durdu. Bazı çiftleri ancak ilk atımın zamanına bakarak ayırabildik. Ek devrenin verdiği tüm sinyaller o kaymayı haber vermek için geç kaldı. Hesabı ayrı yürüttük. Jako’nun hareketlerine dokunmadık.
+
 ## 2 Ocak 2027 · Aynı ses yeni bir konumda
 
 Yapay bir dizide sözcüklerden birine çoğunlukla önceki görsel sonucun tekrarı, diğerine değişim eşlik etti. [İkisini de yeni çiftlerin sonuna taşıdık](research.tr.md#tanıdık-bir-sözcük-değişimi-haber-verdiğinde). İlişki korunduğunda 32 dizinin tamamında ortalama karesel hata azaldı. İlişki tersine döndüğünde eski bağ ilk 16 çiftte hatayı artırdı. Devre sonraki sonuçlardan öğrenmeye devam etti. Herhangi bir tepki seçmedi.

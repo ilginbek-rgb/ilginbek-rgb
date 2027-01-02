@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn der Fuß am Ast entlangrutscht
+
+**Verrät allein der Druck, wann der Fuß zum Stillstand kommt?** Bei [306 simulierten Anflügen](tests/SlipSignals.cs) blieb der Verlauf der Normalkraft innerhalb jedes Vergleichs gleich. Ein Wechsel des Reibungskoeffizienten von 0,2 auf 0,6 änderte bei **294 Paaren**, ob der Fuß spätestens beim Ablösen aufhörte zu rutschen. Auch nach einem Gleitstopp kann der Fuß noch abprallen.
+
+| Reibung | Gleitstopps bis zum Ablösen von 306 | Mittlerer Gleitweg (mm) | Fälle mit zusätzlichem Relaisimpuls | Mittlerer Energiebedarf der zusätzlichen Signale (mJ/kg) |
+| ---: | ---: | ---: | ---: | ---: |
+| 0,2 | 6 | 1,482 | 40 | 0,404 |
+| 0,4 | 220 | 1,014 | 276 | 2,789 |
+| 0,6 | 300 | 0,798 | 306 | 3,092 |
+
+**Was der Schaltung entging.** Eine zweite Gruppe von fünf [Ballenkanälen](src/PlantarAfferents.cs) erhielt den Betrag der Tangentialkraft, über 1 ms gemittelt und durch 40 N/kg geteilt. Bei 34 der 294 Paare waren die Impulszahlen in allen Kanälen gleich. Der Zeitpunkt des ersten Impulses unterschied im Rückblick alle 34 Paare. Bei 296 der 918 Kontakte blieb das zusätzliche Relais stumm. Alle 622 ersten Impulse kamen frühestens am Ende des Gleitkontakts, 514 frühestens beim Ablösen. Damit fehlte eine rechtzeitige Warnung während dieses Gleitens.
+
+**Eine Änderung nach der Prognose.** Die [Rechnung](tests/ReturnedRailChecks.cs) kombiniert 17 Normalgeschwindigkeiten (0,17–0,33 m/s), zwei nominelle Kontaktzeiten (4 und 7 ms) und drei Stoßzahlen (0,25, 0,5 und 1). Zu den 102 Anflügen mit konstanter Geschwindigkeit kamen je zwei Varianten mit entgegengesetzten Anfangsbeschleunigungen von je 0,4 m/s². Nach 3 ms wechselte das Vorzeichen. Über alle drei Oberflächen änderte sich bei zwei von 612 Vergleichen, ob das Gleiten zum Stillstand kam. Bei zwei anderen änderte sich die Impulszahl der zweiten Gruppe. Die Reihe enthält einen Grenzfall mit Gleitstopp genau beim Ablösen.
+
+**[Mechanik](src/ObliqueContact.cs).** Zwei gleich schwere Körper bewegen sich frei. Ihre anfängliche tangentiale Geschwindigkeitsdifferenz beträgt 0,13 m/s. Reibung bremst das Gleiten, bis die Relativgeschwindigkeit oder die Normalkraft null wird. Eine [unabhängige Integration](tests/SlipChecks.cs) variierte auch Massenverhältnis und Richtung. In 252 Fällen blieben die Abweichungen unter 7 × 10⁻⁹ m/s und 3 × 10⁻¹¹ m. Reibungsverluste werden getrennt erfasst. Aussendung, Ankunft und Relaisimpuls kosten 1, 2 und 0,5 Einheiten zu je 1/4096 J/kg. Beim Auffüllen der Reserve beträgt der Wirkungsgrad 75 %. Nach Auffüllen der Reserve und verzögerter Verdunstung bleiben hier pro zusätzlichem Joule Stoffwechselenergie 0,625 J Wärme gespeichert. Der Wasserverlust beträgt 0,0625 mg.
+
+**Grenzen.** [Blaugenicksperlingspapageien](https://elifesciences.org/articles/46415) nutzen Ballen und Krallen. [Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/40260591/) landeten im Versuch auf schwingenden Stangen. [Messungen an menschlichen Fingerkuppen](https://elifesciences.org/articles/64679) gaben den Anstoß, den zeitlichen Verlauf der Verformung zu prüfen. [Wärme und Verdunstung bei zwei australischen Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen den ganzen Körper. Sensorzuordnung und Zahlen sind Modellannahmen. Die getrennte Rechnung lässt Krallen, Drehung und aktives Greifen aus. Sie steuert weder Flug noch Griff und liefert keine gemessene Reaktionszeit für Graupapageien.
+
 ## Das erste Signal vor der gemessenen Last
 
 **Wann feuerte die Relaiszelle?** Bei [20 simulierten Landungen](tests/PadDoseStudy.cs) verfolgten wir jeden Fuß von der ersten beobachteten Überlappung mit dem Ast bis zur ersten gemessenen Last. Bei 15 von 40 Füßen blieb das Relais in beiden Rechnungen still. Bei den übrigen 25 registrierten beide einen Impuls. Bei zehn Füßen blieb der erste Impuls im selben Zeitschritt, bei **15 kam er eine Millisekunde später**. Die Landeposen und Druckwerte blieben gleich. Der Kontakt kann zwischen zwei Beobachtungen begonnen haben.

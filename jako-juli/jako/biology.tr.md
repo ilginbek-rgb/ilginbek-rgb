@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Ayak dal boyunca kayarken
+
+**Kaymanın ne zaman durduğunu yalnız basınçtan anlayabilir miyiz?** [306 yapay yaklaşmanın](tests/SlipSignals.cs) her birinde dala dik kuvvetin zaman içindeki değişimini sabit tuttuk. **294 çiftte** sürtünme katsayısı 0,2 iken ayak daldan ayrılırken hâlâ kayıyordu. Katsayı 0,6 iken kayma en geç ayrılma anında durdu. Kayma dursa bile ayak geri sekebilir.
+
+| Sürtünme | 306 temasta ayrılma anına kadar duran kayma | Ortalama kayma (mm) | Ek aktarım atımı gelen temas | Ek sinyalin ortalama enerji maliyeti (mJ/kg) |
+| ---: | ---: | ---: | ---: | ---: |
+| 0,2 | 6 | 1,482 | 40 | 0,404 |
+| 0,4 | 220 | 1,014 | 276 | 2,789 |
+| 0,6 | 300 | 0,798 | 306 | 3,092 |
+
+**Devrenin kaçırdığı an.** Beş [ayak tabanı kanalından](src/PlantarAfferents.cs) oluşan ikinci bir gruba, dala paralel kuvvetin büyüklüğünü 1 ms boyunca ortalayıp 40 N/kg’a bölerek verdik. 294 çiftin 34’ünde her kanalın atım sayısı aynıydı. İlk atımın zamanı bu 34 çiftin tamamını sonradan ayırmaya yetti. Toplam 918 temasın 296’sında ek aktarım atımı gelmedi. İlk atımların 622’si de en erken kayma bittiği anda geldi. Bunların 514’ünde ayak daldan ayrılma anına ulaşmıştı. Bu sinyal aynı kayma sürerken uyarı veremedi.
+
+**Tahminden sonra hız değişince.** [Yaklaşma hesabında](tests/ReturnedRailChecks.cs) 17 dik hız (0,17–0,33 m/s), iki öngörülen temas zamanı (4 ve 7 ms) ve üç geri sekme katsayısı (0,25, 0,5 ve 1) kullandık. Sabit hızlı 102 yaklaşmanın her birine başlangıç ivmeleri zıt yönde ve 0,4 m/s² büyüklüğünde iki örnek ekledik. İvme 3 ms sonra yön değiştirdi. Üç yüzeydeki 612 karşılaştırmanın ikisinde kaymanın durup durmadığı değişti. Başka iki örnekte ek atım sayısı değişti. Hesaba, kaymanın tam ayrılma anında durduğu sınır durumu da dahil.
+
+**[Fizik hesabı](src/ObliqueContact.cs).** Eşit kütleli iki cisim serbestçe hareket ediyor. Başlangıçta dal doğrultusundaki hız farkı 0,13 m/s. Bağıl hız veya dik kuvvet sıfırlanana kadar sürtünme kaymayı yavaşlatıyor. Kütle oranını ve yönü de değiştiren [bağımsız hesapta](tests/SlipChecks.cs) 252 örnekte farklar 7 × 10⁻⁹ m/s ve 3 × 10⁻¹¹ m altında kaldı. Sürtünme kaybını ayrı tuttuk. Atımın çıkışı, varışı ve aktarım hücresinin ateşlenmesi sırasıyla 1, 2 ve 0,5 birim enerji harcıyor. Bir birim 1/4096 J/kg, rezerv yenileme verimi %75. Bu örnekte rezerv yenilenip gecikmeli buharlaşma tamamlandığında her ek joule metabolik enerji için 0,625 J ısı depolanıyor ve 0,0625 mg su kaybediliyor.
+
+**Kanıtın sınırı.** [Pasifik papağancıkları](https://elifesciences.org/articles/46415) ayak yastıkçıklarını ve tırnaklarını birlikte kullanıyor. [Sevda papağanları](https://pubmed.ncbi.nlm.nih.gov/40260591/) deneyde sallanan tüneğe kondu. [İnsan parmak ucundaki ölçümler](https://elifesciences.org/articles/64679) doku şekil değişiminin zamanını incelemeye gerekçe sağlıyor. [İki Avustralya papağanı türündeki ısı ve buharlaşma çalışması](https://pubmed.ncbi.nlm.nih.gov/29440360/) tüm bedeni ele alıyor. Buradaki duyu eşlemesi ve sayılar model varsayımı. Ayrı hesapta tırnak, dönme ve etkin kavrama yok. Uçuşa veya kavramaya komut vermiyor. Afrika grisinde ölçülmüş bir tepki süresi sunmuyor.
+
 ## Yük ölçümünden önceki ilk sinyal
 
 **Aktarma hücresi ne zaman ateşledi?** [20 yapay inişte](tests/PadDoseStudy.cs) her ayağı, yastıkla dalın ilk kez örtüştüğü gözlemden ilk yük ölçümüne kadar izledik. 40 ayağın 15’inde iki hesapta da bu aralıkta aktarma atımı yoktu. Diğer 25 ayakta iki hesap da atım verdi. İlk atım on ayakta aynı anda kaldı, **15 ayakta bir milisaniye daha geç** geldi. İniş pozları ve basınç değerleri aynıydı. Modelde temas iki gözlem arasında başlamış olabilir.

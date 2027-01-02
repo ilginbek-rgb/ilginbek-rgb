@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Der Fuß rutschte vor dem ersten Signal
+
+Bei gleichem Druckverlauf änderte die Reibung in [294 von 306 Paaren](biology.de.md#wenn-der-fuß-am-ast-entlangrutscht), ob der Fuß spätestens beim Ablösen aufhörte zu rutschen. Manchmal unterschied erst der Zeitpunkt des ersten Impulses die beiden Fälle. Jeder Impuls der zusätzlichen Schaltung kam zu spät, um vor diesem Rutschen zu warnen. Die Rechnung lief getrennt und änderte Jakos Bewegungen nicht.
+
 ## 2. Januar 2027 · Derselbe Laut an neuer Stelle
 
 In einer Simulation begleitete ein Wort meist eine Wiederholung des visuellen Befunds, ein anderes einen Wechsel. Wir [stellten beide ans Ende neuer Wortpaare](research.de.md#wenn-ein-vertrautes-wort-einen-wechsel-ankündigt). Blieb die Beziehung erhalten, sank der mittlere quadratische Fehler in allen 32 Läufen. Nach einer Umkehr schadete die alte Verknüpfung in den ersten 16 Paaren. Das Modell lernte aus späteren Ergebnissen, ohne eine Reaktion auszuwählen.

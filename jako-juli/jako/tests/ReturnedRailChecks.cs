@@ -3433,6 +3433,9 @@ namespace Tunek
             Check(samples>0&&absent>0,"Basınç tahmini yalnız önceki örneklerden öğreniyor, yükü biten parmak için örnek uydurmuyor");
         }
         static void ContactEnergyChecks(){
+            SlipQuadrature();
+            SlipLimits();
+            SlipSignals();
             FullPadChecks();
             FootTransmissionChecks();
             QuietTransmissionChecks();
