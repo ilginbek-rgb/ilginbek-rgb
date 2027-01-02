@@ -12,13 +12,21 @@ namespace Tunek
                 throw new Exception("Relief comparison");
         }
 
+        // Difference of cumulative geometric sums over the raw interval
+        // assigned to this row, aged by all subsequent cue credit.
+        static double ReliefMass(double retention,double now,double end,double amount){
+            double age=now-end;
+            return (Math.Pow(retention,age)-Math.Pow(retention,age+amount))/(1-retention);
+        }
+
         // Rebuild every weighted fit and every prior error from raw
         // synthetic examples. The observer retains only centered moments.
         static void ReliefBatch(){
-            const int count=144;
+            const int count=192;
             var random=new Random(9527);
             var h=new ReliefHistory();
             var load=new double[count];var value=new double[count];var credit=new double[count];
+            var end=new double[count];
             var losses=new ReliefHistory.Estimates?[count];
             var forecasts=new ReliefHistory.Estimates[count];
             int tested=0;
@@ -28,15 +36,22 @@ namespace Tunek
                 double raw=load[i]-random.NextDouble();
                 value[i]=Math.Tanh(raw);
                 credit[i]=i%5==0?.02:.2+.8*random.NextDouble();
+                if(i>0)end[i]=end[i-1]+credit[i];
                 double now=i*3;
                 var drives=new[]{0.0,0,0,0,0,x,1,1};
                 h.Open(SoundCue,now,now+1,drives);
                 drives[5]=0;
+                double recent=i==0?0:end[i-1];
+                Func<double,bool> ready=amount=>{
+                    double m=ReliefMass(.97,amount,amount,amount);
+                    return m>=1&&m*m>=6*ReliefMass(.97*.97,amount,amount,amount);
+                };
+                if(h.Pending.HasValue!=ready(recent))throw new Exception("Premature relief estimate");
                 if(h.Pending.HasValue){
                     double total=0,mx=0,mz=0,my=0,scored=0,cross=0,contrast=0;
                     var past=new ReliefHistory.Estimates();
                     for(int j=1;j<i;j++){
-                        double w=Math.Pow(.97,i-1-j)*credit[j];
+                        double w=ReliefMass(.97,end[i-1],end[j],credit[j]);
                         total+=w;mx+=w*load[j];mz+=w*value[j-1];my+=w*value[j];
                         if(!losses[j].HasValue)continue;
                         var e=losses[j].Value;
@@ -49,13 +64,16 @@ namespace Tunek
                     mx/=total;mz/=total;my/=total;
                     double a=.0001,b=0,c=.0001,d=0,f=0;
                     for(int j=1;j<i;j++){
-                        double w=Math.Pow(.97,i-1-j)*credit[j]/total;
+                        double w=ReliefMass(.97,end[i-1],end[j],credit[j])/total;
                         double u=load[j]-mx,v=value[j-1]-mz,r=value[j]-my;
                         a+=w*u*u;b+=w*u*v;c+=w*v*v;d+=w*u*r;f+=w*v*r;
                     }
                     double slope=(f-b*d/a)/(c-b*b/a);
                     double fit=my+(d-b*slope)/a*(load[i]-mx)+slope*(value[i-1]-mz);
                     var p=h.Pending.Value;
+                    double scoredCredit=0;
+                    for(int j=1;j<i;j++)if(losses[j].HasValue)scoredCredit+=credit[j];
+                    if(p.Comparable!=ready(scoredCredit))throw new Exception("Premature relief score");
                     double mix=scored==0?0:Life.Unit(cross/(contrast+.0001*scored));
                     if(!NearToe(mix,p.Influence))throw new Exception("Retrospective weight");
                     SameRelief(p.Expected,new ReliefHistory.Estimates(my,my+f/c*(value[i-1]-mz),
@@ -70,6 +88,7 @@ namespace Tunek
                 h.Observe(now+2,raw,credit[i]);
                 if(h.Pending.HasValue||h.Latest.HasValue!=losses[i].HasValue)throw new Exception("Relief freeze");
             }
+            Console.WriteLine("    Credit history {0} scored {1}",count,tested);
             Check(tested>=120,"Beden değişiminde beş tahmin ve önceki hatalar, ağırlıklı geçmişten ayrı hesapla uyuşuyor");
         }
 
@@ -159,7 +178,10 @@ namespace Tunek
             var b=Fresh();var c=new SensoryCircuit();var trace=new SensoryTrace();
             int seed=b.Seed;var decision=b.Mind.Intention;var action=b.Action;var goal=b.Target;
             comparison=0;
-            for(int n=0;n<72;n++){
+            // Give the less frequent cue enough credit for two stages,
+            // the forecast and its separately scored comparison.
+            const int episodes=108;
+            for(int n=0;n<episodes;n++){
                 int cue=n%3==0?SoundCue:FaceCue;
                 double start=3*n;
                 b.Fatigue=Math.Sqrt(ReliefLevel(n*.7));
@@ -186,7 +208,8 @@ namespace Tunek
                 SameRelief(item.Before.Expected,frozen.Value.Expected);
                 if(item.Value!=Math.Tanh(relief)||item.At!=start+3)throw new Exception("Wrong relief");
                 string line=CareReading.ReliefLine(latest,start+3);
-                if(line.Length==0||line!=CareReading.ReliefLine(latest,start+3)||
+                if((line.Length>0)!=item.Before.Comparable||n>=episodes-18&&line.Length==0||
+                    line!=CareReading.ReliefLine(latest,start+3)||
                     CareReading.ReliefLine(latest,start+2).Length!=0||CareReading.ReliefLine(latest,start+9).Length!=0)
                     throw new Exception("Relief panel clock");
                 if(varySplit){
@@ -194,7 +217,7 @@ namespace Tunek
                     if(mix.Comparable)comparison+=mix.CombinedError+mix.Share;
                 }else comparison+=item.Before.PriorErrors.Both;
             }
-            if(!c.Valid()||c.Affect.Episodes!=72||b.Seed!=seed||b.Mind.Intention!=decision||b.Action!=action||
+            if(!c.Valid()||c.Affect.Episodes!=episodes||b.Seed!=seed||b.Mind.Intention!=decision||b.Action!=action||
                 b.Target!=goal||trace.Relief.Latest.HasValue!=observe)throw new Exception("Relief observer changed state");
             trace.Clear();
             if(trace.Relief.Latest.HasValue)throw new Exception("Stale relief");

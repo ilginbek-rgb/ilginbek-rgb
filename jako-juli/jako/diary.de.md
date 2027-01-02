@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Eine unerreichbare Schwelle
+
+Selbst beliebig viele Beobachtungen mit Gewicht 0,1 reichten bisher für den [Vergleich](research.de.md#wenn-kleine-beiträge-sich-summieren) nicht aus. Jetzt können sie sich summieren. Bei stabilen Zusammenhängen wurden die Prognosen genauer. Nach einer Umkehr wirkten alte Erfahrungen länger nach.
+
 ## 2. Januar 2027 · Eine Viertelmillisekunde
 
 Bei [29 simulierten Paaren](biology.de.md#nach-der-letzten-freisetzung) entschied der Zeitpunkt des Energieverbrauchs an den Nervenendigungen darüber, welcher Anflug die größere Reserve benötigte. Bei 27 Paaren blieb die Umkehr bei geänderter räumlicher Auflösung erhalten. Keine bestand zu allen vier Abtastzeitpunkten. Das begrenzt die Aussagekraft für eine Landung.

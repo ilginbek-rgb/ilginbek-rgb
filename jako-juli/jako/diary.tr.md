@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Ulaşılamayan eşik
+
+Eskiden her gözlemin ağırlığı 0,1 olunca [karşılaştırma eşiğine](research.tr.md#zayıf-ipuçları-birikince) hiç ulaşılamıyordu. Şimdi zayıf ipuçları birikebiliyor. İlişki sabitken tahminler iyileşti. Tersine döndüğünde eski deneyimlerin etkisi daha uzun sürdü.
+
 ## 2 Ocak 2027 · Çeyrek milisaniye
 
 [29 yapay karşılaştırmada](biology.tr.md#son-salımdan-sonra) sinir uçlarının enerjiyi ne zaman kullandığı, hangi yaklaşmanın daha fazla rezerv gerektirdiğini tersine çevirdi. Mekânsal çözünürlüğü değiştirince 27 örnekte bu sonuç korundu. Dört örnekleme zamanının tamamında ise hiçbiri aynı kalmadı. Tek bir ölçümden iniş hakkında çıkarım yaparken bu sınır önemli.

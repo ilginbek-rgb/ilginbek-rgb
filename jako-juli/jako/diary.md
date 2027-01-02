@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · A threshold out of reach
+
+Even an unlimited run of observations at weight 0.1 used to fall short of the [comparison threshold](research.md#when-small-observations-add-up). Now they can accumulate. Stable links gave better forecasts. When the relationship reversed, the older evidence took longer to lose its influence.
+
 ## 2 January 2027 · A quarter of a millisecond
 
 In [29 simulated pairs](biology.md#after-the-last-release), changing when the nerve endings used energy reversed which approach needed the larger reserve. In 27 pairs the reversal survived a change of spatial resolution. None survived all four sampling times. That timing sensitivity limits what we can infer about a landing.

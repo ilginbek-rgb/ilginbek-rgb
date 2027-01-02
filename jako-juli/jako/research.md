@@ -14,6 +14,36 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When small observations add up
+
+The same sound might be followed by relief only when one need is particularly strong. Could the model pick up that pattern from many weak links? Previously, if each outcome carried a weight of 0.1, the [comparison of six needs](src/ReliefComposition.cs) **could never qualify**, even with an unbroken run of informative examples.
+
+![Retained mass M against the number n of paired observations. The old curve approaches two thirds. The new one reaches 4.386 after 66 comparisons.](relief-credit.svg)
+
+Every confirmed outcome used to erase 15% of the weight of earlier comparisons. Adding 0.1 each time left a ceiling of 0.1 / 0.15, below the required 1. Now ten observations at 0.1 age the earlier evidence by the same amount as one at full weight. In the illustrated uninterrupted series, total weight reaches 1 at ten comparisons. The separate requirement of six effective observations is met at **66**. This only permits a comparison. The estimated contribution can still be zero.
+
+**[What the estimates gained and lost](tests/ReliefCreditChecks.cs)**
+
+We varied the split between two needs and the overall load. Each row covers 64 synthetic histories with 320 initial outcomes and 192 subsequent forecasts per history. We scored each forecast before updating the model. The numbers are mean squared errors on the last 192 outcomes with seed 7842169. The [earlier version](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/c300ab7544fd8e0ffc2c2cfbaa9161c03f2b8743/jako-juli/jako/src/ReliefComposition.cs) received the same observations. Lower is better.
+
+| Relation to the split | Weight before → after | Earlier | Updated |
+|---|---:|---:|---:|
+| Stable | 0.1 → 0.1 | 0.011618 | 0.004187 |
+| Absent | 0.1 → 0.1 | 0.004105 | 0.003991 |
+| Reversed | 0.1 → 0.1 | 0.011625 | 0.012440 |
+| Reversed | 0.1 → 1 | 0.006203 | 0.006795 |
+| Reversed | 1 → 0.1 | 0.012131 | 0.012354 |
+
+Retaining more evidence helped in the stable case. **All three reversals were harder.** When weight stayed at 0.1 after reversal, the average contribution of the split fell to 6.8%. Its error over the first 32 forecasts was 0.018275, falling to 0.011595 over the last 32. The earlier [new combination comparison](#same-load-with-different-needs) ranked 190 of 192 pairs correctly on this version.
+
+**[What counts as experience](src/ReliefHistory.cs)**
+
+The [sensory trace](src/SensoryCircuit.cs) assigns credit from salience and timing. For credit c and retention r, earlier mass is multiplied by rᶜ. New mass is (1 − rᶜ) / (1 − r). The second moment uses the same formula with r². The fit retains 0.97 per unit, comparative errors 0.85 and excess support above the prior 0.98. These constants are assumptions.
+
+Splitting identical inputs into 2, 10 or 100 parts preserved readiness and the four basic estimates within 3 × 10⁻¹⁵ over 219 comparisons. Intermediate forecasts can change their own subsequent error history. Repeated frames add no outcomes. [An independent calculation](tests/ReliefCompositionChecks.cs) reproduced 436 forecasts within 4 × 10⁻¹⁴. This is a read-only estimate in session memory.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) and [Alex’s unfamiliar pairs](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated the check on new combinations. [Pigeon reversal experiments](https://pubmed.ncbi.nlm.nih.gov/32212774/) motivate measuring errors after a change. Neither task establishes how African greys experience relief.
+
 ## Behind the strip
 
 Is there a blue square behind the grey strip? All three scenes produce identical colour images. The lower diagrams show depth across the image, with smaller numbers closer. In B, the strip is visible **through** the gap. In A and C it is in front. Even the visible depth and surface groups are identical in A and C. One contains a square, the other two separate pieces. [The rendered comparison](tests/FormGapChecks.cs) checks the arrays pixel by pixel.

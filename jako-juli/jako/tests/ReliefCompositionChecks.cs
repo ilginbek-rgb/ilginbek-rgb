@@ -8,7 +8,7 @@ namespace Tunek
     {
         sealed class ProfileEvent {
             internal double[] Parts;
-            internal double Previous,Measured,Weight;
+            internal double Previous,Measured,Weight,End;
             internal ReliefHistory.MixForecast? Frozen;
         }
 
@@ -25,7 +25,7 @@ namespace Tunek
                 for(int j=0;j<6;j++)a[i,6+j]=row.Parts[j];
                 if(i==n)break;
                 a[i,12]=row.Measured;
-                w[i]=Math.Pow(.97,n-i-1)*row.Weight;
+                w[i]=ReliefMass(.97,past[n-1].End,row.End,row.Weight);
             }
             double sum=w.Sum();
             for(int k=0;k<6;k++){
@@ -72,7 +72,7 @@ namespace Tunek
                         var m=older.Frozen.Value;
                         double smaller=Math.Min(Math.Abs(m.Baseline-older.Measured),
                             Math.Abs(m.Candidate-older.Measured));
-                        double w=older.Weight*Math.Pow(.85,i-1-j);
+                        double w=ReliefMass(.85,past[i-1].End,older.End,older.Weight);
                         total+=w;loss+=w*smaller*smaller;
                     }
                     var f=row.Frozen.Value;
@@ -82,7 +82,7 @@ namespace Tunek
                     double logOdds=Math.Log(p/(1-p))+row.Weight*Math.Min(4,Math.Max(-4,change));
                     p=1/(1+Math.Exp(-logOdds));
                 }
-                p=.98*p+.02/8;
+                p=.125+(p-.125)*Math.Pow(.98,row.Weight);
             }
             return Math.Max(0,(8*p-1)/7);
         }
@@ -98,9 +98,10 @@ namespace Tunek
                 var item=past[i];
                 if(!item.Frozen.HasValue)continue;
                 var f=item.Frozen.Value;
-                double w=Math.Pow(.85,past.Count-1-i)*item.Weight;
+                double end=past[past.Count-1].End;
+                double w=ReliefMass(.85,end,item.End,item.Weight);
                 double a=f.Candidate-f.Baseline,y=item.Measured-f.Baseline;
-                mass+=w;squares+=w*w;
+                mass+=w;squares+=ReliefMass(.85*.85,end,item.End,item.Weight);
                 baseLoss+=w*y*y;mixedLoss+=w*Math.Pow(item.Measured-f.Combined,2);
                 energy+=w*a*a;gain+=w*a*y;
             }
@@ -143,6 +144,7 @@ namespace Tunek
                 double raw=(phase<80?signal:phase<128?0:-signal)+.15*(rng.NextDouble()-.5);
                 var e=new ProfileEvent{Parts=parts,Measured=Math.Tanh(raw),Previous=previous,
                     Weight=.25+.75*rng.NextDouble(),Frozen=history.Pending.GetValueOrDefault().Mix};
+                e.End=e.Weight+(log.Count==0?0:log[log.Count-1].End);
                 var swapped=mirror.Pending.GetValueOrDefault().Mix;
                 if(e.Frozen.HasValue!=swapped.HasValue)throw new Exception("Changed support under relabelling");
                 if(e.Frozen.HasValue){

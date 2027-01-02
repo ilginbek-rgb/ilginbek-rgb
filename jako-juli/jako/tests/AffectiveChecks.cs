@@ -28,6 +28,8 @@ namespace Tunek
             ProfileBatch();
             ProfileBoundaries();
             ReliefCompositionStudy();
+            CreditPartition();
+            CreditStudy();
             OpposedLoadChecks();
             StressCourseChecks();
             EarlyCourseChecks();

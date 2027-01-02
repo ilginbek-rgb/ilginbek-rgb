@@ -86,10 +86,12 @@ namespace Tunek
                 // the paired scores without inventing a comparison.
                 bool history=mass>0;
                 double scale=history?smallerLoss/mass:0;
-                smallerLoss*=ScoreKeep;
-                mass*=ScoreKeep;squares*=ScoreKeep*ScoreKeep;
-                cross*=ScoreKeep;power*=ScoreKeep;
-                baseLoss*=ScoreKeep;combinedLoss*=ScoreKeep;
+                var step=new EvidenceStep(ScoreKeep,weight);
+                double retention=step.Retain;
+                smallerLoss*=retention;
+                mass*=retention;squares*=retention*retention;
+                cross*=retention;power*=retention;
+                baseLoss*=retention;combinedLoss*=retention;
                 if(before.HasValue){
                     var p=before.Value;
                     double x=p.Candidate-p.Baseline,y=value-p.Baseline,e=value-p.Combined;
@@ -101,14 +103,14 @@ namespace Tunek
                     double reference=history?scale:Math.Max(a,b);
                     double score=Math.Max(-4,Math.Min(4,.5*(a-b)/(reference+1e-16)));
                     evidence/=evidence+(1-evidence)*Math.Exp(-weight*score);
-                    smallerLoss+=weight*Math.Min(a,b);
-                    mass+=weight;squares+=weight*weight;
-                    cross+=weight*x*y;power+=weight*x*x;
-                    baseLoss+=weight*y*y;combinedLoss+=weight*e*e;
+                    smallerLoss+=step.Added*Math.Min(a,b);
+                    mass+=step.Added;squares+=step.Squared;
+                    cross+=step.Added*x*y;power+=step.Added*x*x;
+                    baseLoss+=step.Added*y*y;combinedLoss+=step.Added*e*e;
                 }
                 // Retain a path back after a reversal or a long gap in
                 // comparable observations. The underlying fit is separate.
-                evidence+=.02*(Prior-evidence);
+                evidence+=(1-Math.Pow(.98,weight))*(Prior-evidence);
                 row[Result]=value;
                 for(int i=0;i<N;i++){
                     double d=row[i]-mean[i];

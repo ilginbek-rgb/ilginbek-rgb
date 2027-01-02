@@ -14,6 +14,36 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Zayıf ipuçları birikince
+
+Aynı sesin ardından yalnızca belli bir ihtiyaç güçlüyken rahatlama görülebilir. Model çok sayıda zayıf ipucuyla bu ilişkiyi öğrenebilir mi? Eskiden her sonucun ağırlığı 0,1 olduğunda [altı ihtiyacın dağılımını karşılaştırmak](src/ReliefComposition.cs) için gereken eşiğe **hiçbir zaman ulaşılamıyordu**.
+
+![Yatay eksen karşılaştırma sayısını, dikey eksen biriken ağırlığı gösteriyor. Eski eğri üçte ikiye yaklaşıyor. Yeni eğri 66 karşılaştırmada 4,386’ya ulaşıyor.](relief-credit.svg)
+
+Doğrulanan her sonuç önceki karşılaştırmaların ağırlığını %15 azaltıyordu. Her defasında 0,1 eklenince toplamın üst sınırı 0,1 / 0,15 oluyordu. Bu da gereken 1’in altında kalıyordu. Şimdi 0,1 ağırlıklı on gözlem, eski kanıtı tam ağırlıklı tek gözlem kadar zayıflatıyor. Grafikteki kesintisiz dizide toplam ağırlık on karşılaştırmada 1’e ulaşıyor. Altı etkin gözlem koşulu da **66. karşılaştırmada** sağlanıyor. Bundan sonra bile dağılımın tahmine katkısı sıfır kalabilir.
+
+**[Hangi durumda iyileşti, hangisinde zorlandı?](tests/ReliefCreditChecks.cs)**
+
+İki ihtiyacın dağılımını ve toplam yükü değiştirdik. Her satır 64 yapay geçmişi kapsıyor. Her geçmişte 320 ilk sonucun ardından 192 tahmini, modeli güncellemeden önce tek tek değerlendirdik. Tablo 7842169 başlangıç değeriyle üretilen son 192 sonuçtaki ortalama karesel hatayı gösteriyor. [Önceki sürüm](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/c300ab7544fd8e0ffc2c2cfbaa9161c03f2b8743/jako-juli/jako/src/ReliefComposition.cs) aynı gözlemleri aldı. Küçük değer daha iyi.
+
+| Dağılımla ilişki | Önceki → sonraki ağırlık | Önceki sürüm | Yeni sürüm |
+|---|---:|---:|---:|
+| Sabit | 0,1 → 0,1 | 0,011618 | 0,004187 |
+| Yok | 0,1 → 0,1 | 0,004105 | 0,003991 |
+| Tersine döndü | 0,1 → 0,1 | 0,011625 | 0,012440 |
+| Tersine döndü | 0,1 → 1 | 0,006203 | 0,006795 |
+| Tersine döndü | 1 → 0,1 | 0,012131 | 0,012354 |
+
+Eski kanıtı daha uzun süre korumak sabit ilişkide yarar sağladı. **İlişkinin tersine döndüğü üç durumda da hata arttı.** Ağırlık 0,1’de kaldığında dağılımın ortalama katkısı değişimden sonra %6,8’e indi. İlk 32 tahminde 0,018275 olan hata son 32 tahminde 0,011595’e düştü. Önceki [yeni bileşimler karşılaştırmasında](#aynı-yük-farklı-ihtiyaçlar) bu sürüm 192 çiftin 190’ını doğru sıraladı.
+
+**[Bir deneyimin ağırlığı](src/ReliefHistory.cs)**
+
+[Duyusal iz](src/SensoryCircuit.cs) bağlantıyı uyaranın belirginliğine ve zaman aralığına göre ağırlıklandırıyor. Gözlemin ağırlığı c, koruma katsayısı r ise geçmişin rᶜ kadarı korunuyor. Yeni katkı (1 − rᶜ) / (1 − r). İkinci moment için aynı hesap r² ile yapılıyor. Birim ağırlık başına modelin öğrenme hesabında 0,97, karşılaştırma hatalarında 0,85, başlangıç güveninden sapmada 0,98 katsayısı kullanılıyor. Bu değerler birer varsayım.
+
+Aynı girdiyi 2, 10 veya 100 parçaya bölünce ilk tahmin için gereken toplam kanıt değişmedi. 219 karşılaştırmada dört temel tahmin arasındaki fark 3 × 10⁻¹⁵’in altında kaldı. Aradaki tahminler sonraki hata geçmişini etkileyebilir. Yinelenen görüntü kareleri yeni sonuç eklemiyor. [Bağımsız hesap](tests/ReliefCompositionChecks.cs) 436 tahmini 4 × 10⁻¹⁴’ten küçük farkla doğruladı. Bu oturum belleği yalnızca gözlem paneline bilgi veriyor.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) ve [Alex’in yeni çiftlerle yaptığı karşılaştırmalar](https://pubmed.ncbi.nlm.nih.gov/16812572/) yeni bileşimleri incelemeye, [güvercinlerde tersine öğrenme çalışması](https://pubmed.ncbi.nlm.nih.gov/32212774/) ise ilişki değiştikten sonraki hataları ölçmeye esin verdi. Afrika grilerinin rahatlamayı nasıl yaşadığı bu iki çalışmadan çıkarılamaz.
+
 ## Şeridin arkasında
 
 Gri şeridin arkasında mavi bir kare var mı? Üç sahnenin renkli görüntüsü aynı. Alttaki çizimler görüntü boyunca derinliği gösteriyor. Küçük değerler daha yakın. B’de şeridi iki parçanın **arasından** görüyoruz. A ve C’de şerit önde. A’da tek kare, C’de iki ayrı parça olmasına rağmen görünen derinlikler ve yüzey grupları dahi aynı. [Karşılaştırma](tests/FormGapChecks.cs) bunu piksel piksel denetliyor.

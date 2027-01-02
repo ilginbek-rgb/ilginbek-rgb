@@ -14,6 +14,36 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn kleine Beiträge sich summieren
+
+Vielleicht folgt auf dasselbe Geräusch nur dann Entlastung, wenn ein bestimmtes Bedürfnis besonders stark ist. Kann das Modell diesen Zusammenhang aus vielen schwachen Hinweisen lernen? Hatte jedes Ergebnis das Gewicht 0,1, erreichte der [Vergleich der sechs Bedürfnisse](src/ReliefComposition.cs) bisher **nie** das erforderliche Mindestgewicht, auch bei beliebig vielen aussagekräftigen Beispielen.
+
+![Verbleibendes Gewicht M über der Anzahl n paarweiser Vergleiche. Die frühere Kurve nähert sich zwei Dritteln. Die neue erreicht nach 66 Vergleichen 4,386.](relief-credit.svg)
+
+Jedes bestätigte Ergebnis verringerte das Gewicht der früheren Vergleiche um 15 %. Kam jedes Mal 0,1 hinzu, lag die Obergrenze bei 0,1 / 0,15 und damit unter der erforderlichen 1. Nun lassen zehn Beobachtungen mit Gewicht 0,1 die früheren Belege genauso stark altern wie eine mit vollem Gewicht. In der abgebildeten lückenlosen Reihe erreicht das Gesamtgewicht nach zehn Vergleichen den Wert 1. Die zweite Bedingung von sechs effektiven Beobachtungen ist nach **66** Vergleichen erfüllt. Der geschätzte Beitrag kann weiterhin null bleiben.
+
+**[Gewinne und Verluste](tests/ReliefCreditChecks.cs)**
+
+Wir veränderten die Verteilung zwischen zwei Bedürfnissen und die Gesamtlast. Jede Zeile umfasst 64 künstliche Verläufe mit je 320 anfänglichen Ergebnissen und 192 anschließenden Prognosen. Jede Prognose wurde vor der Aktualisierung bewertet. Die Tabelle zeigt mittlere quadratische Fehler für die letzten 192 Ergebnisse mit dem Startwert 7842169. Die [frühere Version](https://github.com/ilginbek-rgb/ilginbek-rgb/blob/c300ab7544fd8e0ffc2c2cfbaa9161c03f2b8743/jako-juli/jako/src/ReliefComposition.cs) erhielt dieselben Beobachtungen. Kleinere Werte sind besser.
+
+| Zusammenhang mit der Verteilung | Gewicht vorher → nachher | Bisher | Neu |
+|---|---:|---:|---:|
+| Stabil | 0,1 → 0,1 | 0,011618 | 0,004187 |
+| Keiner | 0,1 → 0,1 | 0,004105 | 0,003991 |
+| Umgekehrt | 0,1 → 0,1 | 0,011625 | 0,012440 |
+| Umgekehrt | 0,1 → 1 | 0,006203 | 0,006795 |
+| Umgekehrt | 1 → 0,1 | 0,012131 | 0,012354 |
+
+Bei stabilem Zusammenhang half das längere Gedächtnis. **Bei allen drei Umkehrungen stieg der Fehler.** Blieb das Gewicht bei 0,1, sank der mittlere Anteil der Verteilung nach der Umkehr auf 6,8 %. Der Fehler betrug über die ersten 32 Prognosen 0,018275 und über die letzten 32 noch 0,011595. Beim früheren [Vergleich neuer Kombinationen](#gleiche-belastung-bei-unterschiedlichen-bedürfnissen) ordnete diese Version 190 von 192 Paaren richtig.
+
+**[Was als Erfahrung zählt](src/ReliefHistory.cs)**
+
+Die [sensorische Spur](src/SensoryCircuit.cs) gewichtet die Zuordnung nach Auffälligkeit und zeitlichem Abstand. Bei Gewicht c und Erhaltungsfaktor r bleibt vom bisherigen Gewicht der Anteil rᶜ. Hinzu kommt (1 − rᶜ) / (1 − r). Für das zweite Moment gilt dieselbe Rechnung mit r². Pro Einheit bleiben 0,97 für die Anpassung, 0,85 für die Vergleichsfehler und 0,98 für die Abweichung vom anfänglichen Vertrauen. Diese Werte sind Modellannahmen.
+
+Die Aufteilung identischer Eingaben in 2, 10 oder 100 Teile erhielt den Zeitpunkt der ersten Prognose. In 219 Vergleichen wichen die vier Grundschätzungen um weniger als 3 × 10⁻¹⁵ ab. Zwischenprognosen können den späteren Fehlerverlauf beeinflussen. Wiederholte Bilder liefern keine neuen Ergebnisse. Eine [unabhängige Rechnung](tests/ReliefCompositionChecks.cs) bestätigte 436 Prognosen bis auf 4 × 10⁻¹⁴. Die Prognose im Sitzungsspeicher dient allein der Beobachtung.
+
+[*The Alex Studies*](https://ereader.perlego.com/1/book/1812692/20) und [Alex’ unbekannte Paare](https://pubmed.ncbi.nlm.nih.gov/16812572/) gaben den Anstoß zum Vergleich neuer Kombinationen. [Umkehrlernen bei Tauben](https://pubmed.ncbi.nlm.nih.gov/32212774/) lieferte die Vergleichsfrage zum Fehler nach einer Änderung. Beide Aufgaben lassen offen, wie Graupapageien Entlastung erleben.
+
 ## Hinter dem Streifen
 
 Liegt hinter dem grauen Streifen ein blaues Quadrat? Alle drei Szenen ergeben dasselbe Farbbild. Die unteren Skizzen zeigen die Tiefe entlang der Bildbreite. Kleine Werte liegen näher. In B sieht man den Streifen **durch** die Lücke. In A und C liegt er davor. Selbst die sichtbaren Tiefenwerte und Flächengruppen sind in A und C identisch. Dabei liegt in A ein Quadrat, in C liegen zwei getrennte Teile. Der [Vergleich](tests/FormGapChecks.cs) prüft jedes Pixel.

@@ -36,13 +36,29 @@ namespace Tunek
             internal Prediction Before;
             internal double Value,At;
         }
+        // One unit of outcome credit advances one step. Both moments
+        // integrate the same amount of evidence. Splitting a constant
+        // input cannot increase its effective sample count.
+        struct EvidenceStep {
+            internal readonly double Retain,Added,Squared;
+            internal EvidenceStep(double keep,double credit){
+                if(credit==1){Retain=keep;Added=Squared=1;return;}
+                Retain=Math.Pow(keep,credit);
+                // Sum fractional geometric weights without subtracting
+                // two nearly equal doubles when credit approaches zero.
+                double speed=-Math.Log(keep),x=credit*speed;
+                Added=x<1e-5?credit*(speed/(1-keep))*(1-x*(.5-x/6)):(1-Retain)/(1-keep);
+                Squared=Added*(1+Retain)/(1+keep);
+            }
+        }
         struct Weight {
             double total,squares;
             internal bool Ready {get{return total>=1&&total*total>=6*squares;}}
             internal double Add(double credit){
-                total=Keep*total+credit;
-                squares=Keep*Keep*squares+credit*credit;
-                return credit/total;
+                var step=new EvidenceStep(Keep,credit);
+                total=step.Retain*total+step.Added;
+                squares=step.Retain*step.Retain*squares+step.Squared;
+                return step.Added/total;
             }
         }
         // Centered moments for initial load x, last signed relief z and
