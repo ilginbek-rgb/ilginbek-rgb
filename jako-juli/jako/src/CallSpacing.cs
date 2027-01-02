@@ -17,6 +17,7 @@ namespace Tunek
             partial struct Row {
                 internal double Mass,Sum,Square,Third,Fourth;
                 double duration,duration2,durationX,durationXX;
+                double magnitude,magnitudeX,magnitudeXX,magnitudeD;
                 internal bool Slopes(double x,out double mean,out double mean2,out double linear,out double quadratic){
                     mean=mean2=linear=quadratic=0;
                     if(Mass<=0)return false;
@@ -97,7 +98,10 @@ namespace Tunek
             void Learn(double[] first,double[] middle,double[] end){
                 double x=issued.Contrast;
                 for(int i=0;i<moments.Length;i++)moments[i].Fade();
-                for(int i=0;i<moves.Length;i++){moves[i]*=Retain;timed[i]*=Retain;curvature[i]*=Retain;byLength[i]*=Retain;}
+                for(int i=0;i<moves.Length;i++){
+                    moves[i]*=Retain;timed[i]*=Retain;curvature[i]*=Retain;
+                    byLength[i]*=Retain;byMagnitude[i]*=Retain;
+                }
                 for(int p=0;p<Parts;p++){
                     int start=p*Bands;
                     for(int i=0;i<Bands;i++)for(int j=0;j<Bands;j++){
@@ -110,6 +114,7 @@ namespace Tunek
                             double vote=pair*end[start+k];
                             moves[q]+=vote;timed[q]+=x*vote;curvature[q]+=x*x*vote;
                             byLength[q]+=lengthTrial.Contrast*vote;
+                            byMagnitude[q]+=magnitudeTrial.Contrast*vote;
                         }
                     }
                 }

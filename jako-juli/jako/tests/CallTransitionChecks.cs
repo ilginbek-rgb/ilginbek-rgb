@@ -199,9 +199,24 @@ namespace Tunek
             }
             string line=read(true,true,false);
             Check(f.Sequence.Timed==29&&line.Contains("Önceki iki kesitin süresi")&&
+                !line.Contains("Süre değişiminin büyüklüğü")&&
                 read(true,true,false)==line&&read(false,true,false)==""&&read(true,false,false)==""&&
                 read(true,true,true)==""&&seed==b.Seed&&action==b.Action&&intention==b.Mind.Intention&&focus==f.Focus,
                 "Süre katkısı yalnız geçerli izinlerle görünüyor. Okumalar, tekrarlar ve tahminler kararı değiştirmiyor");
+            var rng=new Random(498);
+            for(int i=32;i<64;i++){
+                double length=rng.Next(2)==0?.125:.5;
+                double t=108+i+length;
+                At(b,t);f.Attend(b,empty);
+                var exposure=f.Listening(b,new WordClock(t,0,0,length));
+                f.Heard(b,exposure,i%2==0?before:after);
+                f.Heard(b,exposure,after);
+            }
+            line=read(true,true,false);
+            Check(f.Sequence.Timed==61&&line.Contains("Süre değişiminin büyüklüğü")&&
+                read(true,true,false)==line&&read(false,true,false)==""&&read(true,false,false)==""&&
+                read(true,true,true)==""&&seed==b.Seed&&action==b.Action&&intention==b.Mind.Intention&&focus==f.Focus,
+                "Süre değişiminin büyüklüğü için ek bilgi geldiğinde yalnızca izinli gözlem güncelleniyor");
         }
     }
 }

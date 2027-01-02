@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · In beide Richtungen
+
+[Länger oder kürzer](research.de.md#länger-oder-kürzer) kann denselben Hinweis liefern. Bei acht künstlichen Tonfolgen senkte das Lernen aus dem Betrag der Änderung den Fehler für das nächste Spektrum von 0,667 auf 0,593. Ein getrennter Versuch mit umgekehrtem Zusammenhang zeigte, wie stark die alte Zuordnung die erste Vorhersage verfälschen konnte. Die laufende Sitzung blieb unberührt.
+
 ## 2. Januar 2027 · Ein Bruchteil einer Millisekunde
 
 [Wann setzt die Kühlung ein?](biology.de.md#wann-die-verdunstung-beginnt) Bei gleichmäßig verteilter Anregung der Atmung wechselte nach 250 ms in 4 von 768 Vergleichen die Seite mit mehr Restwasser. Nach dem Auffüllen der Speicher und der Verdunstung verschwand der Einfluss der Zeitverteilung. Die Rechnung lief getrennt von Jako.

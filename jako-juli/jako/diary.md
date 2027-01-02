@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · In either direction
+
+[Longer or shorter](research.md#longer-or-shorter) can carry the same clue. In eight synthetic audio streams, learning from the size of the change reduced the next-spectrum error from 0.667 to 0.593. A separate reversal test showed how strongly an old association could mislead the first prediction. No live session was involved.
+
 ## 2 January 2027 · A fraction of a millisecond
 
 [When should cooling count?](biology.md#when-evaporation-starts) Spreading the respiratory input evenly through each millisecond changed which contact retained more water in 4 of 768 comparisons at 250 ms. Once replenishment and evaporation finished, the timing differences vanished. The calculation ran separately from Jako.

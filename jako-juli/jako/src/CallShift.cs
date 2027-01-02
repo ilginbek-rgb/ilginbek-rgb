@@ -12,7 +12,7 @@ namespace Tunek
         internal struct Trial {
             internal long Prior;
             internal double ContextShare,OffsetShare,PooledError,RelativeError,Error;
-            internal TimingTrial? Timing,Duration;
+            internal TimingTrial? Timing,Duration,Magnitude;
         }
 
         // Separate tables for the beginning, middle and end. The row
@@ -146,7 +146,7 @@ namespace Tunek
                 context.Observe(cc,cy);offset.Observe(xx,xy);
                 if(spacing!=null){
                     t.Timing=spacing.Complete(earlier,middle,end);
-                    if(t.Timing.HasValue)t.Duration=spacing.Duration;
+                    if(t.Timing.HasValue){t.Duration=spacing.Duration;t.Magnitude=spacing.Magnitude;}
                 }
                 result=t;
             }

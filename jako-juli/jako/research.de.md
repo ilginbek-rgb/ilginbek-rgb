@@ -14,6 +14,32 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Länger oder kürzer
+
+Erst kurz, dann lang. Oder erst lang, dann kurz. In beiden Fällen ändert sich die Dauer. Hilft der Betrag dieser Änderung, das Spektrum des nächsten Lauts vorherzusagen, wenn die Richtung wenig verrät?
+
+![Vier künstliche Paare. Verlängern und Verkürzen ergeben entgegengesetzte Kontraste mit Betrag 0,60. Gleiche Längen ergeben in beiden Fällen null.](call-magnitude.svg)
+
+Für zwei abgeschlossene Ausschnitte gilt `d = (zweite Länge − erste Länge) / (zweite Länge + erste Länge)`. Das [Hörgedächtnis](src/CallLength.cs) verwendet den Teil von `|d|`, der nach Berücksichtigung des Kontrasts der Einsatzabstände, seines Quadrats und des vorzeichenbehafteten Längenkontrasts übrig bleibt. Bei nur zwei verschiedenen Werten von d beschreibt bereits eine Gerade beide Beträge. Dann entfällt die zusätzliche Korrektur. Frühere Fehler bestimmen das Gewicht vor Beginn des nächsten Lauts.
+
+**[Übertragung auf einen anderen Frequenzbereich](tests/CallMagnitudeChecks.cs)**
+
+Wir erzeugten Gruppen aus drei Spektren. Die ersten beiden belegten dasselbe Band. In der ersten Zeile ging es beim dritten nach ungleichen Längen ein Band aufwärts und nach gleichen ein Band abwärts. Nur der Testgenerator kannte diese Anordnung. Jede Zeile umfasst 64 Folgen und alle 9.216 Vorhersagen im neuen Bereich, auch jene ohne zusätzliche Korrektur. Der Fehler ist der über drei Abschnitte gemittelte Totalvariationsabstand. Kleinere Werte sind besser.
+
+| Zusammenhang in der Testfolge | Mit Vorzeichen | Zusätzlich mit Betrag |
+|---|---:|---:|
+| Änderung in beiden Richtungen sagt den Schritt voraus | 0,6708 | 0,5750 |
+| Gleicher Zusammenhang, Ausschnitte um ein Viertel kürzer | 0,6708 | 0,5750 |
+| Längen unabhängig vom Schritt gezogen | 0,6732 | 0,6737 |
+| Richtung bestimmt den Schritt, bei gleicher Länge entscheidet der Zufall | 0,6319 | 0,6328 |
+| Zusammenhang im neuen Bereich umgekehrt | 0,6705 | 0,6089 |
+
+**Der erste Fehler zählt.** Bei umgekehrtem Zusammenhang stieg der Fehler am ersten Gruppenende von 0,726 auf 0,975. Über alle 3.072 Enden sank er bei fortlaufendem Lernen von 0,673 auf 0,489. Eine [unabhängige Rechnung aus der vollständigen Vorgeschichte](tests/CallLengthChecks.cs) bestätigte Gewichte und Fehler für 43 Vorhersagen mit einer Abweichung unter 2 × 10⁻¹³.
+
+**[Aus künstlichen Tonsignalen](tests/CallLengthWave.cs)** schnitt die Erkennung Abschnitte von 320 oder 640 ms aus. Bei 960 späteren Lauten fiel der Fehler von 0,667 auf 0,593. Alle acht Folgen verbesserten sich. Bei unabhängig gezogenen Längen verbesserten sich nur zwei. Die mittleren Fehler betrugen 0,6697 und 0,6694.
+
+[Alex übertrug einen relativen Größenvergleich auf neue Gegenstände](https://pubmed.ncbi.nlm.nih.gov/1935007/). Das regte den Wechsel des Frequenzbereichs an. [Zwei Wellensittiche unterschieden Tondauern](https://pubmed.ncbi.nlm.nih.gov/690338/). Keine der Arbeiten belegt diesen Mechanismus bei Graupapageien. Die [Anzeige](src/CareReading.cs) kann den letzten Fehler zeigen. Das Gedächtnis dieser Sitzung hat keinen Einfluss auf die Handlungswahl. Die Prüfung verwendete künstliche Daten ohne Wiedergabe oder Mikrofonzugriff.
+
 ## Wenn sich dieselbe Form dreht
 
 Eine Ellipse kippt um 12°. Am letzten Bild allein lässt sich kaum erkennen, ob sich die erste Ellipse gedreht hat oder ob jetzt eine zweite, anders geneigte zu sehen ist. Was verraten die Bilder davor?

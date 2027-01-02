@@ -14,6 +14,32 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Longer or shorter
+
+A short clip followed by a long one and a long clip followed by a short one have something in common. Both pairs contain a change. Can its size predict the spectrum of the next clip even when the direction tells us little?
+
+![Four synthetic pairs. Lengthening and shortening give opposite contrasts of magnitude 0.60. Two equal clips give zero at either length.](call-magnitude.svg)
+
+For two completed clips, `d = (second length − first length) / (second length + first length)`. The [auditory memory](src/CallLength.cs) learns from the part of `|d|` left after accounting for onset spacing, its square and the signed contrast. With just two distinct values of d, a straight line already fits both magnitudes. In that case the observer adds no correction. Previous prediction errors determine the weight before the next clip begins.
+
+**[Transfer to a different frequency range](tests/CallMagnitudeChecks.cs)**
+
+We generated groups of three spectra. The first two occupied the same band. In the first row the third stepped up one band after unequal lengths and down after equal lengths. Only the test generator knew this arrangement. Each row covers 64 streams and all 9,216 forecasts in the new range, including those without an extra correction. The error is total variation averaged over three parts of each clip. Smaller is better.
+
+| Relation in the test stream | With signed contrast | Also using magnitude |
+|---|---:|---:|
+| A change in either direction predicts the step | 0.6708 | 0.5750 |
+| Same relation, clips shortened by a quarter | 0.6708 | 0.5750 |
+| Lengths drawn independently of the step | 0.6732 | 0.6737 |
+| Direction predicts the step, equal lengths give a random step | 0.6319 | 0.6328 |
+| Relation reversed on entering the new range | 0.6705 | 0.6089 |
+
+**The first mistake matters.** When the relation reversed, error on the first group ending rose from 0.726 to 0.975. Over all 3,072 endings it fell from 0.673 to 0.489 as the memory kept learning. An [independent calculation from the full history](tests/CallLengthChecks.cs) reproduced the weights and errors for 43 forecasts within 2 × 10⁻¹³.
+
+**[From generated audio samples](tests/CallLengthWave.cs)** the segmenter produced clips of 320 or 640 ms. On 960 later sounds, error fell from 0.667 to 0.593. All eight streams improved. With independently drawn lengths only two improved and average errors were 0.6697 and 0.6694.
+
+[Alex transferred a relative size comparison to new objects](https://pubmed.ncbi.nlm.nih.gov/1935007/). That motivated testing new ranges. [Two budgerigars discriminated tone durations](https://pubmed.ncbi.nlm.nih.gov/690338/). Neither result establishes this mechanism in African greys. The [panel](src/CareReading.cs) can show the latest error. This session memory has no connection to action selection. The checks used synthetic data without playback or microphone access.
+
 ## When the same shape turns
 
 An ellipse tilts 12°. The last image alone cannot tell us whether we saw the original ellipse turn or a second one at a different angle. Can the preceding images help?

@@ -14,6 +14,32 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Uzadı mı kısaldı mı
+
+Önce kısa sonra uzun bir sesle, önce uzun sonra kısa bir sesin ortak yanı var. İki durumda da süre değişiyor. Değişimin yönü pek bilgi vermediğinde büyüklüğü bir sonraki sesin tayfını tahmin etmeye yardımcı olur mu?
+
+![Dört yapay ses çifti. Uzama ve kısalma zıt yönde, 0,60 büyüklüğünde fark veriyor. İki kısa ya da iki uzun sesin farkı sıfır.](call-magnitude.svg)
+
+Tamamlanmış iki ses kesiti için `d = (ikinci süre − ilk süre) / (ikinci süre + ilk süre)`. [İşitsel bellek](src/CallLength.cs) başlangıç aralıklarının göreli farkı, bu farkın karesi ve süre değişiminin işaretli değeri hesaba katıldıktan sonra `|d|` içinde kalan bilgiyi kullanıyor. Geçmişte d yalnız iki farklı değer aldıysa bir doğru iki büyüklüğü de açıklayabiliyor. Bu durumda ek düzeltme yapılmıyor. Yeni ses başlamadan önce ağırlığı geçmiş tahmin hataları belirliyor.
+
+**[Farklı bir frekans aralığına aktarım](tests/CallMagnitudeChecks.cs)**
+
+Üçlü tayf grupları ürettik. İlk iki ses aynı banttaydı. Tablonun ilk satırında süreler farklıysa üçüncü ses bir bant yükseldi, eşitse bir bant alçaldı. Bu düzeni yalnızca test verisini üreten kod biliyordu. Her satır 64 diziyi ve ek düzeltme yapılmayanlar dahil yeni aralıktaki 9.216 tahmini kapsıyor. Hata, her sesin üç bölümündeki toplam değişim uzaklığının ortalaması. Küçük değer daha iyi.
+
+| Test dizisindeki ilişki | İşaretli farkla | Büyüklük de eklenince |
+|---|---:|---:|
+| İki yönde de süre değişimi bant adımını öngörüyor | 0,6708 | 0,5750 |
+| Aynı ilişki, kesitler dörtte bir daha kısa | 0,6708 | 0,5750 |
+| Süreler bant adımından bağımsız seçiliyor | 0,6732 | 0,6737 |
+| Yön adımı belirliyor, eşit sürelerde adım rastgele | 0,6319 | 0,6328 |
+| Yeni aralığa geçerken ilişki tersine dönüyor | 0,6705 | 0,6089 |
+
+**İlk hata önemli.** İlişki tersine döndüğünde ilk grubun son sesindeki hata 0,726’dan 0,975’e çıktı. Bellek öğrenmeye devam ederken 3.072 grup sonunun tamamında ortalama hata 0,673’ten 0,489’a düştü. [Tüm geçmişi başka bir yöntemle yeniden hesaplamak](tests/CallLengthChecks.cs) 43 tahminin ağırlıklarını ve hatalarını 2 × 10⁻¹³’ten küçük farkla doğruladı.
+
+**[Yapay ses örneklerinden](tests/CallLengthWave.cs)** 320 ve 640 ms uzunluğunda kesitler elde edildi. Sonraki 960 seste hata 0,667’den 0,593’e düştü. Sekiz dizinin tamamında iyileşme görüldü. Süreler bağımsız seçildiğinde yalnız ikisi iyileşti. Ortalama hatalar 0,6697 ve 0,6694 oldu.
+
+[Alex’in göreli büyüklük karşılaştırmasını yeni nesnelere aktarabilmesi](https://pubmed.ncbi.nlm.nih.gov/1935007/) yeni aralıkta ölçüm yapma fikrini verdi. [İki muhabbet kuşu ses sürelerini ayırt edebildi](https://pubmed.ncbi.nlm.nih.gov/690338/). Bu çalışmalar Afrika grilerinde böyle bir mekanizmanın varlığını kanıtlamıyor. [Panel](src/CareReading.cs) son hatayı gösterebiliyor. Oturum belleği eylem seçimini etkilemiyor. Kontrollerde yalnızca yapay veri kullanıldı. Ses çalınmadı ve mikrofon açılmadı.
+
 ## Aynı şekil döndüğünde
 
 Bir elips 12° eğildi. Son kareye bakarak ilk elipsin döndüğünü mü, yoksa farklı açıda duran ikinci bir elips gördüğümüzü mü söyleyebiliriz? Önceki kareler ne kadar yardımcı olur?

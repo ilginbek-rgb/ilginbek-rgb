@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Her iki yönde de
+
+[Sesin uzaması ve kısalması](research.tr.md#uzadı-mı-kısaldı-mı) aynı ipucunu verebilir. Sekiz yapay ses dizisinde değişimin büyüklüğünden öğrenmek, bir sonraki sesin tayfını tahmin ederken hatayı 0,667’den 0,593’e düşürdü. İlişkiyi tersine çevirdiğimiz ayrı kontrolde eski bağlantı ilk tahmini yanıltabildi. Canlı oturuma dokunmadık.
+
 ## 2 Ocak 2027 · Bir milisaniyenin içinde
 
 [Soğutma hangi anda hesaba giriyor?](biology.tr.md#buharlaşma-ne-zaman-başlıyor) Solunum girdisini her milisaniyeye eşit yaydığımızda 250 ms sonunda 768 karşılaştırmanın 4’ünde daha fazla su kalan taraf değişti. Depolar dolup buharlaşma bitince zamanlamanın etkisi kayboldu. Hesabı canlı Jako’dan ayrı yürüttük.

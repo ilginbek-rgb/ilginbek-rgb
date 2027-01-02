@@ -10,10 +10,10 @@ namespace Tunek
         // earlier length contrasts off a weighted orthonormal basis for
         // 1, x, x². The final row is the query, with no training weight.
         static double[] LengthReplay(List<SpacingExample> past,List<double> lengths,SpacingExample query,
-            double d,double[] baseline){
+            double d,double[] baseline,bool magnitude=false){
             var forecast=baseline.ToArray();
             int n=past.Count;
-            if(n<=3)return forecast;
+            if(n<=(magnitude?4:3))return forecast;
             for(int p=0;p<36;p+=12){
                 for(int i=0;i<12;i++)for(int j=0;j<12;j++){
                     double pair=query.First[p+i]*query.Middle[p+j];
@@ -36,10 +36,12 @@ namespace Tunek
                             }
                         }
                     }
-                    var residual=lengths.Concat(new[]{d}).ToArray();
+                    var signed=lengths.Concat(new[]{d}).ToArray();
+                    var residual=signed.Select(y=>magnitude?Math.Abs(y):y).ToArray();
                     var basis=new List<double[]>();
-                    for(int degree=0;degree<3;degree++){
-                        var b=past.Concat(new[]{query}).Select(r=>Math.Pow(r.Contrast,degree)).ToArray();
+                    for(int degree=0;degree<(magnitude?4:3);degree++){
+                        var b=degree==3?signed.ToArray():
+                            past.Concat(new[]{query}).Select(r=>Math.Pow(r.Contrast,degree)).ToArray();
                         foreach(var column in basis){
                             double dot=0;
                             for(int t=0;t<n;t++)dot+=w[t]*b[t]*column[t];
@@ -50,7 +52,8 @@ namespace Tunek
                         for(int t=0;t<=n;t++){residual[t]-=load*b[t]/norm;b[t]/=Math.Sqrt(norm);}
                         basis.Add(b);
                     }
-                    if(Math.Abs(d-residual[n])>1+1e-9)continue;
+                    double prediction=(magnitude?Math.Abs(d):d)-residual[n];
+                    if(Math.Abs(prediction)>1+1e-9||magnitude&&prediction< -1e-9)continue;
                     double denom=.1;
                     for(int t=0;t<n;t++)denom+=w[t]*residual[t]*residual[t];
                     for(int k=0;k<12;k++)for(int t=0;t<n;t++)
@@ -65,7 +68,7 @@ namespace Tunek
 
         static void LengthArithmetic(){
             var reader=new CallShift.SpacingMemory();
-            var timing=new List<double[]>();var corrected=new List<double[]>();
+            var timing=new List<double[]>();var corrected=new List<double[]>();var sizes=new List<double[]>();
             var past=new List<SpacingExample>();var lengths=new List<double>();
             var rng=new Random(13617);
             Func<double[]> shape=()=>{
@@ -74,13 +77,13 @@ namespace Tunek
                 for(int i=0;i<36;i++)if(i%12==0||i%12==11||i%12==4)code[i]=(byte)rng.Next(1,256);
                 return SequenceVector(code,false);
             };
-            double worst=0;int tested=0,active=0;
+            double worst=0,deviation=0;int tested=0,active=0,extra=0,weighted=0;
             for(int n=0;n<48;n++){
                 double x=(n%5-2)*.25,d=rng.NextDouble()-.5;
                 var h=new SpacingExample{First=shape(),Middle=shape(),End=shape(),Contrast=x};
                 var baseline=shape();
                 reader.Issue(h.First,h.Middle,baseline,1-x,1+x,d);
-                if(reader.Duration.HasValue)throw new Exception("Stale duration estimate");
+                if(reader.Duration.HasValue||reader.Magnitude.HasValue)throw new Exception("Stale duration estimate");
                 var onset=reader.Complete(h.First,h.Middle,h.End);
                 if(n>0){
                     var timed=ShiftMix(timing,baseline,SpacingReplay(past,h,baseline),h.End);
@@ -88,6 +91,16 @@ namespace Tunek
                     double share=ShiftShare(corrected);
                     var learned=ShiftMix(corrected,timed,candidate,h.End);
                     Func<double[],double> loss=v=>v.Zip(h.End,(a,b)=>Math.Abs(a-b)).Sum()/6;
+                    var bySize=LengthReplay(past,lengths,h,d,learned,true);
+                    double blend=ShiftShare(sizes);
+                    var final=ShiftMix(sizes,learned,bySize,h.End);
+                    if(reader.Magnitude.HasValue){
+                        var t=reader.Magnitude.Value;
+                        if(n<=4||t.Prior!=n||t.Contrast!=Math.Abs(d))throw new Exception("Premature magnitude evidence");
+                        extra++;if(t.Share>0)weighted++;
+                        deviation=new[]{deviation,Math.Abs(blend-t.Share),Math.Abs(loss(final)-t.Error),
+                            Math.Abs(loss(bySize)-t.CandidateError)}.Max();
+                    }else if(Math.Abs(loss(bySize)-loss(learned))>1e-10)throw new Exception("Missing size evidence");
                     if(n<=3){
                         if(reader.Duration.HasValue)throw new Exception("Length confounded with onset spacing");
                     }else{
@@ -101,6 +114,9 @@ namespace Tunek
                 past.Add(h);lengths.Add(d);
             }
             reader.Interrupt();
+            Console.WriteLine("    MAGNITUDE batch n={0} active={1} error={2:E6}",extra,weighted,deviation);
+            Check(extra>=40&&weighted>0&&deviation<1e-10&&!reader.Magnitude.HasValue,
+                "Süre değişiminin büyüklüğü için yön ve aralıklar ayrılınca bağımsız hesap ağırlık ve hatayla uyuşuyor");
             Console.WriteLine("    DURATION batch n={0} active={1} error={2:E6}",tested,active,worst);
             Check(tested==44&&active>0&&worst<1e-10&&!reader.Duration.HasValue,
                 "Süre düzeltmesi tam geçmişten dikleştirme ile hesaplanan 44 çok bantlı tahminle eşleşiyor");
@@ -137,6 +153,7 @@ namespace Tunek
             Check(a.Equals(b),"Tahmin edilen sesin başlangıcı ve süresi, teslim saati ve yinelenen bildirimler tahmini değiştirmiyor");
             CallLengthStudy();
             ClipWaveCheck();
+            CallMagnitudeChecks();
         }
     }
 }

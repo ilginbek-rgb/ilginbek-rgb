@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="824" height="254" viewBox="0 0 824 254" role="img" aria-labelledby="name detail">
+  <title id="name">Four pairs of synthetic sound clips</title>
+  <desc id="detail">The second clip starts one second after the first. Switching from 125 to 500 ms or back gives opposite signed contrasts but the same magnitude. Two equal clips give zero at both lengths.</desc>
+  <rect width="824" height="254" rx="14" fill="#f3f6f5"/>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="#193953">
+    <path d="M56 42h264m-264 -5v10m264 -10v10" stroke="#526d78" stroke-width="1.5" fill="none"/>
+    <text x="188" y="29">1000 ms</text>
+    <path d="M56 47v187M320 47v187" stroke="#799097" stroke-dasharray="4 4"/>
+    <path d="M550 16v220M685 16v220" stroke="#ccd9df"/>
+    <text x="618" y="36">d</text>
+    <text x="750" y="36">|d|</text>
+    <g transform="translate(0 75)">
+      <text x="26" y="6">A</text>
+      <rect x="56" y="-11" width="33" height="22" rx="3" fill="#00685e"/>
+      <text x="136" y="6">125 ms</text>
+      <rect x="320" y="-11" width="132" height="22" rx="3" fill="#00685e"/>
+      <text x="499" y="6">500 ms</text>
+      <text x="618" y="6">+0.60</text>
+      <text x="750" y="6" fill="#9d450f">0.60</text>
+    </g>
+    <g transform="translate(0 121)">
+      <text x="26" y="6">B</text>
+      <rect x="56" y="-11" width="132" height="22" rx="3" fill="#00685e"/>
+      <text x="235" y="6">500 ms</text>
+      <rect x="320" y="-11" width="33" height="22" rx="3" fill="#00685e"/>
+      <text x="400" y="6">125 ms</text>
+      <text x="618" y="6">−0.60</text>
+      <text x="750" y="6" fill="#9d450f">0.60</text>
+    </g>
+    <g transform="translate(0 167)">
+      <text x="26" y="6">C</text>
+      <rect x="56" y="-11" width="33" height="22" rx="3" fill="#00685e"/>
+      <text x="136" y="6">125 ms</text>
+      <rect x="320" y="-11" width="33" height="22" rx="3" fill="#00685e"/>
+      <text x="400" y="6">125 ms</text>
+      <text x="618" y="6">0</text>
+      <text x="750" y="6" fill="#193953">0</text>
+    </g>
+    <g transform="translate(0 213)">
+      <text x="26" y="6">D</text>
+      <rect x="56" y="-11" width="132" height="22" rx="3" fill="#00685e"/>
+      <text x="235" y="6">500 ms</text>
+      <rect x="320" y="-11" width="132" height="22" rx="3" fill="#00685e"/>
+      <text x="499" y="6">500 ms</text>
+      <text x="618" y="6">0</text>
+      <text x="750" y="6" fill="#193953">0</text>
+    </g>
+  </g>
+</svg>
