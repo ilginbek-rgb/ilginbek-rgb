@@ -16,11 +16,14 @@ namespace Tunek
             static readonly double Factor=Tissue/(Tissue-Membrane);
             static readonly double Weight=Factor*(Decay-Leak)/(1-Leak);
             readonly bool rate,recovery;
-            readonly double gain;
+            readonly double gain,spread,relayGain;
             double strain;
             internal int Ticks {get;private set;}
-            internal ShearTrace(bool rate,double gain,bool recovery=false){
-                Validate(gain,"gain");Finite(2*gain);
+            internal ShearTrace(bool rate,double gain,bool recovery=false,double spread=0,double relayGain=1){
+                if(!(spread>=0&&spread<1))throw new ArgumentOutOfRangeException("spread");
+                if(!(relayGain>=.5&&relayGain<=2))throw new ArgumentOutOfRangeException("relayGain");
+                Validate(gain,"gain");Finite(2*gain*(1+spread));
+                this.spread=spread;this.relayGain=relayGain;
                 this.rate=rate;this.gain=gain;this.recovery=recovery;
             }
 
@@ -45,17 +48,39 @@ namespace Tunek
                 return end;
             }
 
-            struct Path {
-                // Three synchronized copies of the same ending converge
-                // on one relay. Opposite directions never share a queue.
-                PlantarAfferents.Cell sensor,relay;
+            // Each ending has its own membrane, refractory period,
+            // conduction queue and releasable pool. Convergence happens
+            // after release. No averaging of deficits across terminals.
+            struct Ending {
+                PlantarAfferents.Cell sensor;
                 PlantarAfferents.Synapse terminal;
-                internal Traffic Step(double input,bool recovery){
+                internal double Step(double input,bool recovery,ref Traffic events){
                     bool fired=sensor.StepCurrent(input);
                     double release=terminal.Advance(fired);
-                    double drive=recovery?terminal.WeightedConductance:terminal.Conductance;
-                    return new Traffic{Emitted=fired?3:0,Arrivals=release>0?3:0,
-                        Sum=3*release,RelayPulses=relay.StepCurrent(3*drive)?1:0};
+                    if(fired)events.Emitted++;
+                    if(release>0)events.Arrivals++;
+                    events.Sum+=release;
+                    return recovery?terminal.WeightedConductance:terminal.Conductance;
+                }
+            }
+            struct Path {
+                Ending middle,low,high;
+                PlantarAfferents.Cell relay;
+                internal Traffic Step(double input,bool recovery,double spread,double outputGain){
+                    var events=new Traffic();
+                    double drive=middle.Step(input,recovery,ref events);
+                    if(spread==0){
+                        // Identical states remain synchronous. Preserve
+                        // the original single calculation and triple cost.
+                        drive*=3;
+                        events.Emitted*=3;events.Arrivals*=3;events.Sum*=3;
+                    }else{
+                        // Three sensitivities, unchanged total input.
+                        drive+=low.Step(input*(1-spread),recovery,ref events);
+                        drive+=high.Step(input*(1+spread),recovery,ref events);
+                    }
+                    events.RelayPulses=relay.StepCurrent(outputGain*drive)?1:0;
+                    return events;
                 }
             }
             Path forward,back;
@@ -68,8 +93,8 @@ namespace Tunek
                 Record(a,b);
             }
             void Record(double a,double b){
-                plus[Ticks]=forward.Step(gain*a,recovery);
-                minus[Ticks]=back.Step(gain*b,recovery);
+                plus[Ticks]=forward.Step(gain*a,recovery,spread,relayGain);
+                minus[Ticks]=back.Step(gain*b,recovery,spread,relayGain);
                 Ticks++;
             }
             internal Traffic Read(int tick,bool positive){

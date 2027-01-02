@@ -8,9 +8,10 @@ namespace Tunek
     {
         // Only the test geometry knows the order in which the material
         // is moving. Both sites cover 0.25 mm, centres 0.25 mm apart.
-        static Shear SiteRecord(Impact m,double start,double cycles,double pitch,double[] input=null){
+        static Shear SiteRecord(Impact m,double start,double cycles,double pitch,double[] input=null,
+            double spread=0,double relayGain=1){
             var band=new Shear.Bands(m,40,pitch,.00025,cycles-Math.Floor(cycles),.6);
-            var trace=new Shear(true,24,true);
+            var trace=new Shear(true,24,true,spread,relayGain);
             for(int t=0;t<250;t++){
                 double signed=trace.ObserveBands(band,(t-start)*.001);
                 if(input!=null)input[t]=signed;

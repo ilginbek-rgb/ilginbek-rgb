@@ -7,15 +7,27 @@ namespace Tunek
         internal sealed partial class ShearTrace
         {
             // Ordered coincidences across two sites on the same foot.
-            // Read only post-synaptic events. The observer never sees a
-            // displacement, surface phase, contact time or speed.
+            // Emissions, delayed arrivals, released amount and relay
+            // spikes have separate histories. None can drive another's
+            // score. No displacement, surface phase or speed enters.
             internal sealed class RelayOrder {
                 readonly ShearTrace lower,higher;
                 readonly double keep;
-                double priorLow,priorHigh,priorLowCount,priorHighCount;
+                struct Lag {
+                    double low,high;
+                    internal double Score;
+                    internal void Add(double a,double b,double retain){
+                        Score+=retain*(a*high-b*low);
+                        low=retain*low+a;high=retain*high+b;
+                    }
+                }
+                Lag emitted,arrived,released,relay,unsigned;
                 internal int Through {get;private set;}
-                internal double Contrast {get;private set;}
-                internal double Unsigned {get;private set;}
+                internal double Emitted {get{return emitted.Score;}}
+                internal double Arrived {get{return arrived.Score;}}
+                internal double Released {get{return released.Score;}}
+                internal double Contrast {get{return relay.Score;}}
+                internal double Unsigned {get{return unsigned.Score;}}
 
                 internal RelayOrder(ShearTrace low,ShearTrace high,double seconds){
                     if(low==null||high==null)throw new ArgumentNullException(low==null?"low":"high");
@@ -34,14 +46,13 @@ namespace Tunek
                         throw new ArgumentOutOfRangeException("through");
                     while(Through<through){
                         int i=Through++;
-                        int a=lower.plus[i].RelayPulses,b=lower.minus[i].RelayPulses;
-                        int c=higher.plus[i].RelayPulses,d=higher.minus[i].RelayPulses;
-                        Contrast+=keep*((a-b)*priorHigh-(c-d)*priorLow);
-                        Unsigned+=keep*((a+b)*priorHighCount-(c+d)*priorLowCount);
-                        priorLow=keep*priorLow+(a-b);
-                        priorHigh=keep*priorHigh+(c-d);
-                        priorLowCount=keep*priorLowCount+(a+b);
-                        priorHighCount=keep*priorHighCount+(c+d);
+                        var a=lower.plus[i];var b=lower.minus[i];
+                        var c=higher.plus[i];var d=higher.minus[i];
+                        emitted.Add(a.Emitted-b.Emitted,c.Emitted-d.Emitted,keep);
+                        arrived.Add(a.Arrivals-b.Arrivals,c.Arrivals-d.Arrivals,keep);
+                        released.Add(a.Sum-b.Sum,c.Sum-d.Sum,keep);
+                        relay.Add(a.RelayPulses-b.RelayPulses,c.RelayPulses-d.RelayPulses,keep);
+                        unsigned.Add(a.RelayPulses+b.RelayPulses,c.RelayPulses+d.RelayPulses,keep);
                     }
                 }
             }

@@ -10,6 +10,24 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Sessizlik hatayı örttüğünde
+
+[Yuvarlanan dalda](#parmağın-hangi-bölgesi-önce-sinyal-verdi) sonuç ilk bakışta daha iyiydi. Üç sinir ucunun duyarlılığı eşitken, kayma olmadığı hâlde 5.712 temasta yön sinyali çıktı. Duyarlılıkları birbirinden uzaklaştırınca bu sayı 432’ye düştü. Ancak kalan **6.912** temasın tamamında iki bölgeden en az birinin aktarım hücresi hiç atım üretmemişti.
+
+**[Sinyal nerede değişti](tests/SiteDiversityStudy.cs)** Her bölgenin pozitif ve negatif kanallarında üçer sinir ucunun toplam kazancını sabit tuttuk. Her ucun zar gerilimi, iletim hattı ve salım geçmişi ayrı. Üçü [aynı aktarım hücresine bağlanıyor](src/ShearTrace.cs). Desen aralığı 1 mm iken her satırda 7.344 kayma ve 7.344 kaymasız yuvarlanma var. İlk dört sayı kayma sırasında 250 ms boyunca izlenen [sıra ölçüsüne](src/RelayOrder.cs) ait. İki bölge de etkin olsa bile yön belirsiz kalabiliyor.
+
+| Kazançlar | Salım aynı yönde | Aktarım aynı yönde | Aktarım ters yönde | Bir bölge sessiz | Kaymasız temasta sinyal |
+|---|---:|---:|---:|---:|---:|
+| 24 / 24 / 24 | 7216 | 7216 | 124 | 4 | 5712 |
+| 18 / 24 / 30 | 7344 | 5780 | 108 | 1408 | 3024 |
+| 12 / 24 / 36 | 7344 | 2492 | 176 | 4624 | 432 |
+
+**[Etkinlikten öğrenme](src/RelayGain.cs)** 16 koşuda önce duyarlılıkları eşit tutup 64 temas boyunca birim salım başına aktarım atımlarını ölçtük. Aynı yükleri en geniş duyarlılık farkıyla dört kez tekrarladık. Tamamlanan her 16 temastan sonra kazancı exp(0,25 × (E − A)/(E + A)) ile çarpıp 0,5–2 aralığında tuttuk. E beklenen, A gerçekleşen atım sayısı. Hareket yönü öğrenmeye girmedi. Ortalama kazanç 1,202’ye ulaştı. Duyarlılıklar değişmediğinde son kazanç birden en fazla 0,002 saptı.
+
+**[Yeni yüzey ve yaklaşma hızları](tests/SiteGainStudy.cs)** Son öğrenilen kazancı sabitleyip bire ayarlanmış kazançla aynı yeni temaslar üzerinde karşılaştırdık. İki hesapta da en geniş duyarlılık farkını, 1,35 mm desen aralığını ve yeni başlangıç konumlarını kullandık. 1.024 kaymada doğru yön sayısı 458’den 476’ya, ters yön sayısı ise **34’ten 231’e** çıktı. 1.024 kaymasız kontrolde yanıltıcı sinyaller 137’den 249’a yükseldi. Etkinliğin toparlanması tek başına daha güvenilir bir kavramayı kanıtlamıyor. Hesap uçuş ve kararlardan ayrı çalışıyor.
+
+Yenilenme ve buharlaşma sonrası kayma başına ortalama ek enerji 10,524’ten 10,740 mJ/kg’a, depolanan ısı 6,577’den 6,713 mJ/kg’a, su kaybı 658’den 671 ng/kg’a çıktı. Model atımları ve salımı hesaba katıyor. Sinyali yükseltmenin kendisine ayrı maliyet atanmadı. [Bağımsız hesap](tests/SiteDiversityChecks.cs) 24.000 kanal adımını doğruladı. Koşulları değiştirme fikri [Alex’in büyüklük karşılaştırmalarını yeni durumlara taşımasından](https://pubmed.ncbi.nlm.nih.gov/1935007/) geldi. [Ördek gagasındaki duyu sinirleri](https://pubmed.ncbi.nlm.nih.gov/29109250/), [hücre kültüründe sinaps gücünün düzenlenmesi](https://pubmed.ncbi.nlm.nih.gov/9495341/), [sinaps enerjisi](https://pubmed.ncbi.nlm.nih.gov/24529383/) ve [papağanlarda serinleme](https://pubmed.ncbi.nlm.nih.gov/29440360/) ayrı konuları ele alıyor. Kazançlar, maliyetler ve öğrenme aralıkları Afrika grisinde ölçülmemiş model varsayımları.
+
 ## Parmağın hangi bölgesi önce sinyal verdi
 
 **Kayma olmadan da zaman farkı oluşabiliyor.** Yüzey deseni 1 mm arayla tekrarlandığında, dalın kaymadan yuvarlandığı 7.344 yapay temasın 5.712’sinde parmağın iki bölgesi farklı sırada sinyal verdi. İki bölgedeki basınç farklarının zamana göre değişimi aynı biçimdeydi ama genlikleri farklıydı. Sinir hücresi eşiğinden önce sıra ölçüsü sıfırdı. Bölgeler eşiği farklı anlarda aşabildi.

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Mehr Signale und mehr Fehler
+
+Eine kleine Gruppe simulierter Nervenzellen an der Zehe passte ihre Empfindlichkeit anhand bisheriger Nervenaktivität an. Auf einer neuen Oberfläche meldeten sie häufiger eine Richtung. Bei [1.024 Gleitkontakten](biology.de.md#wenn-ein-stilles-relais-einen-fehler-verdeckt) kamen 18 richtige und 197 falsche Werte hinzu. Der Vergleich bleibt außerhalb der Flugsteuerung.
+
 ## 2. Januar 2027 · Zeitversatz ohne Gleiten
 
 Zwei Stellen der Zehe feuerten nacheinander, obwohl der Ast ohne Schlupf rollte. Unterschiedlich starke Drucksignale konnten die Schwelle zu verschiedenen Zeiten überschreiten. Der [Vergleich am bewegten Ast](biology.de.md#welche-stelle-der-zehe-zuerst-feuerte) zeigt, warum der Zeitversatz allein keinen verlorenen Halt belegt.

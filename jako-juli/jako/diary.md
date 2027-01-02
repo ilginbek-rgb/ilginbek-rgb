@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · More signals and more mistakes
+
+We let a small group of simulated toe neurons adjust their sensitivity using only past nerve activity. On a new surface they signalled a direction more often. In [1,024 sliding contacts](biology.md#when-a-quieter-relay-hides-an-error) that meant 18 more correct readings and 197 more wrong ones. The comparison stays outside the flight controls.
+
 ## 2 January 2027 · A moving signal on a still patch
 
 Two points on a toe fired in sequence even when the branch rolled without slipping. Unequal pressures could cross the firing threshold at different times. Our [moving branch comparison](biology.md#which-part-of-the-toe-fired-first) shows why a neural delay alone cannot establish that Jako lost his grip.

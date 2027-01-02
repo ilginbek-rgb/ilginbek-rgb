@@ -10,6 +10,24 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn ein stilles Relais einen Fehler verdeckt
+
+Beim [rollenden Ast](#welche-stelle-der-zehe-zuerst-feuerte) sah das Ergebnis zunächst besser aus. Mit drei gleich empfindlichen Endigungen ergaben 5.712 Kontakte ohne Gleiten ein Richtungssignal. Bei breiter Streuung waren es nur 432. Bei allen **6.912** übrigen Rollkontakten blieb jedoch das Relais an mindestens einer der beiden Stellen stumm.
+
+**[Wo sich das Signal änderte](tests/SiteDiversityStudy.cs).** Pro Stelle und Polarität haben drei Endigungen dieselbe Gesamtverstärkung. Jede hat eine eigene Spannung, Verzögerungsleitung und Freisetzungsgeschichte. Sie [laufen auf einem Relais zusammen](src/ShearTrace.cs). Bei 1 mm Musterperiode umfasst jede Zeile 7.344 Gleitkontakte und 7.344 Rollkontrollen. Die ersten vier Anzahlen betreffen das Gleiten. Wir verglichen über 250 ms die [Reihenfolge](src/RelayOrder.cs) der freigesetzten Mengen und der Relaisimpulse. Auch zwei aktive Stellen können einen Gleichstand ergeben.
+
+| Verstärkung | Freisetzung passend | Relais passend | Relais gegenläufig | Eine Stelle stumm | Ausschlag beim Rollen |
+|---|---:|---:|---:|---:|---:|
+| 24 / 24 / 24 | 7216 | 7216 | 124 | 4 | 5712 |
+| 18 / 24 / 30 | 7344 | 5780 | 108 | 1408 | 3024 |
+| 12 / 24 / 36 | 7344 | 2492 | 176 | 4624 | 432 |
+
+**[Lernen aus der Aktivität](src/RelayGain.cs).** In 16 Läufen bestimmten wir die Relaisimpulse pro Freisetzungseinheit über 64 Kontakte mit gleicher Empfindlichkeit. Dann wiederholten wir die Belastungen viermal mit der breitesten Streuung. Alle 16 abgeschlossenen Kontakte multiplizierten wir die Verstärkung mit exp(0,25 × (E − A)/(E + A)) und begrenzten sie auf 0,5–2. E und A stehen für erwartete und tatsächliche Impulszahlen. Die Bewegungsrichtung blieb unbekannt. Die mittlere Verstärkung erreichte 1,202. Bei unveränderten Empfindlichkeiten wich der Endwert höchstens 0,002 von eins ab.
+
+**[Neue Oberfläche und Anfluggeschwindigkeiten](tests/SiteGainStudy.cs).** Wir verglichen die zuletzt gelernte Verstärkung mit dem festen Wert eins bei denselben neuen Kontakten. Für beide galt die breiteste Streuung bei 1,35 mm Musterperiode und neuen Startpositionen. Bei 1.024 Gleitkontakten stieg die Zahl passender Werte von 458 auf 476, die gegenläufiger Werte aber von **34 auf 231**. In 1.024 Rollkontrollen nahmen die Fehlsignale von 137 auf 249 zu. Wiederhergestellte Aktivität allein belegt keinen zuverlässigeren Griff. Der Vergleich bleibt von Flug und Handlungen getrennt.
+
+Nach Auffüllen und Verdunstung stieg der mittlere Zusatzbedarf pro Gleitkontakt von 10,524 auf 10,740 mJ/kg, die gespeicherte Wärme von 6,577 auf 6,713 mJ/kg und der Wasserverlust von 658 auf 671 ng/kg. Das Modell berechnet Impulse und Freisetzung, für die Verstärkung selbst fehlt ein eigener Kostenansatz. Eine [unabhängige Rechnung](tests/SiteDiversityChecks.cs) bestätigte 24.000 Kanalschritte. [Alex’ Übertragung von Größenvergleichen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regte den Wechsel an. [Nervenfasern im Entenschnabel](https://pubmed.ncbi.nlm.nih.gov/29109250/), [synaptische Skalierung in Zellkulturen](https://pubmed.ncbi.nlm.nih.gov/9495341/), [synaptische Energie](https://pubmed.ncbi.nlm.nih.gov/24529383/) und [Kühlung bei Papageien](https://pubmed.ncbi.nlm.nih.gov/29440360/) betreffen getrennte Fragen. Verstärkung, Kosten und Lernintervalle sind Modellannahmen ohne Kalibrierung am Graupapagei.
+
 ## Welche Stelle der Zehe zuerst feuerte
 
 **Ein Zeitversatz kann auch ohne Gleiten entstehen.** Bei einem Oberflächenmuster von 1 mm meldeten zwei Stellen der simulierten Zehe in 5.712 von 7.344 Rollkontakten ohne Schlupf nacheinander Impulse. Die Druckdifferenzen hatten den gleichen zeitlichen Verlauf mit unterschiedlichen Amplituden. Vor der Impulsschwelle war das Maß für die Reihenfolge null. Die beiden Stellen konnten die Schwelle zu verschiedenen Zeiten überschreiten.

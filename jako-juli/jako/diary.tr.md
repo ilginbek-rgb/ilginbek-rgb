@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Daha çok sinyal ve daha çok hata
+
+Parmağın küçük bir sinir hücresi grubunda duyarlılığın yalnızca önceki sinyallerle değişmesini modelledik. Yeni yüzeyde daha sık yön sinyali çıktı. [1.024 kayma temasında](biology.tr.md#sessizlik-hatayı-örttüğünde) doğru yön sayısı 18, yanlış yön sayısı 197 arttı. Bu hesabı uçuşa bağlamadık.
+
 ## 2 Ocak 2027 · Kaymadan gelen zaman farkı
 
 Dal kaymadan yuvarlanırken bile parmağın iki bölgesi farklı zamanlarda sinyal verdi. Farklı şiddetteki basınçlar sinir hücresinin eşiğini farklı anlarda aşabildi. [Hareketli dal hesabı](biology.tr.md#parmağın-hangi-bölgesi-önce-sinyal-verdi) bu gecikmenin tek başına Jako’nun ayağının kaydığını göstermeye yetmediğini ortaya koydu.

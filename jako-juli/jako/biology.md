@@ -10,6 +10,24 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When a quieter relay hides an error
+
+An apparently better result on the [rolling branch](#which-part-of-the-toe-fired-first) had a cost. With three equally sensitive endings, 5,712 contacts showed an order signal despite zero slip. Spreading their sensitivities cut that to 432. In all **6,912** remaining rolling contacts, at least one of the two sites sent no relay pulse at all.
+
+**[Where the signal changed](tests/SiteDiversityStudy.cs).** Three endings per site and polarity share the same total input gain. Each has its own voltage, delay and release history. They [converge on one relay](src/ShearTrace.cs). At 1 mm surface pitch we used 7,344 sliding contacts and 7,344 rolling controls per row. The first four counts cover sliding. We compared the [order](src/RelayOrder.cs) of released amounts with the order of relay spikes over 250 ms. A tie can also occur with two active sites.
+
+| Gains | Release aligned | Relay aligned | Relay opposite | A site silent | Nonzero on rolling |
+|---|---:|---:|---:|---:|---:|
+| 24 / 24 / 24 | 7216 | 7216 | 124 | 4 | 5712 |
+| 18 / 24 / 30 | 7344 | 5780 | 108 | 1408 | 3024 |
+| 12 / 24 / 36 | 7344 | 2492 | 176 | 4624 | 432 |
+
+**[Learning from activity alone](src/RelayGain.cs).** Across 16 runs we estimated relay spikes per unit of release over 64 contacts with identical sensitivities. We repeated the loads four times with the widest spread. Every 16 completed contacts, expected and actual relay counts E and A multiplied the next gain by exp(0.25 × (E − A)/(E + A)), bounded to 0.5–2. No direction labels entered. Mean gain reached 1.202. Repeating the original sensitivities kept the final gain within 0.002 of one.
+
+**[New surface and approach speeds](tests/SiteGainStudy.cs).** We froze each learned gain and compared it with a fixed gain of one on exactly the same new contacts. Both used the widest spread, a 1.35 mm pitch and new starting positions. Of 1,024 slides, aligned readings rose from 458 to 476 but opposite readings jumped from **34 to 231**. In 1,024 rolling controls false signals rose from 137 to 249. This rules out using restored activity alone as evidence of a more reliable grip. The comparison runs separately from flight and actions.
+
+After refill and evaporation, mean extra input per slide rose from 10.524 to 10.740 mJ/kg, stored heat from 6.577 to 6.713 mJ/kg and water loss from 658 to 671 ng/kg. The model charges for events and release, with no separate price for amplification. An [independent calculation](tests/SiteDiversityChecks.cs) reproduced 24,000 channel steps. [Alex’s transfer of size judgments](https://pubmed.ncbi.nlm.nih.gov/1935007/) inspired the new conditions. [Duck bill afferents](https://pubmed.ncbi.nlm.nih.gov/29109250/), [synaptic scaling in cortical cultures](https://pubmed.ncbi.nlm.nih.gov/9495341/), [synaptic energy](https://pubmed.ncbi.nlm.nih.gov/24529383/) and [parrot cooling](https://pubmed.ncbi.nlm.nih.gov/29440360/) motivate separate questions. Gains, costs and training intervals are numerical assumptions without African grey calibration.
+
 ## Which part of the toe fired first
 
 **A delay can appear without sliding.** With a 1 mm surface pattern, different parts of a simulated toe signalled in sequence in 5,712 of 7,344 rolling contacts without slip. The pressure differences at the two sites followed the same time course at different amplitudes. The order score was zero before the spike thresholds. The two sites could cross threshold at different times.
