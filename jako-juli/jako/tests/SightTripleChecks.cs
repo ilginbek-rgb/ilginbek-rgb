@@ -67,6 +67,39 @@ namespace Tunek
             rates.Weights=new double[12];
             if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Short rate posterior");
             rates.Weights=posterior;
+            var sign=rates.Polarity;
+            if(sign.Updates!=2||sign.Support!=rates.Support||
+               !sign.Weights.SequenceEqual(h.Patterns.Rates.Polarity.Weights)||
+               !CareReading.PairedSightLine(pool).Contains("tersine dönme"))throw new Exception("Sign storage");
+            var signed=sign.Weights;
+            foreach(double bad in new[]{double.NaN,double.NegativeInfinity,-.1,2.0,0.0}){
+                sign.Weights=(double[])signed.Clone();sign.Weights[0]=bad;
+                if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Invalid sign weight");
+            }
+            sign.Weights=new double[45];
+            if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Wrong sign dimension");
+            sign.Weights=signed;sign.Updates=3;
+            if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Extra sign updates");
+            sign.Updates=2;sign.Support=1;
+            if(copy.Mind.Language.Valid(copy.Time))throw new Exception("Missing sign evidence");
+            sign.Support=rates.Support;
+            doc.Descendants("Rates").Elements("Polarity").Remove();
+            doc.Save(store.FileName);
+            var beforeSign=Store.Read(store.FileName);
+            var previousRates=history(beforeSign).Patterns.Rates;
+            if(previousRates.Polarity!=null||!previousRates.Weights.SequenceEqual(posterior))
+                throw new Exception("Inferred older sign weights");
+            for(int i=0;i<3;i++){
+                var test=DecodeSoloTest(beforeSign,1050+20*i,"y"+(char)('p'+i));
+                if(i==2){
+                    var t=test.SoloTrials.Single().Pair.Sequence.Value.Context.Value;
+                    if(t.Polarity!=t.RateMix)throw new Exception("Inferred older sign forecast");
+                }
+                SettleSolo(beforeSign,test,i==1);
+            }
+            Check(previousRates.Polarity.Updates==1&&previousRates.Polarity.Support==1&&
+                history(beforeSign).Patterns.Updates==3&&beforeSign.Mind.Language.Valid(beforeSign.Time),
+                "Önceki sıklık belleği korunuyor. Yeni yön hesabı ilk geçerli üçlüden başlıyor");
             doc.Descendants("Patterns").Elements("Rates").Remove();
             doc.Save(store.FileName);
             var noRates=Store.Read(store.FileName);
@@ -193,6 +226,7 @@ namespace Tunek
             TriplePatternChecks();
             SightRecurrenceChecks();
             PatternTransferChecks();
+            PolarityTransferChecks();
         }
 
         static void TripleMomentChecks(){

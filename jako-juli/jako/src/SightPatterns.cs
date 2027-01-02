@@ -21,6 +21,7 @@ namespace Tunek
             const int Sequence=12;
             [XmlAttribute] public double Support;
             [XmlAttribute] public double[] Weights;
+            public SightPolarity Polarity;
 
             static double Keep(long gap){return Math.Pow(.5,gap/256.0);}
             static double Prior(int i){return i==Sequence?.5:.5/Sequence;}
@@ -61,7 +62,7 @@ namespace Tunek
                     if(!(Weights[i]>=minimum-1e-14&&Weights[i]<=1))return false;
                     sum+=Weights[i];
                 }
-                return Math.Abs(1-sum)<1e-10;
+                return Math.Abs(1-sum)<1e-10&&(Polarity==null||Polarity.Valid(updates,Support));
             }
         }
 
@@ -91,6 +92,8 @@ namespace Tunek
             // recent outcome in the sequence. No retrospective replay.
             if(elapsed<=0)return;
             if(Rates==null)Rates=new RateEvidence();
+            if(Rates.Polarity==null)Rates.Polarity=new SightPolarity();
+            Rates.Polarity.Learn(t,hit,elapsed);
             Rates.Learn(t.Pattern,hit,elapsed);
             if(Updates==0)Weights=new double[Baseline+1];
             double retain=Retain(elapsed),mass=0;

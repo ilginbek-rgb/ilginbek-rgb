@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · A reversal or a lost clue?
+
+The detector’s pattern changed at unpredictable times. The observer got no warning. In [48 simulated runs](research.md#when-the-pattern-reverses) it made better forecasts every time the relationship repeatedly reversed. When the connection disappeared entirely, it did worse in 45 runs. Forgetting an old link and learning its opposite pose different problems.
+
 ## 2 January 2027 · The moment before a foot takes weight
 
 Two [models of the same landing](biology.md#a-threshold-with-a-short-memory) agreed on how often both feet sent a pulse before they bore weight. We nearly missed what changed. At one-millisecond sampling, the first pulse came later in four individual foot readings when the firing threshold followed recent voltage. In one more, only the fixed threshold produced a pulse before the load reading. The simulated toes followed identical paths.

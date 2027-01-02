@@ -14,6 +14,36 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the pattern reverses
+
+A familiar word appears beside a new one. The visual detector was silent twice. Last time that happened it fired next. If the pattern has reversed elsewhere, can the observer use that evidence before it sees the answer here?
+
+[Alex transferred a relative size comparison to new examples.](https://pubmed.ncbi.nlm.nih.gov/1935007/) In a separate study, [kea faced reversals at different points in a session](https://link.springer.com/article/10.1007/s10071-021-01524-1). We borrowed two questions about generalization and change. The [simulation](tests/SightPolarityChecks.cs) predicts a detector response. It gives no measure of word comprehension in an African grey.
+
+**How it works.** Two prior detections give four possible histories. There are 16 ways to assign a yes or no prediction to all four. The [new observer](src/SightPolarity.cs) keeps two copies of each. In one, support can move directly to the opposite answers for all four histories. In the other, it stays with the same answers. A result can weaken a pattern without favoring its opposite. Equal odds, twelve constant rates and the [earlier forecast](#how-much-does-order-tell-us) compete for weight too.
+
+The observer receives no change signal. Each prediction is frozen before the visual result. Hearing the familiar word advances the clock. Extra camera frames add no trials. Missing results interrupt the history. Older saves start the new comparison without retrospective scores. The [panel](src/CareReading.cs) shows errors separately. These predictions have no role in speech or action selection.
+
+**New companions.** Each row uses 48 runs with two familiar words in both positions, a fresh companion on every encounter and random seeds separate from development. We scored encounters 161–320 while learning continued. The starting rule usually predicts the opposite of the older result, with 5% noise. Irregular changes occur after 16–64 encounters. The two controls keep the transferable weight in place or share it among the 15 other mappings. Lower mean squared error is better. The last column compares the reversal model with the earlier forecast across runs.
+
+| Detection pattern | Eligible / clear | Earlier | Stay | Redistribute | Reverse | Lower / higher |
+|---|---:|---:|---:|---:|---:|---:|
+| Stable | 7680/7680 | 0.070078 | 0.057684 | 0.059298 | 0.059244 | 48/0 |
+| Reverses once | 7680/7680 | 0.114178 | 0.119825 | 0.111580 | 0.106903 | 48/0 |
+| Reverses every 40 | 7680/7680 | 0.223429 | 0.224473 | 0.219533 | 0.182023 | 48/0 |
+| Irregular reversals | 7680/7680 | 0.215487 | 0.217235 | 0.212484 | 0.181123 | 48/0 |
+| All 16 starting rules, irregular reversals | 7680/7680 | 0.201045 | 0.200633 | 0.199119 | 0.181010 | 48/0 |
+| New random rule each change | 7680/7680 | 0.163032 | 0.164519 | 0.157304 | 0.162680 | 25/23 |
+| Becomes random at 161 | 7680/7680 | 0.262841 | 0.264359 | 0.264353 | 0.264230 | 3/45 |
+| Independent 25% | 7680/7680 | 0.200198 | 0.199793 | 0.199801 | 0.199807 | 38/10 |
+| Independent 50% | 7680/7680 | 0.256188 | 0.254539 | 0.254527 | 0.254518 | 46/2 |
+| Every 40, 20% missing | 3864/6097 | 0.233639 | 0.235143 | 0.234539 | 0.226357 | 40/8 |
+| Every 40, 50% missing | 968/3822 | 0.246744 | 0.247136 | 0.247014 | 0.246751 | 23/25 |
+
+**What transferred?** Consider a history seen in the preceding phase. We scored its first return after at least one other history had been observed in the new phase for that word and position. Across 791 such returns after irregular reversals, error fell from 0.300634 to 0.252282. With a fresh random rule the error on 688 returns rose from 0.272648 to 0.273804. When the signal disappeared entirely, the new forecast did worse in 45 of 48 runs. With half the observations missing, only 968 of 3,822 clear outcomes were eligible.
+
+**Assumptions.** Half the starting weight goes to the earlier forecast, a quarter to constant rates, an eighth to equal odds and an eighth to the 32 copies. Each mapping assigns 15/16 to its expected answer. The difference between opposite weights in the switching group has a 16-hearing half-life from switching alone. The half-lives for fading to equal odds and returning toward the prior are 64 and 256 hearings. The new estimate contributes *n / (16 + n)*, where *n* counts eligible observations discounted over the same 256-hearing half-life. We chose these parameters in pilot comparisons.
+
 ## What the pause predicts
 
 A simulated sound always arrived half a second after the last body reading. For a face, the gap was always two seconds. Stress and fatigue changed together after the sound and in opposite directions after the face. The cue predicted every outcome. So did the pause.

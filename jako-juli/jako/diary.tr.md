@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Bağ tersine mi döndü, yoksa koptu mu?
+
+Görsel örüntü düzensiz aralıklarla değişti. Gözlemciye önceden haber verilmedi. Bağ tekrar tekrar tersine döndüğünde [48 yapay dizinin tamamında](research.tr.md#bir-örüntü-tersine-döndüğünde) tahmin hatası azaldı. Bağ tamamen kaybolduğunda ise 45 dizide hata arttı. Eski bir bağlantının zayıflamasıyla tersinin öğrenilmesini ayrı ayrı izliyoruz.
+
 ## 2 Ocak 2027 · Ayağa yük binmeden hemen önce
 
 [Aynı inişi izleyen iki modelde](biology.tr.md#kısa-süreli-belleği-olan-bir-eşik) yük binmeden önce iki ayağın da sinyal verdiği iniş sayısı eşitti. Farkı ayaklara tek tek bakınca gördük. Milisaniyelik ölçümlerde gerilimin yakın geçmişini hesaba kattığımızda dört örnekte ilk atım gecikti. Bir başka örnekte yalnızca sabit eşikli model yük ölçümünden önce atım verdi. İki hesapta da parmaklar aynı yolu izledi.

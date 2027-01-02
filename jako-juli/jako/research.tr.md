@@ -14,6 +14,36 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir örüntü tersine döndüğünde
+
+Tanıdık bir sözcüğün yanında yeni bir sözcük duyuluyor. Nesne algılayıcısı iki kez üst üste sinyal vermedi. Geçen sefer böyle olduğunda ardından bir sinyal gelmişti. Başka dizilerde ilişki tersine döndüyse gözlemci bu bilgiyle yeni sonucu öngörebilir mi?
+
+[Alex göreli büyüklük karşılaştırmasını yeni örneklere taşıyabilmişti.](https://pubmed.ncbi.nlm.nih.gov/1935007/) Ayrı bir çalışmada [kea papağanlarında doğru seçeneğin değiştiği an farklılaştırıldı](https://link.springer.com/article/10.1007/s10071-021-01524-1). Buradan aktarım ve değişimle ilgili iki soru aldık. [Simülasyon](tests/SightPolarityChecks.cs) görsel algılayıcının sinyal verip vermeyeceğini tahmin ediyor. Bir Afrika grisinin sözcükleri ne kadar anladığını ölçmüyor.
+
+**Karşılaştırma nasıl işliyor?** Son iki gözlem dört farklı dizi oluşturabilir. Bu dizilerin her birine evet veya hayır yanıtı atamanın 16 yolu var. [Yeni gözlemci](src/SightPolarity.cs) her olasılığın iki kopyasını tutuyor. Birinde ağırlık dört yanıtın da tersine döndüğü örüntüye doğrudan geçebiliyor. Diğerinde aynı örüntüde kalıyor. Bir örüntünün zayıflaması, tersinin güçlenmesini gerektirmiyor. Eşit olasılık, on iki sabit sıklık ve [önceki tahmin](#görülme-sıklığı-ve-sıra) de karşılaştırmaya katılıyor.
+
+Gözlemciye değişimin ne zaman olduğu söylenmiyor. Görsel sonuç gelmeden tahmin sabitleniyor. Zamanı tanıdık sözcüğün duyulma sayısı belirliyor. Ek kamera kareleri yeni gözlem sayılmıyor. Eksik sonuç diziyi kesiyor. Eski kayıtlarda yeni karşılaştırma geçmişe puan vermeden başlıyor. [Panel](src/CareReading.cs) hataları ayrı gösteriyor. Bu tahminler konuşmaya veya eylem seçimine yön vermiyor.
+
+**Yeni eşlikçiler.** Her satırda 48 dizi var. İki tanıdık sözcüğü her iki sırada da kullandık. Yanlarındaki sözcük her seferinde yeniydi. Geliştirmede kullanılanlardan farklı rastgele dizilerle, öğrenme sürerken 161–320. karşılaşmaları puanladık. Başlangıçta çoğunlukla iki önceki sonucun tersini aldık ve %5 gürültü ekledik. Düzensiz değişimler 16–64 karşılaşma arayla gerçekleşti. İki kontrol hesabı aktarılabilir ağırlığı ya yerinde tuttu ya da diğer 15 örüntüye eşit dağıttı. Düşük ortalama karesel hata daha iyi. Son sütun yeni hesabı önceki tahminle dizi bazında karşılaştırıyor.
+
+| Örüntü | Uygun / net | Önceki | Sabit | Dağıtım | Tersine dönüş | Düşük / yüksek |
+|---|---:|---:|---:|---:|---:|---:|
+| Sabit | 7680/7680 | 0,070078 | 0,057684 | 0,059298 | 0,059244 | 48/0 |
+| Tek dönüş | 7680/7680 | 0,114178 | 0,119825 | 0,111580 | 0,106903 | 48/0 |
+| Her 40 karşılaşmada dönüş | 7680/7680 | 0,223429 | 0,224473 | 0,219533 | 0,182023 | 48/0 |
+| Düzensiz dönüş | 7680/7680 | 0,215487 | 0,217235 | 0,212484 | 0,181123 | 48/0 |
+| 16 başlangıç kuralı, düzensiz dönüş | 7680/7680 | 0,201045 | 0,200633 | 0,199119 | 0,181010 | 48/0 |
+| Her değişimde rastgele yeni kural | 7680/7680 | 0,163032 | 0,164519 | 0,157304 | 0,162680 | 25/23 |
+| 161. karşılaşmadan itibaren rastgele | 7680/7680 | 0,262841 | 0,264359 | 0,264353 | 0,264230 | 3/45 |
+| Bağımsız %25 | 7680/7680 | 0,200198 | 0,199793 | 0,199801 | 0,199807 | 38/10 |
+| Bağımsız %50 | 7680/7680 | 0,256188 | 0,254539 | 0,254527 | 0,254518 | 46/2 |
+| Her 40’ta dönüş, %20 eksik | 3864/6097 | 0,233639 | 0,235143 | 0,234539 | 0,226357 | 40/8 |
+| Her 40’ta dönüş, %50 eksik | 968/3822 | 0,246744 | 0,247136 | 0,247014 | 0,246751 | 23/25 |
+
+**Ne aktarıldı?** Önceki evrede görülen bir dizinin, aynı sözcük ve konum için yeni evrede başka bir dizi gözlendikten sonraki ilk dönüşüne baktık. Düzensiz tersine dönüşlerin ardından bu koşulu sağlayan 791 örnekte hata 0,300634’ten 0,252282’ye indi. Kuralın yeniden rastgele seçildiği 688 örnekte ise 0,272648’den 0,273804’e çıktı. Öngörülebilirlik tamamen kaybolduğunda yeni tahmin 48 dizinin 45’inde daha kötüydü. Sonuçların yarısı gizlendiğinde 3.822 net sonucun yalnızca 968’i karşılaştırmaya uygundu.
+
+**Varsayımlar.** Başlangıç ağırlığının yarısı önceki tahmine, dörtte biri sabit sıklıklara, sekizde biri eşit olasılığa, sekizde biri 32 kopyaya ayrılıyor. Her örüntü beklediği yanıta 15/16 olasılık veriyor. Tek başına tersine dönüş hesabında zıt ağırlıkların farkı için yarılanma süresi 16 karşılaşma. Eşit olasılığa doğru sönüm için bu süre 64, başlangıç dağılımına dönüş için 256 karşılaşma. Yeni hesabın payı *n / (16 + n)*. Burada *n*, ağırlığı 256 karşılaşmada yarıya inen uygun gözlemlerin toplamı. Bu değerleri ön karşılaştırmalarda seçtik.
+
 ## Geçen süre neyi haber veriyor
 
 Simülasyonda ses hep son beden ölçümünden yarım saniye sonra geldi. Yüz için bu aralık hep iki saniyeydi. Sesin ardından stres ve yorgunluk aynı yönde, yüzün ardından zıt yönlerde değişti. Duyum her sonucu doğru öngördü. Yalnızca geçen süreye bakmak da aynı sonucu verdi.

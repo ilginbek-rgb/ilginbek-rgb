@@ -41,13 +41,13 @@ namespace Tunek
 
         internal struct Trial {
             internal int Row;
-            internal double One,Two,Slow,Blend,Return,Revised,Calibrated,Pattern,RateMix;
+            internal double One,Two,Slow,Blend,Return,Revised,Calibrated,Pattern,RateMix,Polarity;
         }
         internal static Trial Forecast(bool older,bool previous,double mix,long hearing,SightTriples h){
             int row=(older?4:0)+(previous?2:0);
             var t=new Trial{Row=row,One=.5,Two=.5,Slow=mix,Blend=mix,Return=.5,Revised=mix,Calibrated=mix};
             if(h==null){
-                t.RateMix=t.Pattern=SightPatterns.Predict(null,t,0);
+                t.Polarity=t.RateMix=t.Pattern=SightPatterns.Predict(null,t,0);
                 return t;
             }
             long gap=Math.Max(0,hearing-h.Latest);
@@ -69,7 +69,9 @@ namespace Tunek
             t.Calibrated=t.Revised=t.Blend;
             if(h.Recurrence!=null)h.Recurrence.Forecast(ref t,gap);
             t.Pattern=SightPatterns.Predict(h.Patterns,t,gap);
-            t.RateMix=h.Patterns==null||h.Patterns.Rates==null?t.Pattern:h.Patterns.Rates.Predict(t.Pattern,gap);
+            var rates=h.Patterns==null?null:h.Patterns.Rates;
+            t.RateMix=rates==null?t.Pattern:rates.Predict(t.Pattern,gap);
+            t.Polarity=rates==null||rates.Polarity==null?t.RateMix:rates.Polarity.Predict(t,gap);
             return t;
         }
         internal void Score(Trial t,long hearing,double mix,bool hit){

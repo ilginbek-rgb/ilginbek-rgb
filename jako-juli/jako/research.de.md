@@ -14,6 +14,36 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn sich ein Muster umkehrt
+
+Ein bekanntes Wort steht neben einem neuen. Zweimal blieb der Bilddetektor stumm. Beim letzten Mal folgte darauf ein Treffer. Kann die Auswertung eine Umkehr in anderen Fällen nutzen, bevor sie das Ergebnis für diese Folge kennt?
+
+[Alex übertrug einen relativen Größenvergleich auf neue Beispiele.](https://pubmed.ncbi.nlm.nih.gov/1935007/) In einer anderen Studie [wechselte bei Keas die Zuordnung zu unterschiedlichen Zeitpunkten](https://link.springer.com/article/10.1007/s10071-021-01524-1). Daraus übernahmen wir Fragen zur Übertragung und zum Wechsel. Die [Simulation](tests/SightPolarityChecks.cs) sagt die Antwort eines Bilddetektors voraus. Daraus lässt sich kein Wortverständnis eines Graupapageis ableiten.
+
+**Der Vergleich.** Zwei frühere Ergebnisse ergeben vier mögliche Folgen. Es gibt 16 Möglichkeiten, jeder Folge eine Ja- oder Nein-Prognose zuzuordnen. Die [neue Auswertung](src/SightPolarity.cs) führt jede Zuordnung doppelt. Eine Kopie kann Gewicht direkt an die vollständig umgekehrte Zuordnung abgeben. Bei der anderen bleibt es bei der bisherigen Zuordnung. Ein Muster kann auch an Gewicht verlieren, ohne dass sein Gegenteil gewinnt. Gleiche Chancen, zwölf feste Häufigkeiten und die [bisherige Vorhersage](#was-die-reihenfolge-verrät) konkurrieren ebenfalls um Gewicht.
+
+Der Wechsel wird dem Modell nicht mitgeteilt. Jede Prognose steht vor dem Bildergebnis fest. Die Zeit zählt in Begegnungen mit dem bekannten Wort. Zusätzliche Kamerabilder erhöhen die Zahl der Beobachtungen nicht. Fehlende Ergebnisse unterbrechen die Folge. Bei alten Speicherständen beginnt der Vergleich ohne nachträgliche Wertung. Das [Beobachtungsfenster](src/CareReading.cs) zeigt die Fehler getrennt an. Die Prognosen bestimmen weder Äußerungen noch Handlungen.
+
+**Neue Begleitwörter.** Jede Zeile umfasst 48 Durchläufe mit zwei bekannten Wörtern an beiden Positionen. Das Begleitwort war jedes Mal neu. Die Zufallsfolgen unterschieden sich von denen der Entwicklung. Gewertet wurden die Begegnungen 161–320 bei laufendem Lernen. Ausgangspunkt war meist das Gegenteil des älteren Ergebnisses mit 5 % Fehlern. Unregelmäßige Wechsel folgten nach 16–64 Begegnungen. Die Kontrollen behalten das übertragbare Gewicht bei oder verteilen es auf die 15 übrigen Zuordnungen. Kleinere mittlere quadratische Fehler sind besser. Die letzte Spalte vergleicht die Umkehr mit der bisherigen Vorhersage je Durchlauf.
+
+| Muster | Nutzbar / eindeutig | Bisher | Bleiben | Umverteilen | Umkehren | Kleiner / größer |
+|---|---:|---:|---:|---:|---:|---:|
+| Stabil | 7680/7680 | 0,070078 | 0,057684 | 0,059298 | 0,059244 | 48/0 |
+| Eine Umkehr | 7680/7680 | 0,114178 | 0,119825 | 0,111580 | 0,106903 | 48/0 |
+| Umkehr alle 40 | 7680/7680 | 0,223429 | 0,224473 | 0,219533 | 0,182023 | 48/0 |
+| Unregelmäßige Umkehr | 7680/7680 | 0,215487 | 0,217235 | 0,212484 | 0,181123 | 48/0 |
+| Alle 16 Startregeln, unregelmäßige Umkehr | 7680/7680 | 0,201045 | 0,200633 | 0,199119 | 0,181010 | 48/0 |
+| Jeweils neu ausgeloste Regel | 7680/7680 | 0,163032 | 0,164519 | 0,157304 | 0,162680 | 25/23 |
+| Ab 161 zufällig | 7680/7680 | 0,262841 | 0,264359 | 0,264353 | 0,264230 | 3/45 |
+| Unabhängig 25 % | 7680/7680 | 0,200198 | 0,199793 | 0,199801 | 0,199807 | 38/10 |
+| Unabhängig 50 % | 7680/7680 | 0,256188 | 0,254539 | 0,254527 | 0,254518 | 46/2 |
+| Alle 40, 20 % fehlen | 3864/6097 | 0,233639 | 0,235143 | 0,234539 | 0,226357 | 40/8 |
+| Alle 40, 50 % fehlen | 968/3822 | 0,246744 | 0,247136 | 0,247014 | 0,246751 | 23/25 |
+
+**Was ließ sich übertragen?** Wir betrachteten Folgen aus der vorherigen Phase, die erstmals wiederkehrten, nachdem bei demselben Wort an derselben Position bereits eine andere Folge beobachtet worden war. Bei 791 solchen Wiederholungen nach unregelmäßigen Umkehrungen sank der Fehler von 0,300634 auf 0,252282. Bei neu ausgelosten Regeln stieg er in 688 Fällen von 0,272648 auf 0,273804. Als die Vorhersagbarkeit ganz verschwand, schnitt die neue Schätzung in 45 von 48 Durchläufen schlechter ab. Bei 50 % fehlenden Ergebnissen waren nur 968 von 3.822 eindeutigen Beobachtungen nutzbar.
+
+**Annahmen.** Anfangs entfällt die Hälfte des Gewichts auf die bisherige Prognose, ein Viertel auf konstante Raten und jeweils ein Achtel auf gleiche Chancen und die 32 Kopien. Jede Zuordnung gibt der erwarteten Antwort eine Wahrscheinlichkeit von 15/16. Für die Umkehr allein gilt eine Halbwertszeit von 16 Begegnungen für die Differenz der entgegengesetzten Gewichte. Der Übergang zu gleichen Chancen hat eine Halbwertszeit von 64, die Rückkehr zur Ausgangsverteilung von 256 Begegnungen. Das neue Ergebnis erhält den Anteil *n / (16 + n)*. Dabei zählt *n* nutzbare Beobachtungen mit einer Halbwertszeit von 256 Begegnungen. Die Werte stammen aus Vorversuchen.
+
 ## Was die Pause verrät
 
 Ein simulierter Ton kam immer eine halbe Sekunde nach der letzten Körpermessung. Bei einem Gesicht betrug die Pause immer zwei Sekunden. Stress und Müdigkeit veränderten sich nach dem Ton gleichsinnig, nach dem Gesicht gegenläufig. Der Reiz sagte jedes Ergebnis richtig voraus. Die Pause allein schaffte das auch.

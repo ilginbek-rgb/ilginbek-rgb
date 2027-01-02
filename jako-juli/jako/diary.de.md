@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Umkehr oder verlorener Hinweis?
+
+Das Muster des Bilddetektors änderte sich ohne Vorwarnung. Bei wiederholter unregelmäßiger Umkehr sank der Fehler in [allen 48 Simulationen](research.de.md#wenn-sich-ein-muster-umkehrt). Als der Zusammenhang ganz verschwand, stieg er in 45 Durchläufen. Eine alte Verbindung zu vergessen und ihr Gegenteil zu lernen sind zwei verschiedene Aufgaben.
+
 ## 2. Januar 2027 · Der Moment vor der Belastung
 
 Zwei [Modelle derselben Landung](biology.de.md#eine-schwelle-mit-kurzem-gedächtnis) stimmten darin überein, wie oft beide Füße vor der Belastung einen Impuls sendeten. Erst der Blick auf einzelne Füße zeigte den Unterschied. Bei Messungen im Millisekundentakt kam der erste Impuls in vier Fällen später, wenn die Schwelle der jüngsten Spannung folgte. In einem weiteren Fall lieferte nur die feste Schwelle einen Impuls vor der Lastmessung. Die simulierten Zehen folgten denselben Bahnen.
