@@ -10,6 +10,28 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## When the second foot touches down
+
+We moved the second foot’s entire signal history three milliseconds later. Each ending sent the same impulses, with the same releases and relay pulses. Yet the larger of the two minimum starting reserves **fell in 130 pairs, rose in 54 and stayed the same in 72**. With separate supplies, the required reserves stayed the same in all 256 pairs.
+
+**[How power is shared](src/RefillPower.cs).** In this model each foot has its own energy store. Both start with equal shares of the power available for replenishment. Every millisecond, each foot reserves enough capacity for its existing deficit at its current activity level, up to its own allocation. Half the unused capacity becomes available to the other foot, which applies its own activity level. Both calculations use the same opening state. A new pulse can only recruit more power for a later tick.
+
+**[Sliding contacts](tests/TwoFootSupplyStudy.cs).** We placed two independent local loads on moving round supports. We kept the gain learned on earlier contacts fixed. The table compares each delay with simultaneous contact at 64 spatial samples per site. The three counts refer to the larger reserve. The last three columns are mean differences at the end of 250 ms.
+
+| Delay | Lower | Unchanged | Higher | Input (mJ/kg) | Stored heat (mJ/kg) | Water (ng/kg) |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 ms | 119 | 83 | 54 | −0.0346 | +0.0096 | +4.78 |
+| 3 ms | 130 | 72 | 54 | −0.0811 | +0.0243 | +12.17 |
+| 6 ms | 131 | 71 | 54 | −0.1371 | +0.0440 | +21.98 |
+| 17 ms | 133 | 69 | 54 | −0.2818 | +0.1087 | +54.33 |
+| 41 ms | 185 | 48 | 23 | −0.6701 | +0.2606 | +130.30 |
+
+At 3 ms, 205 pairs still owed energy. Later replenishment also delayed evaporation. The model retained more heat and water at the cutoff. With these coefficients the difference in J/kg equals twice the difference in mg/kg. Both differences vanish once replenishment and evaporation finish. At 256 spatial samples the three counts for 3 ms were identical, although two individual pairs changed category.
+
+**A second comparison.** Starting from the 3 ms forecast, we changed the second support’s velocity during approach. The first foot’s signal history stayed fixed. Its required stock changed in 41 of 256 pairs with sharing and in none without. Updating only entry velocities produced 13 changes, only contact time 26 and only the patch of wood 23. These effects overlap. [Independent calculations](tests/TwoFootSupplyChecks.cs) checked 12,000 steps and 816 forecasts of time until both feet refill if no new signals arrive.
+
+[Pacific parrotlets](https://elifesciences.org/articles/46415) touched down with the two feet a few milliseconds apart. [Mouse recordings](https://pmc.ncbi.nlm.nih.gov/articles/PMC12415541/) measured ATP at nerve terminals during activity. [African grey data](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) describe daily drinking and [two Australian parrots](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide whole-body evaporation data. The delays, sharing rule and costs here are assumptions. This [separate calculation](src/ShearTrace.cs) leaves Jako’s landing and grip unchanged.
+
 ## Which patch of the branch meets the toe
 
 The foot slid the same distance in the same direction. Only the starting patch of wood under the toe changed. In **43 of 512** simulated contacts the [timing signal comparing relay pulses at two sites](src/RelayOrder.cs) reversed. This is a reason to keep the surface coordinate when updating a landing forecast. A reversal alone cannot establish that the foot changed direction.

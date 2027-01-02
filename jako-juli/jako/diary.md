@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Three milliseconds between feet
+
+The second foot touched down a little later. Would that leave more energy for the first? With [two stores drawing on shared power](biology.md#when-the-second-foot-touches-down), the larger starting reserve fell in 130 of 256 simulated pairs and rose in 54. Replaying the same signals with independent supplies erased the difference. Nothing in this calculation sets when either foot lands.
+
 ## 2 January 2027 · Nine seconds for the first time
 
 A familiar sequence came back after a slightly different pause. In [384 first encounters in simulation](research.md#when-the-pause-changes), learning from nearby intervals reduced mean squared error from 5.314 to 3.694 × 10⁻⁸. When the old relationship reversed, the same memory made the forecast worse. The panel marks where an estimate came from. Jako’s responses stay his own.

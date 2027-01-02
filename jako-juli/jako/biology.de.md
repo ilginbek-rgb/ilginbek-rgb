@@ -10,6 +10,28 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Wenn der zweite Fuß aufsetzt
+
+Wir verschoben die gesamte Signalfolge des zweiten Fußes um drei Millisekunden. Impulse, Freisetzung und nachgeschaltete Signale blieben gleich. Trotzdem **sank die größere der beiden erforderlichen Anfangsreserven in 130 Paaren, stieg in 54 und blieb in 72 gleich**. Bei getrennter Versorgung blieben beide Reserven in allen 256 Paaren unverändert.
+
+**[Wie sich die Leistung verteilt](src/RefillPower.cs).** Jeder Fuß hat im Modell einen eigenen Energiespeicher. Die verfügbare Ladeleistung wird anfangs gleich aufgeteilt. Jede Millisekunde reserviert jeder Fuß bei seinem aktuellen Aktivitätsgrad so viel Kapazität für sein bestehendes Defizit, wie sein Anteil zulässt. Die Hälfte der freien Kapazität steht dem anderen Fuß zur Verfügung, der sie nach seinem eigenen Aktivitätsgrad nutzt. Für beide gilt derselbe Anfangszustand des Zeitschritts. Ein neuer Impuls kann die verfügbare Leistung frühestens im nächsten Schritt erhöhen.
+
+**[Gleitkontakte](tests/TwoFootSupplyStudy.cs).** Zwei unabhängige lokale Lasten wirken auf bewegte runde Äste. Die aus früheren Kontakten gelernte Verstärkung blieb konstant. Die Tabelle vergleicht jeden Versatz mit gleichzeitigem Kontakt bei 64 räumlichen Messpunkten je Stelle. Die ersten drei Zahlen betreffen die größere Reserve. Die letzten drei Spalten zeigen mittlere Differenzen nach 250 ms.
+
+| Versatz | Kleiner | Gleich | Größer | Zufuhr (mJ/kg) | Gespeicherte Wärme (mJ/kg) | Wasser (ng/kg) |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 ms | 119 | 83 | 54 | −0,0346 | +0,0096 | +4,78 |
+| 3 ms | 130 | 72 | 54 | −0,0811 | +0,0243 | +12,17 |
+| 6 ms | 131 | 71 | 54 | −0,1371 | +0,0440 | +21,98 |
+| 17 ms | 133 | 69 | 54 | −0,2818 | +0,1087 | +54,33 |
+| 41 ms | 185 | 48 | 23 | −0,6701 | +0,2606 | +130,30 |
+
+Bei 3 ms fehlte am Ende noch Energie in 205 Paaren. Mit dem späteren Nachladen verzögerte sich auch die Verdunstung. So blieben am Stichtag mehr Wärme und Wasser im Modell. Bei diesen Koeffizienten entspricht die Differenz in J/kg dem Doppelten der Differenz in mg/kg. Nach vollständigem Nachladen und Verdunsten verschwinden beide Differenzen. Bei 256 räumlichen Messpunkten blieben die drei Anzahlen für 3 ms gleich, obwohl zwei einzelne Paare die Kategorie wechselten.
+
+**Ein zweiter Vergleich.** Ausgehend von der Prognose mit 3 ms Versatz änderten wir während des Anflugs die Geschwindigkeit des zweiten Astes. Die Signale des ersten Fußes blieben gleich. Seine erforderliche Reserve änderte sich bei gemeinsamer Versorgung in 41 von 256 Paaren, bei getrennter in keinem. Die Aktualisierung der Geschwindigkeiten allein ergab 13 Änderungen, die des Kontaktzeitpunkts 26 und die der Holzstelle 23. Die Effekte überschneiden sich. Eine [unabhängige Rechnung](tests/TwoFootSupplyChecks.cs) prüfte 12.000 Schritte und 816 Prognosen zur Dauer des Nachladens beider Füße ohne weitere Signale.
+
+[Blaugenick-Sperlingspapageien](https://elifesciences.org/articles/46415) setzten die Füße im Abstand weniger Millisekunden auf. [Bei Mäusen](https://pmc.ncbi.nlm.nih.gov/articles/PMC12415541/) wurde ATP während der Aktivität an Nervenendigungen gemessen. [Daten von Graupapageien](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) betreffen die tägliche Trinkmenge, [Daten zweier australischer Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) die Verdunstung des ganzen Körpers. Zeitabstände, Aufteilung und Kosten sind Modellannahmen. Diese [separate Rechnung](src/ShearTrace.cs) lässt Jakos Landung und Griff unverändert.
+
 ## Wo die Zehe den Ast berührt
 
 Der Fuß glitt gleich weit in dieselbe Richtung. Nur die Stelle auf dem Holz, die zu Beginn unter der Zehe lag, änderte sich. Bei **43 von 512** simulierten Kontakten kehrte sich das [Signal für die Reihenfolge der Nervenimpulse](src/RelayOrder.cs) um. Bei der Aktualisierung einer Landeprognose lohnt es sich also, auch die Kontaktstelle zu bestimmen. Eine Umkehr des Signals allein belegt keinen Richtungswechsel des Fußes.

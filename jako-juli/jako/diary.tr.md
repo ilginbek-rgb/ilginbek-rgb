@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İki ayak arasında üç milisaniye
+
+İkinci ayak dala biraz daha geç değdi. İlk ayağa daha fazla enerji kalır mı? [İki depo aynı güç kaynağından yararlandığında](biology.tr.md#dala-ikinci-ayak-değdiğinde) gereken iki başlangıç rezervinden büyük olanı 256 yapay temas çiftinin 130’unda azaldı, 54’ünde arttı. Aynı sinyalleri ayrı kaynaklarla işleyince fark kayboldu. Bu hesap ayakların ne zaman konacağını belirlemiyor.
+
 ## 2 Ocak 2027 · İlk kez dokuz saniye
 
 Tanıdık bir ses sırası bu kez biraz farklı bir arayla geldi. [Simülasyondaki 384 ilk karşılaşmada](research.tr.md#sesler-arasındaki-süre-değişince) yakın sürelerden öğrenmek ortalama karesel hatayı 5,314’ten 3,694’e indirdi (10⁻⁸ biriminde). Eski ilişki tersine dönünce aynı bellek tahmini kötüleştirdi. Panel tahminin kaynağını gösteriyor. Nasıl tepki vereceği Jako’ya kalıyor.

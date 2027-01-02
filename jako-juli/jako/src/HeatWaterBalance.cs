@@ -1681,11 +1681,16 @@ namespace Tunek
             double pendingBreath=prior==null?0:prior.PendingBreathMg;
             long? lastDraw=prior==null?null:prior.LastDrawMs;
             long? fullAgain=prior==null?null:prior.FullAgainMs;
+            bool paired=availablePower!=null&&availablePower.Both;
             for(long i=after+1;i<=end;i++){
                 double input=0;
                 double previousLeft=debt[0],previousRight=debt[1];
-                double fromLeft=each.Spare(dt,debt[0],share);
-                double fromRight=each.Spare(dt,debt[1],share);
+                // Both offers use the same opening state, before either
+                // side draws, replenishes or changes its local response.
+                double fromLeft=paired?availablePower.Spare(0,debt[0],each.RechargeW*dt,each.Efficiency,share):
+                    each.Spare(dt,debt[0],share);
+                double fromRight=paired?availablePower.Spare(1,debt[1],each.RechargeW*dt,each.Efficiency,share):
+                    each.Spare(dt,debt[1],share);
                 for(int foot=0;foot<2;foot++){
                     // Combine simultaneous costs before checking inventory.
                     var pulses=read(i,foot);
@@ -1711,8 +1716,10 @@ namespace Tunek
                 current=current.ConvertOxygen(dt,flux,baseline+input/oxygenEnergy/dt,
                     oxygenEnergy,oxygenWater,debt[0]+debt[1]);
             }
-            int? refill=availablePower==null?null:availablePower.QuietTicks(debt[availablePower.Side],
-                (each.RechargeW*dt+each.Spare(dt,0,share))*each.Efficiency);
+            int? refill=availablePower==null?null:paired?
+                availablePower.QuietBoth(debt[0],debt[1],each.RechargeW*dt*each.Efficiency,share):
+                availablePower.QuietTicks(debt[availablePower.Side],
+                    (each.RechargeW*dt+each.Spare(dt,0,share))*each.Efficiency);
             return new FootBalance(current,minimum,debt,share,lastDraw,fullAgain,leftArea,rightArea,signals,
                 pendingBreath,respiratory!=null,availablePower!=null,refill);
         }

@@ -3457,6 +3457,7 @@ namespace Tunek
             RecontactChecks();
             RefillPowerChecks();
             RoundEntryChecks();
+            TwoFootSupplyChecks();
             FullPadChecks();
             FootTransmissionChecks();
             QuietTransmissionChecks();

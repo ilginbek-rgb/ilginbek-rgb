@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Drei Millisekunden zwischen den Füßen
+
+Der zweite Fuß setzte etwas später auf. Blieb dadurch mehr Energie für den ersten? Bei [zwei Speichern mit gemeinsamer Versorgung](biology.de.md#wenn-der-zweite-fuß-aufsetzt) sank die größere Anfangsreserve in 130 von 256 simulierten Paaren und stieg in 54. Mit getrennten Quellen verschwand der Unterschied bei gleichen Signalen. Die Rechnung gibt keinem Fuß einen Landezeitpunkt vor.
+
 ## 2. Januar 2027 · Zum ersten Mal neun Sekunden
 
 Eine vertraute Folge kam nach einer etwas anderen Pause wieder. Bei [384 Erstbegegnungen in der Simulation](research.de.md#wenn-sich-die-pause-ändert) sank der mittlere quadratische Fehler durch die Erfahrung mit ähnlichen Abständen von 5,314 auf 3,694 × 10⁻⁸. Kehrte sich der alte Zusammenhang um, verschlechterte dieselbe Erinnerung die Prognose. Die Anzeige nennt die Herkunft der Schätzung. Wie Jako reagiert, bleibt ihm überlassen.

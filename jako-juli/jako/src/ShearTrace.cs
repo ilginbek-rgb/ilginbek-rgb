@@ -140,6 +140,35 @@ namespace Tunek
                 return (positive?plus:minus)[tick-1];
             }
 
+            Traffic SitesAt(long index,ShearTrace other){
+                var sum=plus[index];sum.Include(minus[index]);
+                if(other!=null){
+                    sum.Include(other.plus[index]);sum.Include(other.minus[index]);
+                }
+                return sum;
+            }
+
+            // Two independent pairs of sites on the same millisecond clock.
+            // A late touch has a quiet prefix, never a shorter history.
+            internal static FootBalance PairedBalance(ShearTrace left,ShearTrace leftOther,
+                ShearTrace right,ShearTrace rightOther,BodyFlux other,double baseline,double energy,double water,
+                double emit,double arrival,double relay,double releaseJ,SensoryReserve total,
+                RespiratoryLag respiratory,RefillPower power,double share){
+                if(!(share>=0&&share<=1))throw new ArgumentOutOfRangeException("share");
+                var sites=new[]{left,leftOther,right,rightOther};
+                for(int i=0;i<sites.Length;i++){
+                    if(sites[i]==null||sites[i].Ticks!=left.Ticks)
+                        throw new ArgumentException("Expected four synchronous sites");
+                    for(int j=0;j<i;j++)if(sites[j]==sites[i])
+                        throw new ArgumentException("Repeated site");
+                }
+                if(left.Ticks==0)return null;
+                return AdvanceFootEvents(0,left.Ticks,null,other,baseline,energy,water,emit,arrival,relay,
+                    total,share,null,respiratory,releaseJ,(tick,foot)=>foot==0?
+                        left.SitesAt(tick-1,leftOther):right.SitesAt(tick-1,rightOther),
+                    availablePower:new RefillPower.Replay(power));
+            }
+
             // Both sites on a foot draw on the same reserve each tick.
             // A relay read a second time for order contributes no new
             // event. Pending impulses are billed only on arrival.
@@ -151,14 +180,9 @@ namespace Tunek
                     throw new ArgumentException("Expected two synchronous sites","secondSite");
                 if(Ticks==0)return null;
                 return AdvanceFootEvents(0,Ticks,null,other,baseline,energy,water,emit,arrival,relay,
-                    total,.5,null,respiratory,releaseJ,(tick,side)=>{
-                        if(side!=foot)return new Traffic();
-                        var sum=plus[tick-1];sum.Include(minus[tick-1]);
-                        if(secondSite!=null){
-                            sum.Include(secondSite.plus[tick-1]);sum.Include(secondSite.minus[tick-1]);
-                        }
-                        return sum;
-                    },availablePower:power==null?null:new RefillPower.Replay(power,foot));
+                    total,.5,null,respiratory,releaseJ,(tick,side)=>
+                        side==foot?SitesAt(tick-1,secondSite):new Traffic(),
+                    availablePower:power==null?null:new RefillPower.Replay(power,foot));
             }
         }
     }

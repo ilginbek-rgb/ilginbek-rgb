@@ -10,6 +10,28 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Dala ikinci ayak değdiğinde
+
+İkinci ayağın bütün sinyallerini üç milisaniye geciktirdik. Her sinir ucunun gönderdiği darbeler, salım miktarları ve sonraki hücrelerin darbeleri aynı kaldı. Yine de iki ayağın ihtiyaç duyduğu başlangıç rezervlerinden **büyük olanı 130 çiftte azaldı, 54 çiftte arttı, 72 çiftte değişmedi**. Güç kaynaklarını ayırınca 256 çiftin hiçbirinde rezerv ihtiyacı değişmedi.
+
+**[Güç paylaşımı](src/RefillPower.cs).** Modelde her ayağın kendi enerji deposu var. Depoları doldurabilecek güç başlangıçta eşit bölünüyor. Her milisaniyede iki ayak da kendi payı içinde, o anki etkinliğine göre mevcut açığını kapatacak kadar kapasite ayırıyor. Kullanılmayan kapasitenin yarısından diğer ayak kendi etkinliği ölçüsünde yararlanabiliyor. İki hesap da aynı anın başlangıç değerlerini kullanıyor. Yeni bir darbe kullanılabilir gücü en erken bir sonraki adımda artırabiliyor.
+
+**[Kaymalı temaslar](tests/TwoFootSupplyStudy.cs).** Hareketli yuvarlak dallarda birbirinden bağımsız iki yerel yük kullandık. Önceki temaslardan öğrenilen sinyal kazancını sabit tuttuk. Tablo, her bölgede 64 noktadan örnek alarak farklı gecikmeleri eşzamanlı temasla karşılaştırıyor. İlk üç sayı daha büyük rezervin nasıl değiştiğini, son üç sütun 250 ms sonundaki ortalama farkları gösteriyor.
+
+| Gecikme | Azaldı | Aynı | Arttı | Enerji girişi (mJ/kg) | Depolanan ısı (mJ/kg) | Su (ng/kg) |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 ms | 119 | 83 | 54 | −0,0346 | +0,0096 | +4,78 |
+| 3 ms | 130 | 72 | 54 | −0,0811 | +0,0243 | +12,17 |
+| 6 ms | 131 | 71 | 54 | −0,1371 | +0,0440 | +21,98 |
+| 17 ms | 133 | 69 | 54 | −0,2818 | +0,1087 | +54,33 |
+| 41 ms | 185 | 48 | 23 | −0,6701 | +0,2606 | +130,30 |
+
+3 ms gecikmede 205 çiftin enerji açığı henüz kapanmamıştı. Dolum gecikince buharlaşma da gecikti. Ölçüm bittiğinde modelde daha fazla ısı ve su kaldı. Seçilen katsayılarla J/kg cinsinden ısı farkı, mg/kg cinsinden su farkının iki katı. Dolum ve buharlaşma tamamlandığında iki fark da kayboldu. Bölge başına 256 noktaya çıktığımızda 3 ms satırında iki çift sınıf değiştirdi, üç sınıfın toplamları aynı kaldı.
+
+**İkinci karşılaştırma.** 3 ms arayla temas tahmininden sonra yaklaşma sırasında ikinci dalın hızını değiştirdik. İlk ayağın sinyalleri aynı kaldı. Ortak güç kullanıldığında ilk ayağın rezerv ihtiyacı 256 çiftin 41’inde değişti. Ayrı kaynaklarda değişim olmadı. Yalnızca giriş hızlarını güncellemek 13, temas anını güncellemek 26, ahşapta temas edilen yeri güncellemek 23 değişime yol açtı. Bu etkiler örtüşüyor. [Bağımsız hesap](tests/TwoFootSupplyChecks.cs) 12.000 adımı ve yeni sinyal gelmezse iki ayağın da ne zaman dolacağına ilişkin 816 tahmini denetledi.
+
+[Pasifik papağancıklarının](https://elifesciences.org/articles/46415) ayakları dala birkaç milisaniye arayla değdi. [Farelerde](https://pmc.ncbi.nlm.nih.gov/articles/PMC12415541/) etkinlik sırasında sinir uçlarındaki ATP ölçüldü. [Afrika grisi verileri](https://backoffice.biblio.ugent.be/download/1919373/1919759#page=3) günlük su tüketimini, [iki Avustralya papağanı türündeki veriler](https://pubmed.ncbi.nlm.nih.gov/29440360/) tüm bedenin buharlaşmayla su kaybını anlatıyor. Buradaki süreler, paylaşım kuralı ve maliyetler model varsayımları. Bu [ayrı hesap](src/ShearTrace.cs) Jako’nun konmasını ve dalı kavrayışını değiştirmiyor.
+
 ## Parmağın dala ilk değdiği yer
 
 Ayak aynı yönde ve aynı mesafede kaydı. Yalnızca ilk anda parmağın altına gelen ahşap bölgesi değişti. **512 yapay temasın 43’ünde** [iki bölgenin sinirsel iletim sırasını gösteren işaret](src/RelayOrder.cs) tersine döndü. Bu yüzden konma tahmini güncellenirken yüzeydeki temas yerini de izlemek gerekiyor. Sinyalin tek başına tersine dönmesi, ayağın yön değiştirdiğini göstermiyor.
