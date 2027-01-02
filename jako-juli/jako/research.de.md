@@ -14,6 +14,24 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn zwei Vergleiche übereinstimmen
+
+Der Durst ist stärker als das Kontaktbedürfnis. Lässt sich daraus vorhersagen, wie stark die Zunahme einiger Bedürfnisse die Abnahme anderer ausgleicht? In unserem synthetischen Beispiel kommt es auch darauf an, ob die Müdigkeit das Stresssignal übersteigt. In allen vier Fällen bleibt die Gesamtlast gleich. Die Nettoänderung beträgt null.
+
+![Bei Reiz A liegen die höheren Schätzungen oben links und unten rechts, bei B in den anderen beiden Feldern.](order-interaction.svg)
+
+**So liest man die Felder.** Die Zeilen vergleichen Durst mit Kontaktbedürfnis, die Spalten Müdigkeit mit Stress. Die erste Zeile und die erste Spalte bedeuten jeweils „kleiner als“. Jede Zahl ist der Mittelwert aus 48 Schätzungen in quadrierten Modelleinheiten. Bei Reiz A ging ein stärkerer Ausgleich mit gleichen Vergleichszeichen einher, bei B mit entgegengesetzten. Der [Beobachter](src/OffsetOrder.cs) kannte weder die relevanten Paare noch die Regel.
+
+Im [Training](tests/OffsetJointStudy.cs) fehlten die vier Rangfolgen ebenso wie ihre vollständigen Umkehrungen. Nach 800 Beispielen pro Durchlauf änderten wir die Werte. Zwischen den acht Abfragen gab es keine Rückmeldung. Mit getrennten Beiträgen lagen die Schätzungen durchweg bei etwa 0,837. Mit Wechselwirkungen lagen in allen 96 Vierergruppen beide hohen Schätzungen über beiden niedrigen. Den höheren Zielwert von 1,631 unterschätzte das Modell weiterhin. Der niedrigere betrug 0,473.
+
+**Hängt der Erfolg von diesen vier Rangfolgen ab?** Mit anderen Paaren (Hunger und Schlafbedarf, Kontaktbedürfnis und Müdigkeit) teilten wir alle 720 Rangfolgen in fünf Gruppen auf. Jede blieb mit ihrer Umkehrung in derselben Gruppe. Bei jeder unbekannten Rangfolge fragten wir, welcher Reiz mehr Ausgleich erwarten ließ. Getrennte Beiträge ergaben 290 richtige Zuordnungen, Wechselwirkungen 710. Alle zehn Fehler lagen unter den 384 Fällen mit mindestens einem Paar auf benachbarten Rangplätzen.
+
+**Wenn die Erfahrung täuscht.** In [drei weiteren Reihen](tests/OffsetOrderStudy.cs) mit je 13.824 Vorhersagen lernte das Modell nach jeder Schätzung weiter. Bei stabilem Zusammenhang sank der mittlere quadratische Fehler von 0,34177 auf 0,24881. Bei unabhängigen Ergebnissen betrugen die Werte 0,34107 und 0,34115. Nach einer Umkehr stieg der Fehler in den ersten 48 Vorhersagen pro Durchlauf von 0,3465 auf 0,3871. In den letzten 48 sank er von 0,3407 auf 0,3153. Über die gesamte Umkehrreihe lag das bisherige Verfahren knapp vorn. Alle Fälle ohne Korrektur gingen in die Auswertung ein.
+
+Für jeden Reiz schätzt das Modell den verbleibenden Fehler mit 21 Produkten der sechs relativen Werte einschließlich ihrer Quadrate. Nur frühere Fehlerpaare bestimmen das Gewicht. Bei unzureichender Erfahrung bleibt die bisherige Schätzung bestehen. Eine [unabhängige Rechnung](tests/OffsetOrderChecks.cs) mit allen 36 Produkten bestätigte 231 Vorhersagen mit Abweichungen unter 5 × 10⁻¹⁵. Dieser Speicher gilt für eine Sitzung und versorgt allein die [Anzeige](src/CareReading.cs).
+
+Die Prüfung mit neuen Werten greift die Frage der Übertragung aus [Alex’ Größenvergleich](https://pubmed.ncbi.nlm.nih.gov/1935007/) auf. Eine [Studie an Tauben](https://pubmed.ncbi.nlm.nih.gov/16812617/) untersuchte mehrere Fotomerkmale und kehrte die Zuordnung eines Merkmals um. Keine der beiden Studien erfasste Wechselwirkungen zwischen inneren Belastungen. Aus den Softwaretests lässt sich kein Erleben eines Papageis ableiten.
+
 ## Zwei Enden eines Streifens
 
 ![Ein bekannter blauer Streifen, seine Enden neben einer näheren grauen Fläche und eine mögliche Fortsetzung als Schraffur.](form-flanks.svg)

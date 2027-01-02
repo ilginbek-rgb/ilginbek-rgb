@@ -24,15 +24,21 @@ namespace Tunek
         }
 
         sealed class OrderFit {
-            readonly double[] mean=new double[N+1],delta=new double[N+1];
-            readonly double[,] covariance=new double[N,N+1],work=new double[N,N+1];
+            readonly int width;
+            readonly double[] mean,delta;
+            readonly double[,] covariance,work;
+            internal OrderFit(int size){
+                width=size;
+                mean=new double[width+1];delta=new double[width+1];
+                covariance=new double[width,width+1];work=new double[width,width+1];
+            }
             Weight support,scores;
             double mass,squares,cross,power,baseLoss,combinedLoss;
 
             internal OrderForecast? Forecast(double[] rank,double cap,double baseline){
                 if(!support.Ready||mass<=1e-10||mass*mass<6*squares)return null;
                 double trace=0;
-                for(int i=0;i<N;i++){
+                for(int i=0;i<width;i++){
                     trace+=covariance[i,i];
                     delta[i]=rank[i]-mean[i];
                 }
@@ -41,15 +47,15 @@ namespace Tunek
                 // Eliminate each column from the query and response.
                 // Ridge keeps the zero-sum ranks from making a singular fit.
                 double change=0,distance=0;
-                for(int i=0;i<N;i++){
+                for(int i=0;i<width;i++){
                     double pivot=work[i,i]+.02;
                     double k=delta[i]/pivot;
-                    change+=k*work[i,N];
+                    change+=k*work[i,width];
                     distance+=k*delta[i];
-                    for(int j=i+1;j<N;j++){
+                    for(int j=i+1;j<width;j++){
                         double factor=work[i,j]/pivot;
                         delta[j]-=factor*delta[i];
-                        for(int v=j;v<=N;v++)work[j,v]-=factor*work[i,v];
+                        for(int v=j;v<=width;v++)work[j,v]-=factor*work[i,v];
                     }
                 }
                 if(!(distance>=0&&distance<=25))return null;
@@ -57,18 +63,18 @@ namespace Tunek
                 // Score the extra term on the same past episodes as its
                 // baseline. Reduce shrinkage as effective support grows.
                 double share=scores.Ready&&power>0?
-                    Life.Unit(cross/(power+6*baseLoss*scores.Squares/(scores.Sum*scores.Sum))):0;
+                    Life.Unit(cross/(power+width*baseLoss*scores.Squares/(scores.Sum*scores.Sum))):0;
                 return new OrderForecast{Candidate=candidate,Share=share,Comparable=scores.Ready,
                     Combined=baseline+share*(candidate-baseline),
                     BaseError=scores.Ready?Math.Sqrt(baseLoss/scores.Sum):0,
                     CombinedError=scores.Ready?Math.Sqrt(combinedLoss/scores.Sum):0};
             }
 
-            internal void Add(double[] rank,double cap,double actual,Prediction p,Step step){
-                var order=p.Order.GetValueOrDefault();
-                var scored=p.Order.HasValue?step:step.AgeOnly;
+            internal void Add(double[] rank,double cap,double actual,double baseline,OrderForecast? frozen,Step step){
+                var order=frozen.GetValueOrDefault();
+                var scored=frozen.HasValue?step:step.AgeOnly;
                 scores.Add(scored);
-                double extra=order.Candidate-p.Revised,error=actual-p.Revised,updated=actual-order.Combined;
+                double extra=order.Candidate-baseline,error=actual-baseline,updated=actual-order.Combined;
                 cross=scored.Retain*cross+scored.Added*error*extra;
                 power=scored.Retain*power+scored.Added*extra*extra;
                 baseLoss=scored.Retain*baseLoss+scored.Added*error*error;
@@ -82,25 +88,58 @@ namespace Tunek
                 squares=step.Retain*step.Retain*squares+step.Squared*size*size;
                 if(weight==0)return;
                 double rate=weight/mass;
-                for(int i=0;i<=N;i++){
-                    delta[i]=(i<N?rank[i]:error/cap)-mean[i];
+                for(int i=0;i<=width;i++){
+                    delta[i]=(i<width?rank[i]:error/cap)-mean[i];
                     mean[i]+=rate*delta[i];
                 }
-                for(int i=0;i<N;i++)for(int j=i;j<=N;j++)
+                for(int i=0;i<width;i++)for(int j=i;j<=width;j++)
                     covariance[i,j]+=rate*((1-rate)*delta[i]*delta[j]-covariance[i,j]);
             }
         }
 
-        readonly OrderFit[] orders=new OrderFit[SensoryCircuit.Channels];
-        double[] openingOrder;
+        // Keep the maximum squared length of both representations equal.
+        // For six separated levels, the ranks are -1,-.6,-.2,.2,.6,1.
+        // The two symmetric off-diagonal entries share one coordinate.
+        const int Products=N*(N+1)/2;
+        static readonly double RankNorm=Math.Sqrt(N*(N+1.0)/(3*(N-1)));
+        static double[] Interactions(double[] ranks){
+            var v=new double[Products];
+            int k=0;
+            for(int i=0;i<N;i++)for(int j=0;j<=i;j++)
+                v[k++]=(i==j?1:Math.Sqrt(2))*ranks[i]*ranks[j]/RankNorm;
+            return v;
+        }
+
+        sealed class OrderMemory {
+            internal readonly OrderFit Linear=new OrderFit(N),Joint=new OrderFit(Products);
+        }
+        readonly OrderMemory[] orders=new OrderMemory[SensoryCircuit.Channels];
+        double[] openingOrder,openingProducts;
         Prediction? IncludeOrder(int cue,double[] drives,Prediction? earlier){
-            openingOrder=null;
+            openingOrder=openingProducts=null;
             if(!earlier.HasValue||!earlier.Value.Comparable)return earlier;
             var p=earlier.Value;
             openingOrder=OrderOf(drives);
-            if(orders[cue]==null)orders[cue]=new OrderFit();
-            p.Order=orders[cue].Forecast(openingOrder,limit,p.Revised);
+            openingProducts=Interactions(openingOrder);
+            if(orders[cue]==null)orders[cue]=new OrderMemory();
+            var m=orders[cue];
+            p.Order=m.Linear.Forecast(openingOrder,limit,p.Revised);
+            // An unsupported rank pattern cannot be rescued by products.
+            // Opposite rankings would otherwise look identical.
+            if(p.Order.HasValue)p.Joint=m.Joint.Forecast(openingProducts,limit,p.Order.Value.Combined);
             return p;
+        }
+
+        void LearnOrder(int i,int cue,double amount,Prediction p,Step step){
+            var m=orders[i];
+            if(m==null)return;
+            bool update=i==cue&&openingOrder!=null;
+            var evidence=update?step:step.AgeOnly;
+            // Learn both on the same clock. Until the linear correction
+            // is supported it contributes zero to the frozen baseline.
+            double baseline=p.Order.HasValue?p.Order.Value.Combined:p.Revised;
+            m.Linear.Add(openingOrder,limit,amount,p.Revised,update?p.Order:null,evidence);
+            m.Joint.Add(openingProducts,limit,amount,baseline,update?p.Joint:null,evidence);
         }
     }
 }

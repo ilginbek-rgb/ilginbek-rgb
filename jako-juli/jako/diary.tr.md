@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Aynı toplam, farklı beklentiler
+
+[Altı ihtiyacın 720 yeni sıralamasında](research.tr.md#karşılaştırmalar-aynı-yönü-gösterdiğinde) gözlemcinin iki ipucunu doğru sıraladığı örnek sayısı, etkileşimleri öğrenince 290’dan 710’a çıktı. Yapay deneyimlerde ilişki tersine dönünce aynı bellek ilk tahminleri kötüleştirdi. Canlı oturuma ve karar mekanizmasına dokunmadık.
+
 ## 2 Ocak 2027 · Zamanında gelen ölçüm
 
 [Bir ölçüm daha](biology.tr.md#yük-kaymadan-önce-bir-ölçüm-daha) almak, dal teması başlamışsa 96 yapay yük tahmininin 92’sini iyileştirdi. Temas henüz başlamamışsa ortalama kazanç kayboldu. İki tahmini de karşılaştırabiliyoruz. Canlı oturuma ve hareket kararlarına dokunmadık.

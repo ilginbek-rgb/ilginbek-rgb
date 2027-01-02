@@ -708,6 +708,11 @@ namespace Tunek
                 "\nGöreli düzeyler de hesaba katıldığında tahmin {0:0.000} · bu bilginin payı %{1:0.0}"+
                 "\nAynı örneklerde geçmiş hata · önceki tahmin {2:0.000} · göreli düzeylerle {3:0.000}",
                 order.Combined,100*order.Share,order.BaseError,order.CombinedError);
+            var joint=p.Joint.GetValueOrDefault();
+            if(joint.Comparable)line+=string.Format(Tr,
+                "\nGöreli düzeyler birlikteyken tahmin {0:0.000} · etkileşimin payı %{1:0.0}"+
+                "\nAynı örneklerde geçmiş hata · ayrı ayrı {2:0.000} · birlikte {3:0.000}",
+                joint.Combined,100*joint.Share,joint.BaseError,joint.CombinedError);
             return line;
         }
         internal static string CourseReport(StressCourse course,double now){

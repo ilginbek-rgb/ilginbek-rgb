@@ -57,7 +57,7 @@ namespace Tunek
         internal struct Prediction {
             internal double Mean,CueMean,Body,Cue,Scale,Baseline,Specific,Adaptive,Share,BodyError,AdaptiveError;
             internal double Recent,RecentWeight,Revised,RevisedError;
-            internal OrderForecast? Order;
+            internal OrderForecast? Order,Joint;
             internal bool Comparable;
         }
         internal struct Reading {
@@ -172,7 +172,7 @@ namespace Tunek
         double limit;
         internal Prediction? Pending {get;private set;}
         internal Reading? Latest {get;private set;}
-        internal void Interrupt(){limit=0;Latest=null;Pending=null;openingOrder=null;}
+        internal void Interrupt(){limit=0;Latest=null;Pending=null;openingOrder=openingProducts=null;}
         internal void Clear(){
             Interrupt();pooled=default(Fit);scale=default(Fraction);
             Array.Clear(orders,0,orders.Length);
@@ -198,15 +198,12 @@ namespace Tunek
                 pooled.Add(limit,s.Offset,step);
                 var fast=new Step(0.85,credit);
                 for(int i=0;i<fits.Length;i++){
-                    if(orders[i]!=null){
-                        bool update=i==cue&&openingOrder!=null;
-                        orders[i].Add(openingOrder,limit,s.Offset,update?p:default(Prediction),update?step:step.AgeOnly);
-                    }
+                    LearnOrder(i,cue,s.Offset,p,step);
                     fits[i].Add(limit,s.Offset,i==cue?step:step.AgeOnly);
                     gains[i].Add(i==cue?Pending:null,limit,s.Offset,step,i==cue?fast:fast.AgeOnly);
                 }
             }
-            limit=0;Pending=null;openingOrder=null;
+            limit=0;Pending=null;openingOrder=openingProducts=null;
         }
     }
 }

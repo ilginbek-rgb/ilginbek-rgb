@@ -14,6 +14,24 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When two comparisons agree
+
+Thirst exceeds social need. Does that tell us how much an increase in some needs will offset a decrease in others? In this synthetic example the answer also depends on whether fatigue exceeds the stress signal. All four cases have the same total load and zero net change.
+
+![Cue A has larger forecasts in the top left and bottom right. Cue B has larger forecasts in the other two cells.](order-interaction.svg)
+
+**Reading the grid.** Rows compare thirst with social need, columns compare fatigue with stress. The first row and column mean “less than”. Each number averages 48 forecasts in squared model units. In the history for A the larger offset went with matching signs. For B it went with opposite signs. The [observer](src/OffsetOrder.cs) received neither the relevant pairs nor the rule.
+
+We excluded the four orders and their full reversals from [training](tests/OffsetJointStudy.cs). After 800 examples per run we changed the levels and supplied no feedback between the eight probes. Adding separate effects gave about 0.837 everywhere. Including interactions put both large offsets above both small ones in all 96 sets of four. It still underestimated the larger target of 1.631. The smaller target was 0.473.
+
+**Do the results depend on those four orders?** With different pairs (hunger versus sleep need, social need versus fatigue) we split all 720 orders into five groups, keeping each order and its reverse together. For each unseen order we asked which cue predicted more offset. With separate effects, 290 rankings were correct. With interactions, 710 were correct. All ten misses came from the 384 orders with at least one pair adjacent in rank.
+
+**What happens when the history is misleading?** In [three further series](tests/OffsetOrderStudy.cs) of 13,824 forecasts each, learning continued after each prediction. Mean squared error with a stable relation fell from 0.34177 to 0.24881. Independent outcomes gave 0.34107 and 0.34115. Reversing the relation raised error over the first 48 forecasts per run from 0.3465 to 0.3871. By the last 48 it fell from 0.3407 to 0.3153. The whole reversal series still slightly favoured the earlier estimate. Scores include fallbacks.
+
+The model fits the remaining forecast error per cue using 21 products of the six relative levels, including squares. Only past paired errors determine the weight. With insufficient evidence it keeps the earlier estimate. An [independent calculation](tests/OffsetOrderChecks.cs) using all 36 products reproduced 231 forecasts within 5 × 10⁻¹⁵. This memory lasts one session and feeds the [readout](src/CareReading.cs) alone.
+
+Testing new values follows the question of transfer in [Alex’s relative size study](https://pubmed.ncbi.nlm.nih.gov/1935007/). A separate [pigeon study](https://pubmed.ncbi.nlm.nih.gov/16812617/) tested multiple features in photographs and reversed one feature. Neither study measured internal load interactions. These software tests cannot establish what a parrot feels.
+
 ## Two ends of a band
 
 ![A familiar blue strip, its ends beside a nearer grey surface and a possible continuation shown in hatching.](form-flanks.svg)

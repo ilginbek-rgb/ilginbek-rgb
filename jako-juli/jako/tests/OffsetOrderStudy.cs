@@ -5,20 +5,28 @@ namespace Tunek
 {
     public static partial class Checks
     {
-        enum OrderTask { Same, Reversed, Independent, TwoPairs, Noisy, Tiny }
+        enum OrderTask { Same, Reversed, Independent, TwoPairs, Noisy, Tiny, PairsReversed }
         sealed class OrderScore {
-            internal double Old,New,Share;
+            internal double Old,New,Share,Joint,Influence;
+            internal int Paired;
             internal int Count,Compared;
             internal void Add(OpposedLoad.Prediction p,double amount){
                 var q=p.Order.GetValueOrDefault();
                 if(q.Comparable)Compared++;
                 double x=p.Revised-amount,y=q.Comparable?q.Combined-amount:x;
+                var joint=p.Joint.GetValueOrDefault();
+                if(joint.Comparable)Paired++;
+                double z=joint.Comparable?joint.Combined-amount:y;
+                Joint+=z*z;Influence+=joint.Share;
                 Old+=x*x;New+=y*y;Share+=q.Share;Count++;
             }
             internal void Show(string name){
                 Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
                     "    Drive order {0} n={1} compared={2} old={3:F8} new={4:F8} share={5:F6}",
                     name,Count,Compared,Old/Count,New/Count,Share/Count));
+                Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
+                    "    Order products {0} n={1} paired={2} linear={3:F8} joint={4:F8} share={5:F6}",
+                    name,Count,Paired,New/Count,Joint/Count,Influence/Count));
             }
         }
 
@@ -78,7 +86,7 @@ namespace Tunek
             int[] first={2,0,3},second={5,1,4};
             foreach(OrderTask arm in Enum.GetValues(typeof(OrderTask))){
                 var all=new OrderScore();var immediate=new OrderScore();
-                var blocks=new OrderScore[6];int wins=0;
+                var blocks=new OrderScore[6];int wins=0,jointWins=0;
                 for(int i=0;i<blocks.Length;i++)blocks[i]=new OrderScore();
                 for(int run=0;run<runs;run++){
                     var rng=new Random(98765+run*479);
@@ -99,7 +107,8 @@ namespace Tunek
                         double r=rng.NextDouble();
                         if(arm==OrderTask.Reversed&&n>=train||arm==OrderTask.Noisy&&r<.2)sign=-sign;
                         if(arm==OrderTask.Independent)sign=r<.5?-1:1;
-                        if(arm==OrderTask.TwoPairs&&x[first[other]]<x[second[other]])sign=-sign;
+                        if((arm==OrderTask.TwoPairs||arm==OrderTask.PairsReversed)&&x[first[other]]<x[second[other]])sign=-sign;
+                        if(arm==OrderTask.PairsReversed&&n>=train)sign=-sign;
                         double fraction=(.4+.22*sign+.06*(rng.NextDouble()-.5))*(arm==OrderTask.Tiny ? .001:1);
                         for(int i=0;i<6;i++){
                             double d=x[i]*x[i];
@@ -118,12 +127,19 @@ namespace Tunek
                         observer.Observe(cue,n+1,0,credit,s);
                     }
                     if(score.New<score.Old)wins++;
+                    if(score.Joint<score.New)jointWins++;
                 }
-                all.Show(arm+" wins="+wins);immediate.Show(arm+" first");
+                all.Show(arm+" wins="+wins+" extra="+jointWins);immediate.Show(arm+" first");
                 if(arm==OrderTask.Reversed)for(int k=0;k<6;k++)blocks[k].Show("reversed "+k);
                 bool ok=arm==OrderTask.Reversed?blocks[0].New>blocks[0].Old&&blocks[5].New<blocks[5].Old:
                     arm==OrderTask.Independent||arm==OrderTask.TwoPairs?all.New<1.05*all.Old:
                     all.New<all.Old&&wins>runs/2;
+                if(arm==OrderTask.PairsReversed){
+                    for(int k=0;k<6;k++)blocks[k].Show("pair reversal "+k);
+                    ok=blocks[0].Joint>blocks[0].New&&blocks[5].Joint<blocks[5].New;
+                }else if(arm==OrderTask.TwoPairs)
+                    ok&=all.Joint<.85*all.New&&immediate.Joint<immediate.New&&jointWins>runs/2;
+                else ok&=all.Joint<=1.02*all.New;
                 Check(all.Count==runs*test&&ok,arm+" · Aynı toplam ve aynı net değişimle yeni düzeylerde 13.824 tahmin");
             }
         }

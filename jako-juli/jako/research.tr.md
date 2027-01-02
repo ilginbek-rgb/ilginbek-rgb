@@ -14,6 +14,24 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Karşılaştırmalar aynı yönü gösterdiğinde
+
+Susuzluk sosyal temas ihtiyacından yüksek. Bazı ihtiyaçlardaki artışın diğerlerindeki azalmayı ne kadar dengeleyeceğini buradan kestirebilir miyiz? Bu yapay örnekte yanıt, yorgunluğun stres sinyalini aşıp aşmadığına da bağlı. Dört durumda da toplam yük aynı, net değişim sıfır.
+
+![A ipucunda sol üst ve sağ alt hücrelerde, B ipucunda diğer iki hücrede tahmin daha yüksek.](order-interaction.svg)
+
+**Tablo nasıl okunur?** Satırlarda susuzluk sosyal temas ihtiyacıyla, sütunlarda yorgunluk stresle karşılaştırılıyor. İlk satır ve ilk sütunda ilk değer daha küçük. Sayılar, modeldeki düzeylerin kareleri üzerinden hesaplanan 48 tahminin ortalaması. A ipucunun geçmişinde iki karşılaştırmanın işareti aynıyken, B’de ise işaretler farklıyken daha büyük bir miktar dengelendi. [Gözlemciye](src/OffsetOrder.cs) hangi çiftlere bakacağı veya aralarındaki ilişki söylenmedi.
+
+Dört sıralamayı ve bunların tam tersini [eğitimden](tests/OffsetJointStudy.cs) çıkardık. Her tekrarda 800 örnekten sonra düzeyleri değiştirdik. Sekiz tahmin arasında sonuçları modele göstermedik. Her düzeyin katkısını ayrı ayrı toplayınca tahminler hep 0,837 civarında kaldı. Etkileşimleri de hesaba katınca 96 dörtlünün tamamında iki büyük değer iki küçük değerin üzerinde sıralandı. Model yine de 1,631 olan büyük değeri düşük tahmin etti. Küçük değer 0,473’tü.
+
+**Sonuç bu dört sıralamaya mı bağlı?** Bu kez açlığı uyku ihtiyacıyla, sosyal temas ihtiyacını yorgunlukla karşılaştırdık. 720 sıralamayı beş gruba ayırdık. Her sıralama ve tam tersi aynı grupta kaldı. Eğitimde görülmeyen her sıralama için hangi ipucunda daha büyük bir miktarın dengeleneceğine baktık. Ayrı katkılarla 290, etkileşimlerle 710 doğru sıralama çıktı. On hatanın tamamı, çiftlerden en az birinin sıralamada komşu olduğu 384 örnekteydi.
+
+**Geçmiş yanıltırsa ne olur?** Her biri 13.824 tahmin içeren [üç ayrı dizide](tests/OffsetOrderStudy.cs) model her tahminden sonra öğrenmeye devam etti. İlişki sabitken ortalama karesel hata 0,34177’den 0,24881’e düştü. Sonuçlar bağımsızken iki yöntemin hataları 0,34107 ve 0,34115 oldu. İlişki tersine dönünce her tekrardaki ilk 48 tahminde hata 0,3465’ten 0,3871’e çıktı. Son 48 tahminde 0,3407’den 0,3153’e düştü. Tersine dönüş dizisinin tamamında önceki yöntem az farkla öndeydi. Düzeltme yapılamayan tahminler de hesaba katıldı.
+
+Model, her ipucu için kalan hatayı altı göreli düzeyin kareleri dahil 21 çarpım üzerinden öğreniyor. Düzeltmenin ağırlığını yalnızca geçmişte aynı örneklerde ölçülen hatalar belirliyor. Kanıt yetersizse önceki tahmin korunuyor. 36 çarpımın tümüyle yapılan [bağımsız hesap](tests/OffsetOrderChecks.cs) 231 tahminde 5 × 10⁻¹⁵’ten az fark verdi. Bu bellek bir oturum sürüyor ve yalnızca [panele](src/CareReading.cs) bilgi veriyor.
+
+Yeni değerlerle deneme fikri [Alex’in göreli büyüklük çalışmasındaki](https://pubmed.ncbi.nlm.nih.gov/1935007/) aktarım sorusundan geliyor. [Güvercinlerle yapılan başka bir çalışma](https://pubmed.ncbi.nlm.nih.gov/16812617/) fotoğraflardaki birden fazla özelliği ve bir özelliğin anlamı tersine çevrildiğinde ne olduğunu inceledi. İki çalışma da iç yüklerin etkileşimini ölçmedi. Bu yazılım sonuçlarından bir papağanın ne hissettiği çıkarılamaz.
+
 ## Bir şeridin iki ucu
 
 ![Önceden görülen mavi şerit, öndeki gri yüzeyin iki yanında kalan uçlar ve taramayla gösterilen olası devam.](form-flanks.svg)

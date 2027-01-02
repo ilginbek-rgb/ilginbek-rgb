@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Gleiche Summe, andere Erwartungen
+
+Bei [720 unbekannten Rangfolgen von sechs Bedürfnissen](research.de.md#wenn-zwei-vergleiche-übereinstimmen) ordnete der Beobachter zwei Reize mit erlernten Wechselwirkungen 710 Mal richtig ein, zuvor 290 Mal. Als sich der künstliche Zusammenhang umkehrte, verschlechterte diese Erfahrung zunächst die Vorhersagen. Die laufende Sitzung und die Handlungswahl blieben unverändert.
+
 ## 2. Januar 2027 · Die rechtzeitige Messung
 
 [Eine weitere Messung](biology.de.md#eine-weitere-messung-vor-der-lastverlagerung) verbesserte 92 von 96 simulierten Lastschätzungen, wenn der Ast bereits Kontakt hatte. Vor dem Kontakt verschwand der mittlere Gewinn. Beide Vorhersagen bleiben vergleichbar. Die laufende Sitzung und die Bewegungsentscheidungen blieben unberührt.

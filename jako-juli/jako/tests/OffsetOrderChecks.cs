@@ -12,6 +12,10 @@ namespace Tunek
             internal int Cue;
             internal OpposedLoad.Prediction? Before;
             internal double[] Ranks=new double[6];
+            // Independent full tensor, including the mirrored entries.
+            internal double Feature(int i,bool paired){
+                return paired?Ranks[i/6]*Ranks[i%6]/Math.Sqrt(2.8):Ranks[i];
+            }
             internal OrderExample(double[] start){
                 Limit=OpposedMaximum(start);
                 for(int i=0;i<6;i++)for(int j=0;j<6;j++){
@@ -23,8 +27,9 @@ namespace Tunek
 
         // Recreate the design from the full old history, including
         // intervals belonging to other cues. QR never forms covariances.
-        static double OrderBatch(List<OrderExample> history,OrderExample query){
-            var rows=new List<double[]>();var mean=new double[6];
+        static double OrderBatch(List<OrderExample> history,OrderExample query,bool paired=false){
+            int width=paired?36:6;
+            var rows=new List<double[]>();var mean=new double[width];
             double sum=0,age=0,total=0,squares=0,loss=0,newLoss=0,power=0,cross=0;
             for(int n=history.Count-1;n>=0;n--){
                 var h=history[n];
@@ -33,43 +38,45 @@ namespace Tunek
                 age+=h.Credit;
                 var p=h.Before.GetValueOrDefault();
                 if(h.Cue!=query.Cue||!p.Comparable)continue;
-                double error=h.Observed-p.Revised;
+                double prior=paired&&p.Order.HasValue?p.Order.Value.Combined:p.Revised;
+                double error=h.Observed-prior;
                 double size=w*h.Limit*h.Limit;
-                var v=new double[8];v[6]=error/h.Limit;v[7]=size;
-                for(int i=0;i<6;i++){
-                    mean[i]+=size*h.Ranks[i];v[i]=h.Ranks[i];
+                var v=new double[width+2];v[width]=error/h.Limit;v[width+1]=size;
+                for(int i=0;i<width;i++){
+                    mean[i]+=size*h.Feature(i,paired);v[i]=h.Feature(i,paired);
                 }
                 rows.Add(v);sum+=size;
-                if(!p.Order.HasValue)continue;
-                var q=p.Order.Value;
+                var saved=paired?p.Joint:p.Order;
+                if(!saved.HasValue)continue;
+                var q=saved.Value;
                 total+=w;squares+=second;
                 loss+=w*error*error;newLoss+=w*Math.Pow(h.Observed-q.Combined,2);
-                power+=w*Math.Pow(q.Candidate-p.Revised,2);cross+=w*error*(q.Candidate-p.Revised);
+                power+=w*Math.Pow(q.Candidate-prior,2);cross+=w*error*(q.Candidate-prior);
             }
-            var r=new double[6,7];
-            for(int i=0;i<6;i++){mean[i]/=sum;r[i,i]=Math.Sqrt(.02);}
+            var r=new double[width,width+1];
+            for(int i=0;i<width;i++){mean[i]/=sum;r[i,i]=Math.Sqrt(.02);}
             foreach(var v in rows){
-                double k=Math.Sqrt(v[7]/sum);
-                for(int i=0;i<6;i++)v[i]=k*(v[i]-mean[i]);
-                v[6]*=k;
-                for(int i=0;i<6;i++){
+                double k=Math.Sqrt(v[width+1]/sum);
+                for(int i=0;i<width;i++)v[i]=k*(v[i]-mean[i]);
+                v[width]*=k;
+                for(int i=0;i<width;i++){
                     double a=r[i,i],b=v[i],norm=Math.Sqrt(a*a+b*b);
-                    for(int j=i;j<7;j++){
+                    for(int j=i;j<=width;j++){
                         double old=r[i,j];
                         r[i,j]=(a*old+b*v[j])/norm;v[j]=(a*v[j]-b*old)/norm;
                     }
                 }
             }
-            var beta=new double[6];double correction=0;
-            for(int i=5;i>=0;i--){
-                double v=r[i,6];
-                for(int j=i+1;j<6;j++)v-=beta[j]*r[i,j];
-                beta[i]=v/r[i,i];correction+=beta[i]*(query.Ranks[i]-mean[i]);
+            var beta=new double[width];double correction=0;
+            for(int i=width-1;i>=0;i--){
+                double v=r[i,width];
+                for(int j=i+1;j<width;j++)v-=beta[j]*r[i,j];
+                beta[i]=v/r[i,i];correction+=beta[i]*(query.Feature(i,paired)-mean[i]);
             }
-            var baseline=query.Before.Value.Revised;
-            var order=query.Before.Value.Order.Value;
+            var baseline=paired?query.Before.Value.Order.Value.Combined:query.Before.Value.Revised;
+            var order=paired?query.Before.Value.Joint.Value:query.Before.Value.Order.Value;
             double candidate=Math.Min(query.Limit,Math.Max(0,baseline+query.Limit*correction));
-            double share=order.Comparable&&power>0?Math.Min(1,Math.Max(0,cross/(power+6*loss*squares/(total*total)))):0;
+            double share=order.Comparable&&power>0?Math.Min(1,Math.Max(0,cross/(power+(paired?21:6)*loss*squares/(total*total)))):0;
             double worst=Math.Max(Math.Abs(candidate-order.Candidate),Math.Abs(share-order.Share));
             worst=Math.Max(worst,Math.Abs((1-share)*baseline+share*candidate-order.Combined));
             if(order.Comparable){
@@ -81,7 +88,7 @@ namespace Tunek
 
         static void OrderHistory(){
             var history=new List<OrderExample>();var h=new ReliefHistory();
-            var rng=new Random(928713);int cases=0,active=0;
+            var rng=new Random(928713);int cases=0,active=0,joints=0,used=0;double jointError=0;
             double worst=0;
             for(int n=0;n<460;n++){
                 var a=new double[6];var b=new double[6];
@@ -99,6 +106,13 @@ namespace Tunek
                     if(!(q.Candidate>=0&&q.Candidate<=e.Limit+1e-10&&q.Combined>=0&&q.Combined<=e.Limit+1e-10))
                         throw new Exception("Outside cancellation capacity");
                 }
+                if(e.Before.GetValueOrDefault().Joint.HasValue){
+                    var j=e.Before.Value.Joint.Value;
+                    joints++;if(j.Share>0)used++;
+                    jointError=Math.Max(jointError,OrderBatch(history,e,true));
+                    if(!e.Before.Value.Order.HasValue||!(j.Combined>=0&&j.Combined<=e.Limit+1e-10))
+                        throw new Exception("Missing reference or invalid joint estimate");
+                }
                 // Opening values must be independent of the caller's buffer.
                 Array.Clear(a,0,a.Length);
                 if(n%37==0){h.Interrupt();continue;}
@@ -113,12 +127,14 @@ namespace Tunek
             }
             Console.WriteLine("    Order QR n={0} active={1} max={2:E6}",cases,active,worst);
             Check(cases>280&&active>20&&worst<1e-11,"İhtiyaç sırası ve hata payları ayrı QR hesabıyla eşleşiyor");
+            Console.WriteLine("    Joint QR n={0} used={1} max={2:E6}",joints,used,jointError);
+            Check(joints>180&&used>20&&jointError<1e-11,"Birleşik tahmin ve ağırlıkları tam 36 sütunlu bağımsız QR hesabıyla eşleşiyor");
             h.Clear();
             var tied=new[]{.5,.5,.5,.5,.5,.5};
             for(int i=0;i<80;i++){
                 h.Open(i%3,4*i,4*i+1,tied);
                 var p=h.Balance.Pending.GetValueOrDefault();
-                if(p.Order.HasValue||i<6&&p.Comparable)throw new Exception("Invented rank variation");
+                if(p.Order.HasValue||p.Joint.HasValue||i<6&&p.Comparable)throw new Exception("Invented rank variation");
                 h.Observe(4*i+2,0,1,OpposedLoad.Measure(tied,tied));
             }
             Check(h.Balance.Latest.Value.Before.Value.Comparable,"Oturum sıfırlanınca tüm ihtiyaçlar eşitse sıra etkisi çıkmıyor");
@@ -135,24 +151,34 @@ namespace Tunek
             bool familiar=model.Pending.Value.Order.Value.Comparable;
             model.Interrupt();
             model.Open(0,new[]{.9,.3,.5,.6,.8,.1});
-            Check(familiar&&model.Pending.Value.Comparable&&!model.Pending.Value.Order.HasValue,
+            Check(familiar&&model.Pending.Value.Comparable&&!model.Pending.Value.Order.HasValue&&!model.Pending.Value.Joint.HasValue,
                 "Sadece ortadaki iki düzey yer değiştirdiyse uçları ters çevirmek sıra düzeltmesini devre dışı bırakıyor");
         }
 
-        static string OrderStream(int hz,int repeat,bool enabled,out double sum){
+        static string OrderStream(int hz,int repeat,bool enabled,out double sum,bool pairs=false){
             var b=Fresh();var c=new SensoryCircuit();var t=new SensoryTrace();
             var intent=b.Mind.Intention;var action=b.Action;var goal=b.Target;int seed=b.Seed;
             sum=0;
             for(int n=0;n<128;n++){
                 double at=n*3;
                 b.Fatigue=n%2==0?.8:.2;b.Stress=1-b.Fatigue;
+                if(pairs){
+                    b.Water=28*((n&1)==0?.05:.95);b.Social=1-b.Thirst;
+                    b.Fatigue=(n&2)==0?.85:.15;b.Stress=1-b.Fatigue;
+                }
                 var x=new[]{b.Hunger,b.Thirst,b.Fatigue,b.SleepNeed,b.Social,b.Stress};
                 for(int i=0;i<=3*hz;i++){
                     double now=at+i/(double)hz;
                     for(int j=0;j<repeat;j++)t.Sample(c,now,i==hz?1<<SoundCue:0,1);
                     if(i==2*hz){t.Prepare(now,.7);t.Selected(2,now,b,x);}
                 }
-                if(n%2==0){b.Fatigue=.2;b.Stress=.8;}
+                if(pairs){
+                    // Two simultaneous swaps give zero net movement and
+                    // the same capacity as leaving every level unchanged.
+                    if((x[1]>x[4])==(x[2]>x[5])){
+                        b.Water=28*(1-x[4]);b.Social=x[1];b.Fatigue=x[5];b.Stress=x[2];
+                    }
+                }else if(n%2==0){b.Fatigue=.2;b.Stress=.8;}
                 var y=new[]{b.Hunger,b.Thirst,b.Fatigue,b.SleepNeed,b.Social,b.Stress};
                 for(int j=0;j<repeat;j++)t.Outcome(c,2,at+3,.03,1,0,b,enabled?OpposedLoad.Measure(x,y):null);
                 var reading=t.Relief.Balance.Latest;
@@ -163,7 +189,12 @@ namespace Tunek
                 if(!p.Order.Value.Comparable||!line.Contains("Göreli düzeyler")||
                     CareReading.OpposedLine(reading,at+3)!=line||CareReading.OpposedLine(reading,at+9)!="")
                     throw new Exception("Missing or stale order comparison");
-                sum+=Math.Abs(p.Order.Value.Combined-p.Revised);
+                var pair=p.Joint.GetValueOrDefault();
+                if(line.Contains("etkileşimin payı")!=pair.Comparable)throw new Exception("Stale interaction estimate");
+                if(pairs){
+                    if(!pair.Comparable)throw new Exception("Missing interaction after repeated examples");
+                    sum+=Math.Abs(pair.Combined-p.Order.Value.Combined);
+                }else sum+=Math.Abs(p.Order.Value.Combined-p.Revised);
             }
             if(!c.Valid()||c.Affect.Episodes!=128||b.Seed!=seed||b.Mind.Intention!=intent||
                 b.Action!=action||b.Target!=goal||c.Affect.Tone!=0||c.Affect.Activation!=0)
@@ -174,12 +205,16 @@ namespace Tunek
             }
         }
         static void OffsetOrderChecks(){
-            OrderHistory();OffsetOrderStudy();
+            OrderHistory();RankSymmetry();ExcludedRankings();AllRankings();OffsetOrderStudy();
             double off,a,b;
             var plain=OrderStream(4,1,false,out off);
             var slow=OrderStream(4,1,true,out a);var fast=OrderStream(40,4,true,out b);
             Check(a>1&&NearToe(a,b)&&plain==slow&&slow==fast,
                 "Sıra düzeltmesi 4 ve 40 Hz ile yinelenen sonuçlarda aynı. Kayıt ve kararlar değişmedi");
+            plain=OrderStream(4,1,false,out off,true);
+            slow=OrderStream(4,1,true,out a,true);fast=OrderStream(40,4,true,out b,true);
+            Check(a>1&&NearToe(a,b)&&plain==slow&&slow==fast,
+                "İki çiftin etkileşimi tahmini değiştiriyor. Ek kareler, yinelenen sonuçlar ve panel okumaları sonucu değiştirmiyor");
         }
     }
 }

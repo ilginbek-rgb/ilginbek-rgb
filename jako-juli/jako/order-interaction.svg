@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="816" height="294" viewBox="0 0 816 294" role="img" aria-labelledby="title description">
+  <title id="title">Two cues and four unfamiliar orders</title>
+  <desc id="description">Predicted cancellation averaged over 48 synthetic histories. Rows compare thirst to social need. Columns compare fatigue to stress. Cue A has higher forecasts on the main diagonal, B on the other diagonal.</desc>
+  <rect width="816" height="294" rx="14" fill="#f3f5f2"/>
+  <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle" fill="#163244">
+    <g transform="translate(16 14)">
+      <rect x="12" y="12" width="48" height="48" rx="24" fill="#173448"/>
+      <text x="36" y="45" font-weight="700" font-size="26" fill="#fff">A</text>
+      <g font-size="27" font-weight="600">
+        <text x="146" y="46">&lt;</text>
+        <text x="298" y="46">&gt;</text>
+        <text x="36" y="117">&lt;</text>
+        <text x="36" y="213">&gt;</text>
+      </g>
+      <g transform="translate(74 62)">
+        <rect width="144" height="88" rx="9" fill="#00645e"/>
+        <text x="72" y="55" font-size="30" font-weight="600" fill="#fff">1.295</text>
+      </g>
+      <g transform="translate(226 62)">
+        <rect width="144" height="88" rx="9" fill="#f8dfaf"/>
+        <text x="72" y="55" font-size="30" font-weight="600" fill="#47331a">0.463</text>
+      </g>
+      <g transform="translate(74 158)">
+        <rect width="144" height="88" rx="9" fill="#f8dfaf"/>
+        <text x="72" y="55" font-size="30" font-weight="600" fill="#47331a">0.464</text>
+      </g>
+      <g transform="translate(226 158)">
+        <rect width="144" height="88" rx="9" fill="#00645e"/>
+        <text x="72" y="55" font-size="30" font-weight="600" fill="#fff">1.295</text>
+      </g>
+    </g>
+    <g transform="translate(408 14)">
+      <rect x="12" y="12" width="48" height="48" rx="24" fill="#173448"/>
+      <text x="36" y="45" font-weight="700" font-size="26" fill="#fff">B</text>
+      <g font-size="27" font-weight="600">
+        <text x="146" y="46">&lt;</text>
+        <text x="298" y="46">&gt;</text>
+        <text x="36" y="117">&lt;</text>
+        <text x="36" y="213">&gt;</text>
+      </g>
+      <g transform="translate(74 62)">
+        <rect width="144" height="88" rx="9" fill="#f8dfaf"/>
+        <text x="72" y="55" font-size="30" font-weight="600" fill="#47331a">0.467</text>
+      </g>
+      <g transform="translate(226 62)">
+        <rect width="144" height="88" rx="9" fill="#00645e"/>
+        <text x="72" y="55" font-size="30" font-weight="600" fill="#fff">1.288</text>
+      </g>
+      <g transform="translate(74 158)">
+        <rect width="144" height="88" rx="9" fill="#00645e"/>
+        <text x="72" y="55" font-size="30" font-weight="600" fill="#fff">1.285</text>
+      </g>
+      <g transform="translate(226 158)">
+        <rect width="144" height="88" rx="9" fill="#f8dfaf"/>
+        <text x="72" y="55" font-size="30" font-weight="600" fill="#47331a">0.467</text>
+      </g>
+    </g>
+  </g>
+</svg>

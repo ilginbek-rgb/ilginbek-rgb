@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Same total, different expectations
+
+In [720 unfamiliar orders of six needs](research.md#when-two-comparisons-agree), the observer ranked two cues correctly 710 times when it learned interactions, up from 290. When the synthetic relation reversed, that extra memory initially made forecasts worse. The running session and action selection were untouched.
+
 ## 2 January 2027 · The reading that arrived in time
 
 [One more measurement](biology.md#one-more-reading-before-the-load-shifts) improved 92 of 96 synthetic load estimates when the branch had already made contact. When it had yet to touch, the average gain vanished. Both forecasts stay visible for comparison. The running session and movement decisions were untouched.
