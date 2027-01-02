@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn sich eine Zuordnung ändert
+
+Im künstlichen Beispiel sinkt die Müdigkeit, während das Stresssignal steigt. In der Summe der quadrierten Werte heben sich die Änderungen auf. Auf einen Reiz, bei dem der Ausgleich früher groß war, folgt jetzt ein kleiner Ausgleich. Kann das Modell diese Erwartung ändern und die anderen Zuordnungen behalten?
+
+**Nur eine Zuordnung änderte sich.** Der [Beobachter](src/OpposedLoad.cs) gab jüngeren Erfahrungen für diesen Reiz im Mittel **50,7 %** Gewicht, für die vier übrigen **0,34 %**. Der mittlere quadratische Fehler fiel beim veränderten Reiz von 0,14342 auf 0,10452. Bei den übrigen stieg er leicht von 0,006051 auf 0,006052. Das Modell erhielt keinen Hinweis auf den Wechsel.
+
+Der [Vergleich](tests/OffsetSwitchStudy.cs) umfasste 48 synthetische Durchläufe je Bedingung. Die fünf Reize erschienen in jedem Block in zufälliger Reihenfolge. Nach 1.200 Beobachtungen wechselte die Verteilung auf die sechs Bedürfnisse. Wir bewerteten die nächsten 500 Vorhersagen jeweils vor dem Lernen. Die Quadratsumme blieb bei drei, die Gewichte lagen zwischen 0,06 und 0,22. Kleine Fehler sind besser.
+
+| Bedingung | Bisherige Schätzung | Kurzer Verlauf | Kombination |
+|---|---:|---:|---:|
+| Stabile Zuordnungen | 0,006121 | 0,006232 | 0,006122 |
+| Reihenfolge umgekehrt | 0,082953 | 0,041296 | 0,060274 |
+| Ein Reiz verändert | 0,033525 | 0,019401 | 0,025744 |
+| Nur ein Block umgekehrt | 0,009781 | 0,009947 | 0,009782 |
+| Unabhängige Reize | 0,103993 | 0,106211 | 0,104006 |
+
+![Nach der Umkehr verbessert die Kombination die bisherige Schätzung in allen fünf Blöcken. Der kurze Verlauf hat hier den geringsten Fehler.](offset-switch.svg)
+
+**Der Preis der Vorsicht.** Nach einer dauerhaften Umkehr verbesserte die Kombination die bisherige Schätzung in allen 48 Durchläufen. Der kurze Verlauf passte sich schneller an. Bei unabhängigen Reizen erhöhte sein durchgängiger Einsatz den Fehler. Dort schnitt die gemeinsame Schätzung ohne Unterscheidung der Reize mit 0,103430 am besten ab.
+
+Je Einheit an Evidenz bleiben 85 % des kurzen und 97 % des längeren Verlaufs erhalten. Die kurze Schätzung erhält eine zusätzliche Beobachtung mit der bisherigen Vorhersage beim aktuellen Spielraum. Ihr Gewicht ist der positive Anteil eingesparten quadratischen Fehlers, multipliziert mit dem Mittelwert der Einsparungen geteilt durch deren quadratisches Mittel. So zählen einzelne große Gewinne weniger. Die [Anzeige](src/CareReading.cs) zeigt das Gewicht und die Wurzel der mittleren quadratischen Fehler. Eine [unabhängige Rechnung](tests/OffsetSwitchChecks.cs) bestätigte 546 Vorhersagen mit weniger als 3 × 10⁻¹⁵ Abweichung. Wiederholte Meldungen bei 40 statt 4 Hz änderten weder die gesamte Korrektur noch den Speicherstand.
+
+[Alex’ Übertragung relativer Größen](https://pubmed.ncbi.nlm.nih.gov/1935007/) aus der Forschung zu *The Alex Studies* regte den Wechsel der Anordnung an. [Keas](https://pubmed.ncbi.nlm.nih.gov/34110523/) erlebten Umkehrungen in einer Wahlaufgabe. [Messungen am Kortex von Affen](https://pubmed.ncbi.nlm.nih.gov/21317906/) zeigten verschiedene Zeitskalen für frühere Belohnungen. Die Raten hier sind Modellannahmen. Der Sitzungsspeicher schätzt Änderungen simulierter Bedürfnisse, ohne Gefühle festzustellen oder Handlungen zu steuern.
+
 ## Welcher Ton folgt
 
 Ein Laut steigt über drei Frequenzbänder an. Ein anderer durchläuft dieselben Bänder in umgekehrter Reihenfolge. Hilft dieser Unterschied, den *nächsten* Laut vorherzusagen, wenn das mittlere Band neu ist?

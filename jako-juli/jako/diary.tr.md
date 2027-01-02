@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Beş ipucundan biri
+
+Yapay dizide yalnızca bir ipucunun sonuçla ilişkisi değişti. Yakın geçmişin ağırlığı o ipucunda yaklaşık yarıya ulaştı. Diğer dördünde ortalama yüzde birin altında kaldı. [Karşılaştırma](research.tr.md#tek-bir-bağ-değiştiğinde) ek belleğin hangi durumlarda hatayı artırdığını da gösteriyor. Canlı oturuma dokunmadık.
+
 ## 2 Ocak 2027 · Son sinyalden sonra
 
 Bütün sinyaller ulaştığı hâlde 512 yapay temasın 122’sinde bir ara hücre sonradan ateşledi. İkinci bir gecikme de önemliydi. Enerji girişi aynıyken yalnızca buharlaşmanın zamanını değiştirmek, [hangi yaklaşmada daha fazla su kaldığına dair ilk sonucu tersine çevirebildi](biology.tr.md#son-sinyal-ulaştığında). Hesabı ayrı geometride yaptık. Kuşlara sinyal göndermedik.

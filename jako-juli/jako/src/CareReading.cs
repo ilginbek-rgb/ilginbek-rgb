@@ -667,8 +667,9 @@ namespace Tunek
                 r.Change.Down,LeadingDrive(r.Change.Falling),r.Change.Up,LeadingDrive(r.Change.Rising),r.Change.Offset);
             if(!r.Before.HasValue||!r.Before.Value.Comparable)return line;
             var p=r.Before.Value;
-            return line+string.Format(Tr,"\nDengelenen kısım için önceki tahmin {0:0.000} · geçmişteki tipik hata yalnız bedenle {1:0.000}, duyum da eklenince {2:0.000}",
-                p.Adaptive,p.BodyError,p.AdaptiveError);
+            return line+string.Format(Tr,"\nDengelenen kısım için önceki tahmin {0:0.000} · kısa geçmişin ağırlığı %{1:0.0}"+
+                "\nGeçmiş hata · yalnız beden {2:0.000} · duyumla {3:0.000} · kısa geçmiş de eklenince {4:0.000}",
+                p.Revised,100*p.RecentWeight,p.BodyError,p.AdaptiveError,p.RevisedError);
         }
         internal static string CourseReport(StressCourse course,double now){
             var early=course.Early;var full=course.Latest;

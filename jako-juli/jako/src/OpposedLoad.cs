@@ -56,6 +56,7 @@ namespace Tunek
 
         internal struct Prediction {
             internal double Mean,CueMean,Body,Cue,Scale,Baseline,Specific,Adaptive,Share,BodyError,AdaptiveError;
+            internal double Recent,RecentWeight,Revised,RevisedError;
             internal bool Comparable;
         }
         internal struct Reading {
@@ -89,6 +90,14 @@ namespace Tunek
             internal bool Ready {get{return mass.Ready&&xx>1e-10&&xx*xx>=6*xxSquares;}}
             internal double Mean(double cap){return Math.Min(cap,sum/mass.Sum);}
             internal double Proportional(double cap){return cap*Life.Unit(xy/xx);}
+            // A short history cannot qualify a cue by itself. Give it
+            // one observation of the established forecast at today's
+            // capacity. A rarely revisited cue falls back to that value.
+            internal double Recent(double cap,double scale,double prior){
+                double constant=Math.Min(cap,(sum+prior)/(mass.Sum+1));
+                double scaled=cap*Life.Unit((xy+cap*prior)/(xx+cap*cap));
+                return constant+scale*(scaled-constant);
+            }
         }
         // A constant amount and a constant fraction are different
         // hypotheses. Learn a common scale from past errors before
@@ -108,7 +117,9 @@ namespace Tunek
         struct Calibration {
             Fraction fraction;
             double recentBody,recentSpecific;
-            double baseLoss,learnedLoss;
+            Fit quick;
+            double recentAdaptive,recentQuick,recentMass,secondGap;
+            double baseLoss,learnedLoss,revisedLoss;
             internal Prediction? Freeze(double cap,Fit pool,Fit local,double scale){
                 if(!pool.Ready||!local.Ready)return null;
                 double b=pool.Proportional(cap),c=local.Proportional(cap);
@@ -118,18 +129,37 @@ namespace Tunek
                 // Paired errors from already issued forecasts only. A
                 // short loss history can reduce the long fit, never raise it.
                 if(recentSpecific>recentBody)share*=recentBody/recentSpecific;
+                double established=baseline+share*(specific-baseline);
+                double fast=quick.Recent(cap,scale,established);
+                // Reward the fraction of recent squared error saved on
+                // earlier pairs. Temper it by mean gain / RMS gain, which
+                // falls when a few large differences dominate the history.
+                double mix=0,gap=recentAdaptive-recentQuick;
+                double norm=Math.Sqrt(recentMass*secondGap);
+                if(fraction.Ready&&gap>0&&norm>0)
+                    mix=(gap/recentAdaptive)*Life.Unit(gap/norm);
                 return new Prediction{Mean=mean,CueMean=own,Scale=scale,Baseline=baseline,Specific=specific,
-                    Body=b,Cue=c,Share=share,Adaptive=baseline+share*(specific-baseline),Comparable=fraction.Ready,
+                    Body=b,Cue=c,Share=share,Adaptive=established,Comparable=fraction.Ready,
+                    Recent=fast,RecentWeight=mix,Revised=established+mix*(fast-established),
+                    RevisedError=fraction.Ready?Math.Sqrt(revisedLoss/fraction.Mass):0,
                     BodyError=fraction.Ready?Math.Sqrt(baseLoss/fraction.Mass):0,
                     AdaptiveError=fraction.Ready?Math.Sqrt(learnedLoss/fraction.Mass):0};
             }
-            internal void Add(Prediction? forecast,double amount,Step step,Step fast){
+            internal void Add(Prediction? forecast,double cap,double amount,Step step,Step fast){
+                quick.Add(cap,amount,fast);
                 var p=forecast.GetValueOrDefault();
                 if(!forecast.HasValue){step=step.AgeOnly;fast=fast.AgeOnly;}
                 double d=p.Specific-p.Baseline,y=amount-p.Baseline,e=amount-p.Adaptive;
                 fraction.Add(d,y,step);
                 recentBody=fast.Retain*recentBody+fast.Added*y*y;
                 recentSpecific=fast.Retain*recentSpecific+fast.Added*(y-d)*(y-d);
+                double q=amount-p.Recent,r=amount-p.Revised;
+                double gap=e*e-q*q;
+                recentMass=fast.Retain*recentMass+fast.Added;
+                secondGap=fast.Retain*secondGap+fast.Added*gap*gap;
+                recentAdaptive=fast.Retain*recentAdaptive+fast.Added*e*e;
+                recentQuick=fast.Retain*recentQuick+fast.Added*q*q;
+                revisedLoss=step.Retain*revisedLoss+step.Added*r*r;
                 baseLoss=step.Retain*baseLoss+step.Added*y*y;
                 learnedLoss=step.Retain*learnedLoss+step.Added*e*e;
             }
@@ -166,7 +196,7 @@ namespace Tunek
                 var fast=new Step(0.85,credit);
                 for(int i=0;i<fits.Length;i++){
                     fits[i].Add(limit,s.Offset,i==cue?step:step.AgeOnly);
-                    gains[i].Add(i==cue?Pending:null,s.Offset,step,fast);
+                    gains[i].Add(i==cue?Pending:null,limit,s.Offset,step,i==cue?fast:fast.AgeOnly);
                 }
             }
             limit=0;Pending=null;

@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Tek bir bağ değiştiğinde
+
+Yapay örnekte yorgunluk azalırken stres artıyor. Değerlerin karelerini topladığımızda iki değişim birbirini dengeliyor. Bir ipucunun ardından eskiden büyük bir dengelenme oluyordu, şimdi küçük bir dengelenme oluyor. Model diğer ipuçlarına ilişkin beklentilerini koruyarak bu ilişkiyi yeniden öğrenebilir mi?
+
+**Yalnız bir bağ değişti.** [Gözlemci](src/OpposedLoad.cs) yakın geçmişe bu ipucunda ortalama **%50,7**, diğer dört ipucunda **%0,34** ağırlık verdi. Değişen ipucunda ortalama karesel hata 0,14342’den 0,10452’ye düştü. Diğerlerinde 0,006051’den 0,006052’ye yükseldi. Modele hangi bağın ne zaman değiştiğini söylemedik.
+
+[Karşılaştırmada](tests/OffsetSwitchStudy.cs) her koşul için 48 yapay dizi kullandık. Beş ipucu her grupta farklı sırayla geldi. 1.200 gözlemden sonra altı ihtiyacın dağılımını değiştirdik. Ardından 500 tahmini, her seferinde yeni sonucu öğrenmeden önce puanladık. İhtiyaçların kareleri toplamı üçte kaldı. Kanıt ağırlıkları 0,06 ile 0,22 arasındaydı. Ortalama karesel hata ne kadar küçükse tahmin o kadar iyi.
+
+| Koşul | Önceki tahmin | Kısa geçmiş | Birlikte |
+|---|---:|---:|---:|
+| Bağlar sabit | 0,006121 | 0,006232 | 0,006122 |
+| İlişkilerin sıralaması tersine döndü | 0,082953 | 0,041296 | 0,060274 |
+| Tek ipucunun bağı değişti | 0,033525 | 0,019401 | 0,025744 |
+| Sıralama yalnız bir grup için değişti | 0,009781 | 0,009947 | 0,009782 |
+| İpuçları sonuçtan bağımsız | 0,103993 | 0,106211 | 0,104006 |
+
+![Bağlar tersine dönünce beş grubun tamamında birleşik tahmin önceki tahminden daha az hata yaptı. Burada en düşük hata kısa geçmişte.](offset-switch.svg)
+
+**Temkinli olmanın bedeli.** Kalıcı tersine dönüşte birleşik tahmin 48 dizinin tamamında önceki tahminden daha iyi sonuç verdi. Kısa geçmiş tek başına daha hızlı uyum sağladı. Ancak ipuçları sonuçtan bağımsızken hep kısa geçmişi kullanmak hatayı artırdı. Bu durumda 0,103430 ile en iyi sonucu ipuçlarını ayırmadan yapılan ortak tahmin verdi.
+
+Her kanıt birimi kısa geçmişin %85’ini, uzun geçmişin %97’sini koruyor. Kısa hesaba, mevcut değişim payı için önceki tahmin değerinde bir gözlem ekleniyor. Son hatalardaki oransal azalmayı ölçüyoruz. Ardından kazançların aritmetik ortalamasını kareli ortalamalarına bölüp bu azalmayı elde ettiğimiz katsayıyla çarpıyoruz. Böylece tek tük büyük kazançların ağırlığı azalıyor. [Panel](src/CareReading.cs) bu ağırlığı ve geçmiş hataların kareli ortalamasını gösteriyor. [Bağımsız hesap](tests/OffsetSwitchChecks.cs) 546 tahmini 3 × 10⁻¹⁵’ten az farkla doğruladı. Bildirimleri yineleyip örneklemeyi 4 Hz’den 40 Hz’e çıkarmak toplam düzeltmeyi ve kayıtlı durumu değiştirmedi.
+
+*The Alex Studies* çalışmalarında [Alex’in göreli büyüklüğü yeni örneklere taşıması](https://pubmed.ncbi.nlm.nih.gov/1935007/) düzeni değiştirme fikrini verdi. [Kea papağanlarında](https://pubmed.ncbi.nlm.nih.gov/34110523/) seçimlerle ödüller arasındaki bağın tersine dönmesi araştırıldı. [Maymun korteksinde](https://pubmed.ncbi.nlm.nih.gov/21317906/) geçmiş ödüllerin farklı zaman ölçeklerinde izlendiği ölçüldü. Buradaki oranlar model varsayımı. Oturum belleği simülasyondaki ihtiyaç değişimlerini tahmin ediyor. Hisler hakkında hüküm vermiyor ve davranışları yönetmiyor.
+
 ## Sıradaki ses
 
 Bir ses üç frekans bandından geçerek yükseliyor. Bir başkası aynı bantları ters sırada geçiyor. Ortadaki bant yabancı olduğunda bile bu fark *sonraki* sesi tahmin etmeye yardım eder mi?

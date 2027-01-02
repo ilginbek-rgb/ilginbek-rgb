@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When one association changes
+
+In one synthetic example, fatigue falls while stress rises. The two changes cancel in the total squared load. A cue that once went with a large cancellation now goes with a small one. Can the model revise that expectation without treating every other cue as unreliable?
+
+**Only one association changed.** The [observer](src/OpposedLoad.cs) gave recent experience an average weight of **50.7%** for that cue and **0.34%** for the other four. Mean squared error on the changed cue fell from 0.14342 to 0.10452. On the other cues it rose slightly from 0.006051 to 0.006052. The model received no signal marking the switch.
+
+The [comparison](tests/OffsetSwitchStudy.cs) used 48 synthetic runs per condition. In each, five cues appeared in shuffled blocks. After 1,200 observations the six drives changed places and we scored the next 500 forecasts before each update. The sum of squared drives stayed at three. Weights ranged from 0.06 to 0.22. Lower mean squared error is better.
+
+| Condition | Previous estimate | Short estimate | Mixture |
+|---|---:|---:|---:|
+| Stable associations | 0.006121 | 0.006232 | 0.006122 |
+| Order reversed | 0.082953 | 0.041296 | 0.060274 |
+| One cue changed | 0.033525 | 0.019401 | 0.025744 |
+| Only one block reversed | 0.009781 | 0.009947 | 0.009782 |
+| Unrelated cues | 0.103993 | 0.106211 | 0.104006 |
+
+![After reversal, the mixed estimate has lower error than the previous estimate in all five blocks. The short estimate has the lowest error here.](offset-switch.svg)
+
+**The cost of caution.** After a lasting reversal the mixture improved on the previous estimate in all 48 runs. The short estimate adapted faster. But relying on it throughout raised error with unrelated cues. There the pooled forecast ignoring cue identity did best at 0.103430.
+
+Each unit of evidence retains 85% of the short history and 97% of the longer fit. The short fit includes one observation at the previous estimate for the current capacity. Its share is the positive fraction of recent squared error saved, multiplied by the mean saving divided by its root mean square. This discounts isolated large gains. The [panel](src/CareReading.cs) shows the weight and past root mean squared errors. [Independent recomputation](tests/OffsetSwitchChecks.cs) matched 546 forecasts within 3 × 10⁻¹⁵. Repeating events and raising the sampling rate from 4 to 40 Hz left the aggregate correction and saved state unchanged.
+
+[Alex’s transfer of relative size](https://pubmed.ncbi.nlm.nih.gov/1935007/) in the research behind *The Alex Studies* motivated changing the arrangement. [Kea](https://pubmed.ncbi.nlm.nih.gov/34110523/) faced reversals in a choice task. [Monkey cortical recordings](https://pubmed.ncbi.nlm.nih.gov/21317906/) showed different timescales for reward history. The rates above are simulation choices. This session memory estimates changes in simulated needs, without inferring feelings or controlling actions.
+
 ## Which tone comes next
 
 A sound rises through three frequency bands. Another passes through the same bands in reverse. Can that difference help predict the *next* sound, even with an unfamiliar middle band?

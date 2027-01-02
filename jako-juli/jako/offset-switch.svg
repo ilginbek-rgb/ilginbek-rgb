@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="784" height="374" viewBox="0 0 784 374" role="img" aria-labelledby="heading note">
+  <title id="heading">Prediction error · Vorhersagefehler · Tahmin hatası</title>
+  <desc id="note">Five successive blocks after the cue associations reverse. The mixture improves on the previous estimate in every block. The short estimate has the lowest mean squared error in this condition.</desc>
+  <rect width="784" height="374" rx="14" fill="#f3f7f5"/>
+  <g font-family="Segoe UI,DejaVu Sans,sans-serif" fill="#203841" font-size="15">
+    <g font-weight="600" font-size="14">
+      <rect x="37" y="24" width="16" height="16" rx="2" fill="#465978"/><text x="61" y="37">Previous · Bisher · Önceki</text>
+      <rect x="301" y="24" width="16" height="16" rx="2" fill="#b7581e"/><text x="325" y="37">Short · Kurz · Kısa</text>
+      <rect x="521" y="24" width="16" height="16" rx="2" fill="#096556"/><text x="545" y="37">Mixed · Kombiniert · Birlikte</text>
+    </g>
+    <g text-anchor="end">
+      <path d="M75 302H744" stroke="#c6d6d3"/><text x="63" y="307">0.00</text>
+      <path d="M75 246H744" stroke="#c6d6d3"/><text x="63" y="251">0.05</text>
+      <path d="M75 190H744" stroke="#c6d6d3"/><text x="63" y="195">0.10</text>
+      <path d="M75 134H744" stroke="#c6d6d3"/><text x="63" y="139">0.15</text>
+      <path d="M75 78H744" stroke="#c6d6d3"/><text x="63" y="83">0.20</text>
+    </g>
+    <g text-anchor="middle">
+      <rect x="100" y="89.62" width="26" height="212.38" fill="#465978"/>
+      <rect x="131" y="151.93" width="26" height="150.07" fill="#b7581e"/>
+      <rect x="162" y="103.45" width="26" height="198.55" fill="#096556"/>
+      <text x="175" y="94.45" fill="#065348" font-weight="600" font-size="13">0.177</text>
+      <text x="144" y="326">1–100</text>
+      <rect x="232" y="183.27" width="26" height="118.73" fill="#465978"/>
+      <rect x="263" y="265.99" width="26" height="36.01" fill="#b7581e"/>
+      <rect x="294" y="233.96" width="26" height="68.04" fill="#096556"/>
+      <text x="307" y="224.96" fill="#065348" font-weight="600" font-size="13">0.061</text>
+      <text x="276" y="326">101–200</text>
+      <rect x="364" y="222.26" width="26" height="79.74" fill="#465978"/>
+      <rect x="395" y="279.31" width="26" height="22.69" fill="#b7581e"/>
+      <rect x="426" y="264.4" width="26" height="37.6" fill="#096556"/>
+      <text x="439" y="255.39999999999998" fill="#065348" font-weight="600" font-size="13">0.034</text>
+      <text x="408" y="326">201–300</text>
+      <rect x="496" y="264.85" width="26" height="37.15" fill="#465978"/>
+      <rect x="527" y="288.41" width="26" height="13.59" fill="#b7581e"/>
+      <rect x="558" y="281.18" width="26" height="20.82" fill="#096556"/>
+      <text x="571" y="272.18" fill="#065348" font-weight="600" font-size="13">0.019</text>
+      <text x="540" y="326">301–400</text>
+      <rect x="628" y="285.46" width="26" height="16.54" fill="#465978"/>
+      <rect x="659" y="293.09" width="26" height="8.91" fill="#b7581e"/>
+      <rect x="690" y="289.47" width="26" height="12.53" fill="#096556"/>
+      <text x="703" y="280.47" fill="#065348" font-weight="600" font-size="13">0.011</text>
+      <text x="672" y="326">401–500</text>
+      <text x="407" y="357" font-size="14">After reversal · Nach dem Wechsel · Bağ tersine döndükten sonra</text>
+    </g>
+  </g>
+</svg>

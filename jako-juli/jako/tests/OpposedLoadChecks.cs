@@ -189,11 +189,12 @@ namespace Tunek
             Check(!b.Pending.HasValue&&!b.Latest.HasValue,"Eksik, tutarsız veya çakışan ölçüm karşıt değişim öğretmiyor. Oturum izi temizleniyor");
         }
 
-        static string OpposedReplay(int hz,int copies,bool enabled,out double sum){
+        static string OpposedReplay(int hz,int copies,bool enabled,out double sum,bool reverse=false){
             var b=Fresh();var c=new SensoryCircuit();var trace=new SensoryTrace();
             var intent=b.Mind.Intention;var action=b.Action;var goal=b.Target;int seed=b.Seed;
             sum=0;
-            for(int n=0;n<64;n++){
+            int episodes=reverse?144:64;
+            for(int n=0;n<episodes;n++){
                 double at=3*n;int cue=n%2==0?SoundCue:FaceCue;
                 b.Fatigue=.8;b.Stress=.2;
                 var start=new[]{b.Hunger,b.Thirst,b.Fatigue,b.SleepNeed,b.Social,b.Stress};
@@ -202,7 +203,8 @@ namespace Tunek
                     for(int j=0;j<copies;j++)trace.Sample(c,now,i==hz?1<<cue:0,1);
                     if(i==2*hz){trace.Prepare(now,.7);trace.Selected(2,now,b,start);}
                 }
-                if(cue==SoundCue){b.Fatigue=.2;b.Stress=.8;}
+                bool swap=(cue==SoundCue)^(reverse&&n>=64);
+                if(swap){b.Fatigue=.2;b.Stress=.8;}
                 var end=new[]{b.Hunger,b.Thirst,b.Fatigue,b.SleepNeed,b.Social,b.Stress};
                 var shift=enabled?OpposedLoad.Measure(start,end):null;
                 var frozen=trace.Relief.Balance.Pending;
@@ -211,18 +213,20 @@ namespace Tunek
                 if(latest.HasValue!=enabled)throw new Exception("Missing balance channel");
                 if(!enabled)continue;
                 var r=latest.Value;
-                if(!r.Before.Equals(frozen)||!NearToe(r.Change.Offset,cue==SoundCue ? .6:0))
+                if(!r.Before.Equals(frozen)||!NearToe(r.Change.Offset,swap ? .6:0))
                     throw new Exception("Duplicate credit or lost cancellation");
                 if(n<48)continue;
                 string line=CareReading.OpposedLine(latest,at+3);
-                if(cue==SoundCue?(!line.Contains("en çok yorgunluk")||!line.Contains("en çok stres ve tüy duyusu")):
+                if(swap?(!line.Contains("en çok yorgunluk")||!line.Contains("en çok stres ve tüy duyusu")):
                     line.Contains("en çok"))throw new Exception("Wrong drive description");
                 if(!r.Before.Value.Comparable||!line.Contains("Dengelenen kısım")||
                     CareReading.OpposedLine(latest,at+3)!=line||CareReading.OpposedLine(latest,at+2)!=""||
                     CareReading.OpposedLine(latest,at+9)!="")throw new Exception("Opposed panel clock");
-                sum+=r.Before.Value.Adaptive;
+                if(!line.Contains("kısa geçmişin ağırlığı"))throw new Exception("Missing history weight");
+                var p=r.Before.Value;
+                sum+=reverse?Math.Abs(p.Revised-p.Adaptive):p.Revised;
             }
-            if(!c.Valid()||c.Affect.Episodes!=64||b.Seed!=seed||b.Mind.Intention!=intent||b.Action!=action||
+            if(!c.Valid()||c.Affect.Episodes!=episodes||b.Seed!=seed||b.Mind.Intention!=intent||b.Action!=action||
                 b.Target!=goal||c.Affect.Tone!=0||c.Affect.Activation!=0)
                 throw new Exception("Opposed observer changed state");
             using(var output=new StringWriter()){
@@ -234,12 +238,17 @@ namespace Tunek
         static void OpposedLoadChecks(){
             OpposedBounds();OpposedBatch();OpposedBreaks();
             OpposedReadiness();OpposedPartition();OpposedCreditStudy();
+            OffsetSwitchChecks();
             foreach(OpposedMode mode in Enum.GetValues(typeof(OpposedMode)))OpposedSeries(mode);
             double off,a,b;
             var baseline=OpposedReplay(4,1,false,out off);
             var slow=OpposedReplay(4,1,true,out a);var repeated=OpposedReplay(40,4,true,out b);
             Check(a>0&&NearToe(a,b)&&baseline==slow&&slow==repeated,
                 "4 ve 40 Hz ile yinelenen bildirimlerde karşıt değişim beklentisi aynı. Kayıtlı devre ve kararlar değişmedi");
+            baseline=OpposedReplay(4,1,false,out off,true);
+            slow=OpposedReplay(4,1,true,out a,true);repeated=OpposedReplay(40,4,true,out b,true);
+            Check(a>.1&&NearToe(a,b)&&baseline==slow&&slow==repeated,
+                "İlişki tersine dönünce kısa geçmiş tahmini değiştiriyor. Fazladan kare veya sonuç bildirimi etkiyi büyütmüyor");
         }
     }
 }
