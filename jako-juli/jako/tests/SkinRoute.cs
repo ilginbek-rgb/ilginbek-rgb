@@ -31,6 +31,7 @@ namespace Tunek
             }
             internal void Measure(int frame,double now,SkinTailStudy tails){
                 tails.Activity.Observe(frame,now,pads,left,right);
+                tails.Thresholds.Observe(frame,now,pads,left,right);
                 refill.Observe(frame,now,pads,left,right);
                 if(frame<10)return;
                 var current=frames.Read(now);
@@ -40,6 +41,7 @@ namespace Tunek
                     throw new Exception("Skin route alignment");
                 tails.Measure(frame,pads,left,right,w,copy);
                 tails.Activity.Compare(frame,now,w,copy);
+                tails.Thresholds.Compare(frame,now,w);
                 refill.Compare(frame,w);
                 if(frame%10!=0)return;
                 SameSkinAccount(current,blocks.Read(now));

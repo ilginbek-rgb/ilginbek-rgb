@@ -26,7 +26,8 @@ namespace Tunek
         readonly bool coupled;
         internal PlantarAfferents(){}
         internal PlantarAfferents(bool coupleReference){coupled=coupleReference;}
-        static readonly double Leak=1-Math.Exp(-Step/.010);
+        internal const double MembraneSeconds=.010;
+        static readonly double Leak=1-Math.Exp(-Step/MembraneSeconds);
         static readonly double Retain=Math.Exp(-Step/.012);
 
         // Voltage in threshold units. The last three bits of each axon
@@ -35,10 +36,10 @@ namespace Tunek
         {
             internal double Voltage;
             internal int Remaining;
-            internal bool StepCurrent(double input){
+            internal bool StepCurrent(double input,double threshold=1){
                 if(Remaining>0){Remaining--;return false;}
                 Voltage+=(input-Voltage)*Leak;
-                if(Voltage<1)return false;
+                if(Voltage<threshold)return false;
                 Voltage=0;Remaining=DeadMs;
                 return true;
             }

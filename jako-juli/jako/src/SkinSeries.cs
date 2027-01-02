@@ -214,6 +214,10 @@ namespace Tunek
                 }
                 // Each relay also has three terminals of at most unit
                 // release, so the same decay bound applies as in FootTail.
+                // Once drive stays below 1, an accommodating relay below
+                // threshold stays there too. Its excess voltage above 1
+                // decays at least as fast as r, while A' >= r*A. After
+                // a reset, voltage starts at zero.
                 long end=checked(through+PlantarAfferents.FootTail.QuietLimitMs);
                 var quiet=AdvanceFootEvents(edge,end,queued,other,baseline,energy,water,emit,arrival,relay,
                     total,0,null,respiratory,release,advance);

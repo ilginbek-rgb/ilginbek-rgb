@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Der Moment vor der Belastung
+
+Zwei [Modelle derselben Landung](biology.de.md#eine-schwelle-mit-kurzem-gedächtnis) stimmten darin überein, wie oft beide Füße vor der Belastung einen Impuls sendeten. Erst der Blick auf einzelne Füße zeigte den Unterschied. Bei Messungen im Millisekundentakt kam der erste Impuls in vier Fällen später, wenn die Schwelle der jüngsten Spannung folgte. In einem weiteren Fall lieferte nur die feste Schwelle einen Impuls vor der Lastmessung. Die simulierten Zehen folgten denselben Bahnen.
+
 ## 2. Januar 2027 · Die Uhr wusste jede Antwort
 
 Verrieten Ton und Gesicht, wie sich Stress und Müdigkeit gemeinsam verändern würden? Auch ohne die Reize zu kennen, ließen sich alle 1.920 simulierten Ergebnisse allein aus der Wartezeit vorhersagen. Als wir [die Wartezeiten mischten](research.de.md#was-die-pause-verrät), zeigte die neue Auswertung 1.803 richtige Vorhersagen an und hielt 117 zurück. Als nur die Wartezeit die Antwort lieferte, hielt sie alle zurück.

@@ -39,6 +39,7 @@ namespace Tunek
             ResidualClockChecks();
             ResidualBranchChecks();
             ResidualVariationChecks();
+            AccommodationChecks();
             int residue=0;
             for(int k=0;k<3;k++){
                 double r=k==0?.024:k==1?.020:.017;
@@ -130,10 +131,10 @@ namespace Tunek
             Check(mixed.ElapsedMs==0&&mixed.Read(0).Sent==0&&!mixed.Latest.HasValue,
                 "Yük bilinmediğinde deri sinyalleri korunuyor, basınç dönüşü uydurulmuyor. Geometri de kesilirse iz sıfırlanıyor");
         }
+        static readonly int[] PadStrides={1,25,100};
         static void PadRoute(Bird b,PadOnset.Pair installed,PadTotals[] totals){
             var pose=new BirdMotion();var raw=new double[24];var depth=new double[24];
             var traces=new[]{new PadOnset(),new PadOnset(),new PadOnset()};
-            var steps=new[]{1,25,100};
             // Same landing path sampled at 1 ms. The two coarser observers
             // take subsets. No extra updates of the scene or the bird's senses.
             for(int i=1400;i<=1800;i++){
@@ -152,7 +153,10 @@ namespace Tunek
                         }
                     }
                 }
-                for(int k=0;k<3;k++)if(i%steps[k]==0)traces[k].Observe(.001*i,depth,bearing);
+                for(int k=0;k<PadStrides.Length;k++)if(i%PadStrides[k]==0){
+                    traces[k].Observe(.001*i,depth,bearing);
+                    totals[k].Landing.Observe(.001*i,depth,bearing);
+                }
             }
             var fine=traces[0].Latest.Value;
             for(int k=0;k<3;k++){
@@ -175,9 +179,11 @@ namespace Tunek
                          (installed.LoadedAt.Value-installed.ObservedAt))<1e-9;
         }
         sealed class PadTotals {
+            internal readonly RelayLanding Landing=new RelayLanding();
             internal int ClearOrder,BothEarly,BothArrived,BothRelayed,Residual;
             internal double Min=double.PositiveInfinity,Max=double.NegativeInfinity;
             internal void Add(PadOnset.Pair p){
+                Landing.Add(p);
                 double delta=1000*(p.Right.ObservedAt-p.Left.ObservedAt);
                 Min=Math.Min(Min,delta);Max=Math.Max(Max,delta);
                 if(p.Earliest>=0||p.Latest<=0)ClearOrder++;

@@ -12,6 +12,10 @@ namespace Tunek
         // can compare another history without switching midway through it.
         internal readonly bool ActivityDependent;
         internal StretchChannel(bool activityDependent):this(){ActivityDependent=activityDependent;}
+        readonly RelayThreshold threshold;
+        internal StretchChannel(bool activityDependent,RelayThreshold threshold):this(activityDependent){
+            this.threshold=threshold;
+        }
         internal struct Rest {
             internal double Deficit,Activity;
             internal double After(int ticks){
@@ -51,6 +55,7 @@ namespace Tunek
             }
         }
         PlantarAfferents.Cell relay;
+        double meanVoltage;
         internal long Sent,Received,Relayed,Last;
         internal double Conductance {get;private set;}
         // Return only the new release. Conductance also contains decaying
@@ -61,7 +66,7 @@ namespace Tunek
             Conductance=low.Advance(.5*input,ActivityDependent,ref Sent,ref Received,ref release)+
                 middle.Advance(input,ActivityDependent,ref Sent,ref Received,ref release)+
                 high.Advance(2*input,ActivityDependent,ref Sent,ref Received,ref release);
-            if(relay.StepCurrent(Conductance))Relayed++;
+            if(threshold.Step(ref relay,Conductance,ref meanVoltage))Relayed++;
             if(before!=Sent+Received+Relayed)Last=tick;
             return release;
         }

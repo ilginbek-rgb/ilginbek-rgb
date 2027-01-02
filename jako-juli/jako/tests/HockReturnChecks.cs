@@ -192,6 +192,7 @@ namespace Tunek
                 PadRoute(replay,b.Attention.PadTouch.Latest.Value,totals);
             }
             tails.Report();
+            for(int i=0;i<totals.Length;i++)totals[i].Landing.Report(PadStrides[i]);
             Console.WriteLine("    Skin emissions across routes · {0} to {1}",fewest,most);
             Console.WriteLine("    Terminal shortfall {0} max {1:G9}",weightedShortfall,weightedMax);
             Check(shortfall==10&&weightedShortfall==0&&Math.Abs(weightedMax-.811758365)<1e-8,

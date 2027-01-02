@@ -10,6 +10,30 @@
 
 Zu steigender und fallender Last treten drei dauerhafte Antworten pro Polster. Grafik und Notizbuch zeigen die ursprünglichen drei Kanäle. Ein Zeitschritt von einer Millisekunde erfasst eine Schwingung von 500 Hz nicht zuverlässig. Trifft die Abtastung immer den Nulldurchgang, kann ein Sinus verschwinden. Zwischen den Bildern gibt es keine Vibrationsmessung.
 
+## Eine Schwelle mit kurzem Gedächtnis
+
+Können zwei Nervenzellen bei gleichem Eingang gleich oft und doch zu anderen Zeiten feuern? In einem [separaten Modell](src/RelayThreshold.cs) steigt die Schwelle mit der jüngsten Membranspannung. Ein Impuls setzt die Spannung zurück. Die Spannungsspur klingt auch während der vier folgenden stummen Schritte ab. Der ursprüngliche Schaltkreis behält seine feste Schwelle. Der Vergleich steuert keine Fußbewegung.
+
+**Der bewegte Ast.** Die Geschwindigkeit änderte sich nach einer gemeinsamen Ausgangslage. In jedem der 200 Paare berührte die Haut das Holz zum selben Zeitpunkt und erreichte dieselbe Endtiefe. Die Geschwindigkeiten beim Kontakt standen im Verhältnis eins zu fünf. Wir erfassten den ersten Impuls in den folgenden 50 ms. Danach ließen wir in separaten Kopien noch unterwegs befindliche Impulse ankommen und stoppten neue Aussendungen. Nur die Schwelle der nachgeschalteten Zelle änderte sich. Alle drei Modelle erhielten dieselben synaptischen Signale.
+
+| Schwelle | Annäherungen mit Impuls binnen 50 ms von 400 | Paare mit Antwort bei beiden Geschwindigkeiten | Davon erster Impuls bei der schnelleren Annäherung früher |
+|---|---:|---:|---:|
+| Ursprünglich, 1 | 352 | 174 | 171 |
+| Spannungsabhängig, 1 + 0,25 A | 346 | 170 | 168 |
+| Fest an der stationären Grenze, 4/3 | 327 | 160 | 157 |
+
+Die Spur *A* folgt der Spannung mit der gleichen angenommenen Zeitkonstante von 10 ms wie die Membran. Bei konstantem Eingang *I* streben vor dem Zurücksetzen beide gegen *I*. An der Grenze gilt *I* = 1 + 0,25 *I*. Bei einer Geometriemessung alle 5 ms statt jeder Millisekunde sanken die letzten beiden Werte der mittleren Zeile auf 167 und 149.
+
+**Kann eine feste Schwelle das nachbilden?** Anhand der Impulssumme aus 200 Annäherungen [wählten wir eine von 501 Konstanten](tests/AccommodationChecks.cs). Der nächste Wert ergab 571 Impulse gegenüber 570. Für 360 neue Annäherungen mit anderen Zeitspannen und Tiefen blieb die Schwelle bei rund 1,133. Die Summen lagen bei 984 und 981. In 289 Fällen feuerten beide Modelle innerhalb des Zeitfensters und erreichten insgesamt dieselbe Impulszahl. In 78 davon fiel der erste Impuls in unterschiedliche Millisekunden. Das betraf 36 langsame und 42 schnelle Annäherungen.
+
+**Zeitauflösung.** Alle 78 Abweichungen betrugen einen Rechenschritt. Eine Berechnung des ersten Schwellenübertritts innerhalb jedes Schritts ergab für die variable Schwelle eine Spanne von 0,35 ms früher bis 1,08 ms später. Bei 156 der übrigen 211 Übereinstimmungen lagen die berechneten Zeitpunkte im selben Schritt mehr als 0,1 ms auseinander. Die Rechnung hält den Eingang pro Schritt konstant. Fehlende Messungen kann sie nicht rekonstruieren.
+
+**[Zwanzig simulierte Flüge](tests/SkinRoute.cs).** Wir verwendeten dieselben Körperhaltungen und Beinsignale. Nach dem Abklingen der Restaktivität ergab die variable Schwelle pro Flug 3–11 Impulse weniger als die angepasste Konstante. Bei angenommenen 0,0005 J/kg je Impuls und 75 % Wirkungsgrad beim Auffüllen brauchte das Modell 0,0020–0,0073 J/kg weniger Energie. Nach Auffüllen und Verdunstung speicherte es 0,00125–0,00458 J/kg weniger Wärme und behielt 0,000125–0,000458 mg/kg mehr Wasser. Für die Schwellenanpassung selbst setzten wir keine zusätzlichen Kosten an.
+
+**[Vor der Belastung](tests/PadOnsetChecks.cs).** Bei denselben 20 simulierten Landungen lieferten das angepasste feste und das variable Modell in jeweils sechs Fällen bei 1 ms und vier Fällen bei 25 ms an beiden Füßen Impulse vor der Lastmessung. Die Summen verdecken lokale Unterschiede. Bei 1 ms antworteten beide Modelle in 20 einzelnen Fußintervallen. In vier davon verzögerte die variable Schwelle den ersten Impuls. An einem weiteren Fuß trat nur bei der festen Vergleichsschwelle ein Impuls auf. Bei 100 ms war das Intervall bei keiner der 20 Landungen auf beiden Seiten auflösbar. Fehlende Intervalle gelten nicht als Stille.
+
+**Befunde.** In [Hörneuronen von Küken](https://pmc.ncbi.nlm.nih.gov/articles/PMC3390778/) erhöhte Depolarisation die Schwelle. [Messungen am Entenschnabel](https://pubmed.ncbi.nlm.nih.gov/36607222/) zeigen schnelle Antworten auf mechanische Veränderungen. Für [zwei australische Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29440360/) liegen Daten zur Kühlung des gesamten Körpers vor. Daraus ergeben sich keine Parameter für Graupapageienfüße. Die Prüfung an neuen Beispielen lehnt sich methodisch an [Alex’ Größenvergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/) an. Sie untersucht die Modelle und lässt die Entscheidungen der Vögel unberührt.
+
 ## Ein Impuls in beiden Fällen
 
 Ein Zehenpolster berührt den Ast erneut. Eine Schaltzelle feuert. Hätte sie das auch ohne den neuen Kontakt getan? Die [Hautschaltung](src/PadOnset.cs) verfolgt für jeden Fuß eine Kopie von der ersten Überlappung bis zur ersten gemessenen Belastung. Gewebeverformung, laufende Impulse, Synapsenzustand und Membranspannungen bleiben erhalten. Nur die neue Überlappung fehlt. Die [Anzeige](src/CareReading.cs) kann Restaktivität und den Zeitunterschied der ersten Impulse zeigen. Als Übereinstimmung zählt nur derselbe Ort in derselben Millisekunde. Die Ursache eines einzelnen Impulses bleibt offen.

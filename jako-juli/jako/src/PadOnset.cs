@@ -96,8 +96,12 @@ namespace Tunek
         // Only the new overlap is absent from this comparison.
         Ending[] clear;
         readonly bool activityDependent;
+        readonly RelayThreshold threshold;
         internal PadOnset():this(false){}
         internal PadOnset(bool activityDependent){this.activityDependent=activityDependent;}
+        internal PadOnset(bool activityDependent,RelayThreshold threshold):this(activityDependent){
+            this.threshold=threshold;
+        }
         Frame prior,current;
         double origin,at=double.NaN;
         long elapsed;
@@ -170,7 +174,8 @@ namespace Tunek
             if(now!=at){
                 if(double.IsNaN(at)){
                     origin=now;
-                    if(activityDependent)for(int i=0;i<Pads;i++)ends[i].Path=new StretchChannel(true);
+                    if(activityDependent||!threshold.Original)
+                        for(int i=0;i<Pads;i++)ends[i].Path=new StretchChannel(activityDependent,threshold);
                 }
                 long end=(long)Math.Floor((now-origin+SensoryTrace.TimeTolerance)/Step);
                 while(elapsed<end){

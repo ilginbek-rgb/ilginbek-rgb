@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Ayağa yük binmeden hemen önce
+
+[Aynı inişi izleyen iki modelde](biology.tr.md#kısa-süreli-belleği-olan-bir-eşik) yük binmeden önce iki ayağın da sinyal verdiği iniş sayısı eşitti. Farkı ayaklara tek tek bakınca gördük. Milisaniyelik ölçümlerde gerilimin yakın geçmişini hesaba kattığımızda dört örnekte ilk atım gecikti. Bir başka örnekte yalnızca sabit eşikli model yük ölçümünden önce atım verdi. İki hesapta da parmaklar aynı yolu izledi.
+
 ## 2 Ocak 2027 · Saate bakmak yetti
 
 Stresle yorgunluğun nasıl değişeceğini ses ve yüz mü haber veriyordu? Simülasyonda duyumun hangisi olduğunu bilmeden, yalnızca süreye bakarak 1.920 sonucun tamamını öngörmek mümkündü. [Süreleri karıştırdığımızda](research.tr.md#geçen-süre-neyi-haber-veriyor) yeni gözlemci 1.803 doğru tahmin gösterdi, 117 kez yorum yapmadı. Yalnızca süre sonucu haber verdiğinde ise hiçbir tahmini duyuma bağlamadı.

@@ -10,6 +10,30 @@
 
 Her yastıkta yükün artış ve azalışına ek olarak üç sürekli bası sinyali var. Çizim ve defter ilk üç kanalı gösteriyor. Bir milisaniyelik adımlarla 500 Hz titreşimi güvenilir biçimde ölçemeyiz. Sinüs dalgası hep sıfırdan geçerken örneklenirse tamamen kaybolabilir. Modelin iki kare arasında titreşim ölçümü yok.
 
+## Kısa süreli belleği olan bir eşik
+
+Aynı sinyali alan iki sinir hücresi aynı sayıda ama farklı anlarda atım üretebilir mi? [Ayrı bir modelde](src/RelayThreshold.cs) aktarma hücresinin eşiği, yakın geçmişteki zar gerilimiyle yükseliyor. Atım gerilimi sıfırlıyor. Gerilimin izi sonraki dört sessiz adımda da sönmeye devam ediyor. Ana devrenin eşiği sabit kaldı. Karşılaştırma ayak hareketlerini yönetmiyor.
+
+**Hareketli dal.** Aynı başlangıç konumundan sonra hızı değiştirdik. 200 çiftin her birinde deri ahşaba aynı anda değdi ve son örtüşme derinliği aynı kaldı. İlk temastaki hızların oranı bire beşti. Sonraki 50 ms içinde ilk atımın zamanına baktık. Ardından ayrı kopyalarda yeni sinyal üretimini durdurup yoldaki atımların ulaşmasını bekledik. Yalnızca deriden gelen sinyali aktaran hücrenin eşiği değişti. Üç model de aynı sinaptik girdiyi aldı.
+
+| Eşik | 400 yaklaşmadan ilk 50 ms içinde atım görülenler | İki hızda da atım görülen çiftler | Bunların içinde hızlı yaklaşımda ilk atımın daha erken geldiği çiftler |
+|---|---:|---:|---:|
+| Başlangıç modeli, 1 | 352 | 174 | 171 |
+| Gerilime bağlı, 1 + 0,25 A | 346 | 170 | 168 |
+| Kararlı durum sınırında sabit, 4/3 | 327 | 160 | 157 |
+
+Gerilim izi *A*, zarla aynı 10 ms’lik zaman sabitiyle gerilimi izliyor. Bu süre bir model varsayımı. Sabit *I* girdisinde sıfırlama öncesi iki değer de *I*’ya yaklaşıyor. Sınırda *I* = 1 + 0,25 *I* oluyor. Geometriyi her milisaniye yerine 5 ms arayla örnekleyince orta satırın son iki değeri 167 ve 149’a düştü.
+
+**Sabit bir eşik aynı sonucu verebilir mi?** Ayarlama için ayrılan 200 yaklaşmadaki toplam atım sayısına göre [501 sabit değer arasından seçim yaptık](tests/AccommodationChecks.cs). En yakın sonuç 570’e karşı 571 atımdı. Seçilen yaklaşık 1,133 eşiğini sabit tutup farklı süre ve derinliklerde 360 yeni yaklaşmayı inceledik. Sabit eşikte 984, değişken eşikte 981 atım saydık. 289 örnekte iki model de ilk 50 ms içinde atım üretti ve son toplamları eşitti. Bunların 78’inde ilk atımlar farklı milisaniyelere düştü. Bu fark 36 yavaş, 42 hızlı yaklaşımda görüldü.
+
+**Zaman çözünürlüğü.** Bu 78 farkın hepsi birer hesap adımıydı. Her adımın içinde eşiğin ilk aşıldığı anı hesapladığımızda değişken eşikteki atım sabit eşiğe göre en çok 0,35 ms öne geldi veya 1,08 ms gecikti. Geri kalan 211 eşleşmenin 156’sında aynı adıma düşen iki zaman arasındaki hesaplanan fark 0,1 ms’yi aştı. Hesap her adım boyunca ölçülen girdiyi sabit tutuyor. Arada eksik kalan ölçümleri geri getiremiyor.
+
+**[Yirmi yapay uçuş](tests/SkinRoute.cs).** İki modelde de aynı beden konumlarını ve bacak sinyallerini kullandık. Kalan sinyaller de iletildiğinde değişken eşik, seçilen sabit eşiğe göre uçuş başına 3–11 daha az atım üretti. Atım başına 0,0005 J/kg maliyet ve rezerv yenilenmesinde %75 verim varsayımıyla model 0,0020–0,0073 J/kg daha az enerji gerektirdi. Yenilenme ve buharlaşma tamamlandığında 0,00125–0,00458 J/kg daha az ısı ve 0,000125–0,000458 mg/kg daha fazla su tuttu. Eşiğin değişmesinin kendisine ayrıca maliyet vermedik.
+
+**[Ayaklara yük binmeden önce](tests/PadOnsetChecks.cs).** Aynı 20 yapay inişte iki model de 1 ms aralıkla örneklemede altı, 25 ms aralıkla örneklemede dört inişte iki ayaktan da yük ölçümünden önce sinyal aldı. Toplamlar tek tek ayaklardaki farkları gizledi. 1 ms aralıkla bakıldığında 20 ayrı ayak ölçümünde iki model de atım verdi. Dördünde değişken eşikle ilk atım gecikti. Bir başka ayakta yalnızca seçilen sabit eşikle atım görüldü. 100 ms aralıkla örneklemede hiçbir inişte iki ayağın birden temas ile yük arasındaki süresi ölçülemedi. Eksik süreyi sessizlik saymadık.
+
+**Kanıt sınırı.** [Civcivlerin işitme yolundaki sinir hücrelerinde](https://pmc.ncbi.nlm.nih.gov/articles/PMC3390778/) depolarizasyon atım eşiğini yükseltti. [Ördek gagasındaki ölçümler](https://pubmed.ncbi.nlm.nih.gov/36607222/) mekanik değişime hızlı yanıtı gösteriyor. [İki Avustralya papağanı türünde](https://pubmed.ncbi.nlm.nih.gov/29440360/) tüm bedenin soğuması ölçüldü. Bu çalışmalardan Afrika grisinin ayağına özgü sabitler çıkmıyor. Yeni örneklere geçme fikrini [Alex’in büyüklük karşılaştırmalarından](https://pubmed.ncbi.nlm.nih.gov/1935007/) aldık. Bu çalışma modelleri karşılaştırıyor ve kuşların kararlarını etkilemiyor.
+
 ## Her iki durumda da tek atım
 
 Parmak yastığı dala ikinci kez değdiğinde bir aktarma hücresi ateşlendi. Yeni temas olmasa da ateşlenir miydi? [Deri devresi](src/PadOnset.cs) artık her ayak için ilk örtüşmeden ilk yük ölçümüne kadar ayrı bir kopyayı izliyor. Dokunun şekli, yoldaki sinyaller, sinapsların durumu ve hücre zarlarının gerilimi korunuyor. Kopyada yalnızca yeni örtüşme yok. [Panel](src/CareReading.cs) önceki etkinlikten kalan sinyalleri ve ilk atımların zaman farkını gösterebiliyor. İki atımın eşleşmesi için aynı bölgede ve aynı milisaniyede oluşmaları gerekiyor. Bu karşılaştırma tek bir atımın nedenini kanıtlamıyor.

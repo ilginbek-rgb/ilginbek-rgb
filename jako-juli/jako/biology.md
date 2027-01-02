@@ -10,6 +10,30 @@
 
 Each pad supplies three sustained responses alongside rising and falling signals. The original three channels remain visible in the figure and notebook. One millisecond steps cannot resolve a 500 Hz vibration reliably. At that sampling rate, a sine wave sampled on its zero crossings can disappear. The model has no vibration measurement between frames.
 
+## A threshold with a short memory
+
+Can two relays receive identical inputs and fire equally often but at different times? In a [separate model](src/RelayThreshold.cs) the threshold rises with recent membrane voltage. A pulse resets the voltage. The trace fades through the four silent steps that follow. The original circuit keeps its fixed threshold. Neither comparison controls the feet.
+
+**The moving branch.** We varied speed after a common starting pose. The slow and fast approaches in each of 200 pairs reached the wood at the same instant and ended at the same depth. Their speeds at contact were in a ratio of one to five. We recorded the first pulse over the next 50 ms, then let outstanding impulses arrive in copies with new emissions stopped. Only the skin relay differed. All three models received the same synaptic input.
+
+| Threshold | Approaches with a pulse by 50 ms, out of 400 | Pairs where both responded | Faster approach fired first among those pairs |
+|---|---:|---:|---:|
+| Original, 1 | 352 | 174 | 171 |
+| Voltage dependent, 1 + 0.25 A | 346 | 170 | 168 |
+| Fixed at the steady input boundary, 4/3 | 327 | 160 | 157 |
+
+Here *A* follows the voltage with the same assumed 10 ms time constant as the membrane. At steady input *I* before a reset, both approach *I*, so the boundary solves *I* = 1 + 0.25 *I*. Sampling the geometry every 5 ms instead of every millisecond reduced the middle row’s last two counts to 167 and 149.
+
+**Can a constant threshold imitate this?** We [selected one of 501 constants](tests/AccommodationChecks.cs) by total pulses on 200 approaches. The closest gave 571 against 570. We kept it fixed at about 1.133 for 360 new approaches with other durations and depths. Totals were 984 and 981. In 289 cases both produced a pulse in the window and finished with equal counts. The first pulse fell in a different millisecond in 78 of them, including 36 slow and 42 fast approaches.
+
+**Resolution matters.** All 78 differences were one clock step. Solving for the first crossing inside each step put the voltage-dependent response between 0.35 ms earlier and 1.08 ms later. In 156 of the 211 remaining matches the calculated separation exceeded 0.1 ms within the same step. This calculation holds the recorded input constant during each step. It cannot recover missing measurements.
+
+**[Twenty simulated flights](tests/SkinRoute.cs).** We reused each pose and the same leg signals. Compared with the fitted constant, the variable threshold produced 3–11 fewer relay pulses per route after pending activity ended. With the assumed cost of 0.0005 J/kg per pulse and 75% replenishment efficiency, the model needed 0.0020–0.0073 J/kg less input. After refill and evaporation it stored 0.00125–0.00458 J/kg less heat and retained 0.000125–0.000458 mg/kg more water. We assigned no extra cost to threshold adaptation itself.
+
+**[Before the feet took weight](tests/PadOnsetChecks.cs).** In the same 20 simulated landings, both the fitted and the variable model produced pulses on both feet before the load reading in six landings at 1 ms sampling and four at 25 ms. The route totals hide local differences. With 1 ms sampling both models responded in 20 individual foot intervals. The variable threshold delayed the first pulse in four. One other foot showed a pulse only with the fitted value. At 100 ms none of the 20 landings resolved the interval on both sides. Those missing intervals cannot count as silence.
+
+**Evidence.** Depolarization raised spike thresholds in [chick auditory neurons](https://pmc.ncbi.nlm.nih.gov/articles/PMC3390778/). [Duck bill recordings](https://pubmed.ncbi.nlm.nih.gov/36607222/) describe rapid responses to mechanical change. [Two Australian parrot species](https://pubmed.ncbi.nlm.nih.gov/29440360/) provide whole-body cooling data. None supplies the constants for an African grey foot. Testing on unfamiliar examples borrows a design idea from [Alex’s size comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/). The comparison evaluates the models, without testing a bird’s decisions.
+
 ## One pulse either way
 
 A pad meets the branch a second time. One relay neuron fires. Would it have fired anyway? The [skin circuit](src/PadOnset.cs) now follows a copy of each foot from its first overlap until the first reading of load. The copy keeps the tissue strain, impulses in transit, synaptic state and membrane voltages. It receives no new overlap. The [panel](src/CareReading.cs) can show activity in this comparison and the time difference between the first pulses. A match requires the same pad and millisecond. It cannot tell us what caused an individual pulse.

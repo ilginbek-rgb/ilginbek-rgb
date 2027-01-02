@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The moment before a foot takes weight
+
+Two [models of the same landing](biology.md#a-threshold-with-a-short-memory) agreed on how often both feet sent a pulse before they bore weight. We nearly missed what changed. At one-millisecond sampling, the first pulse came later in four individual foot readings when the firing threshold followed recent voltage. In one more, only the fixed threshold produced a pulse before the load reading. The simulated toes followed identical paths.
+
 ## 2 January 2027 · The clock got every answer right
 
 Could a sound or a face tell us how stress and fatigue would change together? We compared that forecast with one that had no cue labels. The wait alone predicted all 1,920 simulated outcomes. When we [shuffled the waits](research.md#what-the-pause-predicts), the updated observer made 1,803 correct reports and withheld the other 117. When only the clock had the answer, it withheld them all.
