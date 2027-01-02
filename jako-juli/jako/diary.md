@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · The price of a smoother descent
+
+At 17 Hz the [tail cleared the corner](research.md#a-feather-clears-the-corner) without the 12.44-pixel upward bounce. The trunk moved farther sideways before turning back. Checking both axes still showed a smaller deviation, from 15.63 to 7.22 pixels. At 24 Hz we still see a 9.21-pixel vertical reversal. A steady grip at the end can hide a rough approach.
+
 ## 2 January 2027 · The feet held, the body bounced
 
 The landing passed every grip check. Three frames told a different story. In the [isolated crossing](research.md#a-missed-bounce-before-touchdown), the trunk went 12.44 pixels up and then 18.76 down. The free path was descending the whole time. We can now see how much of that reversal came from contact. The motion itself is unchanged.

@@ -14,6 +14,22 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Eine Feder gleitet um die Ecke
+
+Bei 17 Hz sank der Rumpf weiter, während der Schwanz den unbewegten Kopf passierte. Im [früheren Durchlauf](#ein-übersehener-ruck-vor-der-landung) war der Rumpf hier um 12,44 Pixel nach oben gesprungen. Dafür wuchs im selben Abschnitt der größte seitliche Rückweg von 1,64 auf 2,38 Pixel. Wir prüfen jetzt beide Achsen zusammen.
+
+| Aktualisierungen pro Sekunde | Vertikaler Rückweg vorher → nachher (px) | Räumliche Abweichung im Bild vorher → nachher (px) |
+|---|---:|---:|
+| 17 | 12,44 → 0,00 | 15,63 → 7,22 |
+| 24 | 10,21 → 9,21 | 10,84 → 10,51 |
+| 30 | 3,81 → 1,81 | 6,48 → 5,60 |
+
+Die [Prüfung beider Achsen](tests/FlightBendChecks.cs) erfasst die Rumpfmitte mit gerundetem Bildversatz zwischen 1,90 und 2,42 s desselben simulierten Flugs. Der Rückweg misst, wie viel Strecke der nächste Schritt wieder zurücknimmt. Die Abweichung ist der Abstand zum Mittelpunkt der beiden benachbarten Positionen. Jede Spalte enthält ihr eigenes Maximum. Über den **gesamten Flug** betrug der größte vertikale Rückweg bei 17 Hz noch 1,88 Pixel.
+
+Gleitet eine Feder bereits nach außen, sucht die [Geometrieberechnung](src/TailTangent.cs) eine Gerade durch die Ecke. Auf deren freier Seite muss der Schwanz zu Beginn und am Ende des Intervalls liegen. Wir prüfen die genaue und die gerundete Lage getrennt. Die kleinere Korrektur darf den Rumpfschritt nicht verlängern. Außerdem wird die ganze Bewegung erneut gegen alle festen Flächen geprüft. Beim [Abbau der Verschiebung](src/RoomTravel.cs) zählt nun auch der Weg, um den die freie Flugbahn dem aufgehaltenen Körper vorausgeeilt ist. Dieser Anteil fehlte nach einer leichten Berührung im schnellen Sinkflug.
+
+Die [Landeprüfung](tests/FlightRecoveryChecks.cs) umfasst jetzt neun Frequenzen von 17 bis 144 Hz. In allen neun Fällen blieben die Landung und weitere 24 gestützte Posen erhalten. Das Spitzentempo des Fußreferenzpunkts sank bei 68 Hz von 509,88 auf 432,64 px/s, bei 90 Hz von 513,67 auf 438,57 und bei 144 Hz von 537,55 auf 486,41. Die Grenze von 500 px/s gilt für diese Anordnung. **Bei 24 Hz bleibt ein deutlicher Ruck.** Die Änderung betrifft die Kontaktmechanik. Wir haben keinen Flug vorgegeben und die laufende Sitzung unberührt gelassen.
+
 ## Ein übersehener Ruck vor der Landung
 
 Die Füße erreichten den Ast und hielten ihn für weitere 24 Posen. Wenige Bilder zuvor war der Rumpf um 12,44 Pixel gestiegen und gleich danach um 18,76 Pixel gefallen. Beides geschah im **selben isolierten Überflug** bei 17 Hz. Im [Versuchsaufbau](tests/FlightRecoveryChecks.cs) streift der Schwanz den Kopf eines unbewegten Gegenübers aus sechs Körperflächen. Der sichere Halt und ein Spitzentempo unter 500 px/s hatten den Ruck verdeckt.
@@ -30,7 +46,9 @@ Nach 2,118 s hatte sich der Fußreferenzpunkt auf der freien Bahn um 14,89 Pixel
 
 Bei 17 Hz trug die freie Bahn +1,00 Pixel bei, die Haltung −0,63 und die Rundung −0,63. [Unabhängige Prüfungen](tests/FlightBendChecks.cs) trennen die Anteile in 4.374 Geometrien. Werteten wir nur jedes zweite Bild des Laufs bei 60 Hz aus, betrug die größte absolute Abweichung 8,31 Pixel. Eine Neuberechnung bei 30 Hz ergab 6,43 Pixel.
 
-**Offener Fehler.** Die Zusatzreihe lässt sich mit `ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{34,120,68})` im Prüfprogramm wiederholen. Bei 68 Hz erreichte der Fußreferenzpunkt 509,88 px/s. Der bisherige Grenzwert für diese Geometrie liegt bei 500 px/s. Im Intervall bis 2,176 s gab es keine neue vertikale Korrektur. Zum Abwärtstempo trugen der freie Sinkflug 205,73 px/s und der Abbau des früheren Versatzes 304,02 px/s bei. Das sind die Differenzen aufeinanderfolgender Werte von `Path` und `Carry`, jeweils mit 68 multipliziert.
+**Ausgangswert bei [fc9f83f](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/fc9f83f99df3505561a620d07476d0e7f3a52aba)**
+
+Die Zusatzreihe lässt sich mit `ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{34,120,68})` im Prüfprogramm wiederholen. Bei 68 Hz erreichte der Fußreferenzpunkt 509,88 px/s. Der bisherige Grenzwert für diese Geometrie liegt bei 500 px/s. Im Intervall bis 2,176 s gab es keine neue vertikale Korrektur. Zum Abwärtstempo trugen der freie Sinkflug 205,73 px/s und der Abbau des früheren Versatzes 304,02 px/s bei. Das sind die Differenzen aufeinanderfolgender Werte von `Path` und `Carry`, jeweils mit 68 multipliziert.
 
 Die [Anzeige](src/CareReading.cs) zeigt den aktuellen oder den letzten Überflug. Die Messung greift nicht in die Steuerung ein. Eine [Studie an Rosenköpfchen](https://pubmed.ncbi.nlm.nih.gov/40260591/) erfasste Flugbahnen und Kräfte am Landeast. Aus den Pixeln des Modells lassen sich weder Griffkraft noch eine biologische Geschwindigkeitsgrenze für Graupapageien oder der Verlauf einer laufenden Sitzung ableiten.
 

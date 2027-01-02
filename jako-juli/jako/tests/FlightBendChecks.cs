@@ -107,13 +107,35 @@ namespace Tunek
         // integer translation. This reference never reads the route or solver.
         sealed class BendAudit {
             readonly List<Point> samples=new List<Point>();
+            readonly List<double> horizontal=new List<double>();
             readonly List<double> smooth=new List<double>();
             internal void Add(double now,Rect trunk,Vector shift){
+                horizontal.Add((trunk.Left+trunk.Right)/2+Math.Round(shift.X));
                 samples.Add(new Point(now,(trunk.Top+trunk.Bottom)/2+Math.Round(shift.Y)));
                 smooth.Add((trunk.Top+trunk.Bottom)/2+shift.Y);
             }
             static double Outside(double a,double b,double c){
                 return Math.Max(0,Math.Max(b-Math.Max(a,c),Math.Min(a,c)-b));
+            }
+            internal void CheckCrossing(int hz){
+                // Watch both axes around the stationary head. Replacing
+                // vertical bounce with a sideways jump is still a failure.
+                double turnX=0,turnY=0,bend=0;
+                for(int i=1;i<samples.Count-1;i++){
+                    double t=samples[i].X-samples[0].X;
+                    if(t<1.90-1e-8||t>2.42+1e-8)continue;
+                    double dx=horizontal[i]-.5*(horizontal[i-1]+horizontal[i+1]);
+                    double dy=samples[i].Y-.5*(samples[i-1].Y+samples[i+1].Y);
+                    bend=Math.Max(bend,Math.Sqrt(dx*dx+dy*dy));
+                    turnX=Math.Max(turnX,Outside(horizontal[i-1],horizontal[i],horizontal[i+1]));
+                    turnY=Math.Max(turnY,Outside(samples[i-1].Y,samples[i].Y,samples[i+1].Y));
+                }
+                Console.WriteLine("    Corner {0} Hz · reversal x {1:F6} y {2:F6} · combined bend {3:F6}",
+                    hz,turnX,turnY,bend);
+                // Regression limits for this projected scale and fixture.
+                if(hz==17&&(turnY>1||turnX>2.5||bend>8)||
+                   hz==30&&(turnY>2||turnX>1||bend>6))
+                    throw new Exception("Tail corner reversed the projected trunk "+hz);
             }
             internal void Verify(Bird b,int hz,string shape){
                 var report=b.Room.ProjectedBend;var p=report.Largest;

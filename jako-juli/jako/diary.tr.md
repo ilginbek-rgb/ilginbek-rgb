@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Daha sakin bir alçalışın bedeli
+
+17 Hz’de [kuyruk köşeyi dönerken](research.tr.md#kuyruk-tüyü-köşeyi-dönerken) 12,44 piksellik yukarı sıçrama kayboldu. Gövde bu kez biraz daha fazla yana kaydı. İki yönü birlikte ölçtüğümüzde en büyük sapma 15,63 pikselden 7,22 piksele indi. 24 Hz’de hâlâ 9,21 piksellik dikey geri dönüş var. Sonunda dalı sıkıca kavraması, yaklaşmanın da pürüzsüz geçtiğini göstermiyor.
+
 ## 2 Ocak 2027 · Ayaklar tuttu, gövde sıçradı
 
 İniş bütün tutuş kontrollerinden geçti. Üç kareye bakınca neyi kaçırdığımızı gördük. [Ayrı bir geçişte](research.tr.md#konmadan-önce-gözden-kaçan-sıçrama) gövde 12,44 piksel yukarı çıktı, ardından 18,76 piksel aşağı indi. Serbest rota bu sırada hep aşağı iniyordu. Artık temas düzeltmesinin payını ölçebiliyoruz. Uçuş hareketi değişmedi.

@@ -14,6 +14,22 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Kuyruk tüyü köşeyi dönerken
+
+17 Hz’de kuyruk sabit duran komşunun başını sıyırırken gövde alçalmaya devam etti. [Önceki geçişte](#konmadan-önce-gözden-kaçan-sıçrama) gövde aynı köşede 12,44 piksel yukarı sıçramıştı. Bunun bir bedeli var. Aynı aralıkta yatayda geri alınan en uzun mesafe 1,64 pikselden 2,38 piksele çıktı. Artık iki ekseni birlikte denetliyoruz.
+
+| Saniyedeki güncelleme | Dikeyde geri alınan yol, önce → sonra (piksel) | İki boyutlu sapma, önce → sonra (piksel) |
+|---|---:|---:|
+| 17 | 12,44 → 0,00 | 15,63 → 7,22 |
+| 24 | 10,21 → 9,21 | 10,84 → 10,51 |
+| 30 | 3,81 → 1,81 | 6,48 → 5,60 |
+
+[İki eksenin ölçümü](tests/FlightBendChecks.cs) aynı yapay uçuşun 1,90 ile 2,42 saniye arasındaki bölümünde, ekran kaydırması yuvarlandıktan sonraki gövde merkezini izliyor. Geri alınan yol, bir adımda katedilen mesafenin sonraki adımda ters yönde gidilen kısmı. Sapma ise önceki ve sonraki konumun orta noktasına uzaklık. Her sütun kendi en yüksek değerini gösteriyor. **Uçuşun tamamında** 17 Hz’de dikeyde geri alınan en uzun yol hâlâ 1,88 piksel.
+
+Tüy zaten dışa doğru kayıyorsa [geometri hesabı](src/TailTangent.cs) köşeden geçen ve kuyruğu hareketin hem başında hem sonunda engelin dışında tutan bir doğru arıyor. Kesirli konumla ekrana yuvarlanan konum ayrı ayrı denetleniyor. Daha küçük bir düzeltmenin kabulü için gövdenin o adımda daha fazla yol almaması ve hareketin tamamının bütün katı yüzeylerle tekrar kontrol edilmesi gerekiyor. [Temasın etkisi azalırken](src/RoomTravel.cs) artık gövde engellenmişken serbest rotanın ne kadar ilerlediği de hesaba katılıyor. Hızlı alçalışta hafif bir sürtünmeden sonra bu pay eksik kalıyordu.
+
+[İniş kontrolü](tests/FlightRecoveryChecks.cs) artık 17 ile 144 Hz arasında dokuz farklı hızda çalışıyor. Dokuzunda da iniş tamamlandı ve sonraki 24 duruşta tutuş korundu. Ayak referans noktasının en yüksek hızı 68 Hz’de 509,88’den 432,64 piksel/sn değerine, 90 Hz’de 513,67’den 438,57’ye, 144 Hz’de 537,55’ten 486,41’e indi. 500 piksel/sn sınırı bu düzene özgü. **24 Hz’de belirgin sıçrama sürüyor.** Sadece temas mekaniğini değiştirdik. Uçuş kararı vermedik ve canlı oturuma dokunmadık.
+
 ## Konmadan önce gözden kaçan sıçrama
 
 Ayaklar dala ulaştı ve sonraki 24 duruşta da tutuş korundu. Birkaç kare önceyse gövde 12,44 piksel yukarı çıkıp hemen 18,76 piksel aşağı inmişti. Bu iki ölçüm **aynı geçişten** geliyor. Saniyede 17 kez güncellenen [ayrı bir düzende](tests/FlightRecoveryChecks.cs) kuyruk, altı parçayla temsil edilen sabit bir komşunun başını sıyırıyor. İnişin tamamlanması ve tepe hızının 500 piksel/sn altında kalması, bu sıçramanın gözden kaçmasına yol açmıştı.
@@ -30,7 +46,9 @@ Başlangıçtan 2,118 saniye sonra serbest rotadaki ayak referans noktası önce
 
 17 Hz’de sapmaya serbest rotanın katkısı +1,00 piksel, duruşun −0,63 ve yuvarlamanın −0,63 pikseldi. [Bağımsız hesap](tests/FlightBendChecks.cs) 4.374 farklı geometride bu payları ayırdı. 60 Hz’lik geçişte her iki kareden birine bakınca en büyük mutlak sapma 8,31 pikseldi. Aynı geçişi baştan 30 Hz’de hesaplayınca 6,43 piksel çıktı.
 
-**Açık hata.** Ek seriyi deneme ortamında `ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{34,120,68})` ile tekrarlamak mümkün. Ayak referans noktasının hızı 68 Hz’de 509,88 piksel/sn değerine ulaştı. Bu geometri için mevcut sınır 500 piksel/sn. 2,176 saniyede biten aralıkta yeni bir dikey düzeltme yoktu. Aşağı yönlü hızın 205,73 piksel/sn kadarı serbest alçalmadan, 304,02 piksel/sn kadarı da önceki düzeltmenin çözülmesinden geldi. Bu payları ardışık iki `Path` ve iki `Carry` değeri arasındaki farkları 68 ile çarparak bulduk.
+**İlk ölçüm [fc9f83f](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/fc9f83f99df3505561a620d07476d0e7f3a52aba)**
+
+Ek seriyi deneme ortamında `ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{34,120,68})` ile tekrarlamak mümkün. Ayak referans noktasının hızı 68 Hz’de 509,88 piksel/sn değerine ulaştı. Bu geometri için mevcut sınır 500 piksel/sn. 2,176 saniyede biten aralıkta yeni bir dikey düzeltme yoktu. Aşağı yönlü hızın 205,73 piksel/sn kadarı serbest alçalmadan, 304,02 piksel/sn kadarı da önceki düzeltmenin çözülmesinden geldi. Bu payları ardışık iki `Path` ve iki `Carry` değeri arasındaki farkları 68 ile çarparak bulduk.
 
 [Panel](src/CareReading.cs) o anki veya son geçişi gösteriyor. Ölçüm uçuşu yönlendirmiyor. [Agapornis roseicollis ile yapılan çalışmada](https://pubmed.ncbi.nlm.nih.gov/40260591/) uçuş rotası ve tüneğe uygulanan kuvvet birlikte ölçülmüş. Modeldeki piksellerden kavrama kuvvetini, Afrika grileri için biyolojik bir hız sınırını veya canlı oturumda ne yaşandığını çıkaramayız.
 

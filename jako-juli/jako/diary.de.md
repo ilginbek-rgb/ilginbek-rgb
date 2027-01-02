@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Der Preis des ruhigeren Sinkflugs
+
+Bei 17 Hz [glitt der Schwanz um die Ecke](research.de.md#eine-feder-gleitet-um-die-ecke). Der Sprung um 12,44 Pixel nach oben blieb aus, der Rumpf wich dafür weiter seitlich aus. Über beide Achsen sank die größte Abweichung von 15,63 auf 7,22 Pixel. Bei 24 Hz bleiben 9,21 Pixel vertikaler Rückweg. Der sichere Griff zum Schluss verrät wenig über den Anflug.
+
 ## 2. Januar 2027 · Die Füße hielten, der Rumpf sprang
 
 Die Landung bestand alle Griffprüfungen. Drei Bilder zeigten, was uns entgangen war. Beim [isolierten Überflug](research.de.md#ein-übersehener-ruck-vor-der-landung) stieg der Rumpf um 12,44 Pixel und fiel dann um 18,76. Die freie Flugbahn führte die ganze Zeit abwärts. Jetzt können wir den Anteil der Kontaktkorrektur messen. Die Bewegung selbst blieb unverändert.

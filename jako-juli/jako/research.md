@@ -14,6 +14,22 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A feather clears the corner
+
+At 17 Hz the trunk kept descending as the tail passed the stationary head. The [earlier replay](#a-missed-bounce-before-touchdown) had reversed upward by 12.44 pixels at that corner. There is a trade-off. The largest sideways reversal in the same interval grew from 1.64 to 2.38 pixels. We now check both axes together.
+
+| Updates per second | Vertical reversal before → after (px) | Deviation in two dimensions before → after (px) |
+|---|---:|---:|
+| 17 | 12.44 → 0.00 | 15.63 → 7.22 |
+| 24 | 10.21 → 9.21 | 10.84 → 10.51 |
+| 30 | 3.81 → 1.81 | 6.48 → 5.60 |
+
+The [two-axis check](tests/FlightBendChecks.cs) uses the rounded trunk projection from 1.90 to 2.42 s of the same synthetic flight. Reversal counts the distance retraced in one step. Deviation measures how far a point lies from the midpoint of its two neighbours. Each column gives its own maximum. At 17 Hz the largest vertical reversal over the **entire** flight was still 1.88 px.
+
+When a feather is already sliding outwards, [the geometry](src/TailTangent.cs) looks for a line through the corner with the tail on its free side at both ends of the interval. It checks continuous and rounded placement separately. A smaller correction must also keep the trunk step within the previous bound and pass a fresh sweep against every solid. The [release calculation](src/RoomTravel.cs) now includes the distance the free path advanced while the body was constrained. That distance had been missing when a light brush was followed by a fast descent.
+
+The [landing check](tests/FlightRecoveryChecks.cs) now runs at nine rates from 17 to 144 Hz. All nine retained the landing and 24 further supported poses. Peak foot-reference speeds fell from 509.88 to 432.64 px/s at 68 Hz, 513.67 to 438.57 at 90 Hz and 537.55 to 486.41 at 144 Hz. The 500 px/s limit belongs to this fixture. **The 24 Hz bounce remains.** We changed contact mechanics only, without selecting a flight or testing on the running birds.
+
 ## A missed bounce before touchdown
 
 The feet reached the branch and stayed there for 24 more poses. A few frames earlier the trunk had risen 12.44 pixels and dropped 18.76. Both observations come from **one isolated crossing** at 17 Hz. The [fixture](tests/FlightRecoveryChecks.cs) brings the tail past the head of a stationary six-part neighbour. A successful grip and a peak speed under 500 px/s had let the bounce go undetected.
@@ -30,7 +46,9 @@ At 2.118 s the undisturbed foot reference had advanced 14.89 px down. The [place
 
 At 17 Hz the other contributions were +1.00 from the free path, −0.63 from posture and −0.63 from rounding. [Independent checks](tests/FlightBendChecks.cs) separate the terms across 4,374 geometries. Observing every other frame of the 60 Hz run gave an 8.31 px peak deviation in magnitude. Recomputing the whole crossing at 30 Hz gave 6.43 px.
 
-**Open failure.** To reproduce the extra series in the test harness, run `ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{34,120,68})`. At 68 Hz the foot reference reached 509.88 px/s. The existing limit for this geometry is 500 px/s. In the interval ending at 2.176 s there was no new vertical correction. Downward speed included 205.73 px/s of free descent and 304.02 px/s from the release of an earlier offset. These are differences between successive samples of `Path` and `Carry` multiplied by 68.
+**Baseline at [fc9f83f](https://github.com/ilginbek-rgb/ilginbek-rgb/commit/fc9f83f99df3505561a620d07476d0e7f3a52aba)**
+
+To reproduce the extra series in the test harness, run `ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{34,120,68})`. At 68 Hz the foot reference reached 509.88 px/s. The existing limit for this geometry is 500 px/s. In the interval ending at 2.176 s there was no new vertical correction. Downward speed included 205.73 px/s of free descent and 304.02 px/s from the release of an earlier offset. These are differences between successive samples of `Path` and `Carry` multiplied by 68.
 
 The [panel](src/CareReading.cs) reports the current or last crossing. Nothing feeds back into steering. These are screen coordinates in a model. A [study of peach-faced lovebirds](https://pubmed.ncbi.nlm.nih.gov/40260591/) recorded both flight trajectories and perch forces. These pixels cannot establish grip force, a biological speed limit for African greys or what happened in a live session.
 

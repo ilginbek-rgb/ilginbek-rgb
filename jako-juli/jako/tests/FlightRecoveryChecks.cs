@@ -469,7 +469,10 @@ namespace Tunek
             var original=MeasuredVisitor(dir,0,0);
             TrunkContactChecks(original);
             ResidentOverflightChecks(original);
+            TailLineChecks();
             ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail);
+            ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{34,68,120});
+            ResidentOverflightChecks(MeasuredVisitor(dir,-18,-8),LandingEdge.Tail,new[]{24,90,144});
             ResidentOverflightChecks(MeasuredVisitor(dir,-18,42),LandingEdge.Wrist);
             ResidentOverflightChecks(MeasuredVisitor(dir,-8,68),LandingEdge.Wrist);
             WithdrawalChecks();
@@ -492,6 +495,43 @@ namespace Tunek
             }
             Check(cases==18,"18 yerleşimde alçalan bileğin yana açılma payı dikey boşlukla daralıyor");
         }
+        static void TailLineChecks(){
+            int cases=0,blocked=0;
+            foreach(double scale in new[]{.5,1.0,2.0})
+            foreach(int side in new[]{-1,1})
+            foreach(int column in new[]{-187,0,254})
+            foreach(double slope in new[]{0,.25,1.5,4})
+            foreach(double rem in new[]{-.375,0,.25}){
+                const double edge=-736.25,top=125.5;
+                var wall=new Rect(side>0?edge-33:edge,top,33,40);
+                var prior=new Vector(rem,-rem);
+                Func<double,double,Point> local=(x,y)=>new Point(edge+side*x*scale,top+y*scale);
+                var a=new[]{local(-2,-2*slope)-prior,local(-3,-3*slope-1)-prior,local(1,slope-.5)-prior};
+                var shift=new Vector(column,0);
+                var b=new[]{local(1,2)-shift,local(4,1)-shift,local(3,-1)-shift};
+                RoomTravel.TailLine line;
+                if(!RoomTravel.TailLine.Fit(a,b,prior,wall,side,column,out line))
+                    throw new Exception("Valid feather tangent rejected");
+                foreach(double dx in new[]{0,.25,1.5,3}){
+                    // The segment from vertex zero must cross the flank at
+                    // the top, even between samples. A lower end would enter.
+                    double y=line.Ceiling(dx);
+                    var start=a[0]+prior;var end=b[0]+new Vector(column+side*dx,y);
+                    double t=(edge-start.X)/(end.X-start.X);
+                    if(!(t>0&&t<1)||Math.Abs(start.Y+(end.Y-start.Y)*t-top)>1e-8)
+                        throw new Exception("Tail did not graze the projected corner");
+                    cases++;
+                }
+                // Third vertex demands a steeper line than the first allows.
+                a[2]=local(1,slope+.25)-prior;
+                if(!RoomTravel.TailLine.Fit(a,b,prior,wall,side,column,out line))blocked++;
+                a[2]=local(0,.01)-prior;
+                if(!RoomTravel.TailLine.Fit(a,b,prior,wall,side,column,out line))blocked++;
+            }
+            Check(cases==864&&blocked==432,
+                "864 köşe geçişinde telek doğru yüksekliği buluyor, ortak teğeti olmayan 432 duruş eleniyor");
+        }
+
         static void TailSlideChecks(){
             int cases=0;
             foreach(double scale in new[]{.7,1.0,1.8})foreach(int side in new[]{-1,1})
@@ -658,6 +698,7 @@ namespace Tunek
                     if(!firstTouch||b.Seed!=seed||b.Target!=target)throw new Exception("Bilek payı hedefi değiştirdi");
                 }
                 if(corner){
+                    vertical.CheckCrossing(hz);
                     Console.WriteLine("    Tail {0} Hz · foot reference peak {1:F6} px/s at {2:F6} s · x {3:F6}, y {4:F6}, blocked {5}",
                         hz,peakSpeed,peakTime,peakMotion.X,peakMotion.Y,peakBlocked);
                     if(!firstTouch||!coarseOverlap||contacts==0||repaint>1e-7||peakSpeed>500||
@@ -3427,8 +3468,40 @@ namespace Tunek
         // Remove a loaded surface without advancing time, including on
         // final approach. A repaint cannot close the missing distance.
         static void UnloadedFlightChecks(){
+            ReleasedDistanceChecks();
             UnloadedFlightChecks(false);
             UnloadedFlightChecks(true);
+        }
+        static void ReleasedDistanceChecks(){
+            int cases=0,blended=0;
+            const double ramp=.065;
+            Func<double,double> ease=u=>u*u*(3-2*u);
+            foreach(double scale in new[]{.5,1.0,2.0})
+            foreach(double distance in new[]{.1,2,8,36,64})
+            foreach(double advance in new[]{0,1.5,4,10,20,48,80})
+            foreach(double damped in new[]{0,.25,.5,.75,.9,1})
+            for(int i=0;i<=80;i++){
+                double time=i*.0025,span=Math.Min(time,ramp),t=span/ramp;
+                // Simpson's rule is exact for the cubic speed ramp.
+                double allowed=600*(span*(4*ease(.5*t)+ease(t))/6+time-span);
+                double free=advance+distance*(1-damped);
+                double moved=distance+advance-RoomTravel.HeldDistance(distance*scale,
+                    advance*scale,time,600*scale,damped)/scale;
+                if(!SensoryTrace.Finite(moved)||moved< -1e-8||moved>Math.Min(allowed,free)+1e-8)
+                    throw new Exception("Release escaped its distance envelope");
+                double width=Math.Min(distance+advance,ramp*600)*(1-damped);
+                if(Math.Abs(free-allowed)>=width){
+                    if(Math.Abs(moved-Math.Min(free,allowed))>1e-8)
+                        throw new Exception("Drag outside the release interval");
+                }else if(moved<Math.Min(free,allowed)-1e-8)blended++;
+                cases++;
+            }
+            // Identical total compression, with and without forward
+            // travel, gives the same blend once the spring has unloaded.
+            double fixedLoad=RoomTravel.HeldDistance(18,0,.06,600,0);
+            double closing=RoomTravel.HeldDistance(2,16,.06,600,0);
+            Check(cases==51030&&blended>0&&NearToe(fixedLoad,closing),
+                "51.030 yük çözülmesinde alınan yol serbest konumu ve hız eğrisinin izin verdiği mesafeyi aşmıyor");
         }
         static void UnloadedFlightChecks(bool brief){
             double peak=0,shift=0;

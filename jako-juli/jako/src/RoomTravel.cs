@@ -3671,7 +3671,7 @@ namespace Tunek
         // contact holds, the flight clock continues underneath the body.
         // Simply easing the old displacement adds the entire free velocity
         // in the first clear frame. Keep the tangential component free.
-        static double HeldDistance(double distance,double advance,double elapsed,double speed,double damped){
+        internal static double HeldDistance(double distance,double advance,double elapsed,double speed,double damped){
             const double ramp=ReleaseInterval;
             double t=elapsed/ramp;
             // Integral of smoothstep during the initial acceleration.
@@ -3682,7 +3682,11 @@ namespace Tunek
             double residual=distance*damped;
             double lower=distance+advance-available;
             double gap=lower-residual;
-            double width=Math.Min(distance,ramp*speed)*(1-damped);
+            // Include the free path that ran ahead of the held pose.
+            // Smoothing only over the first indentation makes a light
+            // brush followed by rapid descent snap back. Retreating
+            // motion contributes no additional compression.
+            double width=Math.Min(distance+Math.Max(0,advance),ramp*speed)*(1-damped);
             if(gap<=-width)return residual;
             if(gap>=width)return lower;
             return residual+(gap+width)*(gap+width)/(4*width);
@@ -4517,8 +4521,11 @@ namespace Tunek
                         }
                         // Recheck the combined correction against the whole
                         // swept body on the next pass. Only slide once per solve.
-                        if(canSlide&&hasMesh&&hadMesh&&index>=0&&pass==0&&resolved.Y<desired.Y)
+                        if(canSlide&&hasMesh&&hadMesh&&index>=0&&pass==0&&resolved.Y<desired.Y){
                             resolved.X=desired.X+TailSlide(start,end,regions[BodyProjection.Tail],obstacle,desired.X,desired.Y-resolved.Y);
+                            if(airborne&&axis.LengthSquared==0&&resolved.X!=desired.X)
+                                resolved=TailTangent(regions,solids,obstacle,desired,resolved,part.Width,splitHead);
+                        }
                         first=entry;measured=obstacle;
                     }
                 }
