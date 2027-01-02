@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Four surprises
+
+When a learned relationship reversed permanently, a [new comparison of recent and older experience](research.md#when-the-old-pattern-stops-working) roughly halved the error of the previous stress forecast. When it reversed for just four encounters, the new comparison helped in just 9 of 32 synthetic runs. The observer retains both histories and leaves Jako’s responses alone.
+
 ## 2 January 2027 · The last step changes direction
 
 Two stress traces can have identical early readings and score zero on both deviation measures, yet end in opposite directions. The [new forecast](research.md#the-same-rise-with-two-endings) learned different patterns for two sensory channels in synthetic data. When those patterns vanished, the simpler estimate made less than a quarter of the mean squared error. The observer changes no decision.

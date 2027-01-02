@@ -14,6 +14,31 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Wenn das bisherige Muster verschwindet
+
+Sollten vier überraschende Begegnungen mehr zählen als eine lange Vorgeschichte? Bei unserer [Stressprognose](#der-gleiche-anstieg-mit-zwei-enden) half ein zweites, kürzeres Gedächtnis, wenn ein Zusammenhang dauerhaft die Richtung wechselte. Bei einer Umkehr über nur vier Begegnungen hatte die bisherige Schätzung den kleineren mittleren Fehler. Beide Verläufe bleiben verfügbar.
+
+**[Wie die Gewichtung entsteht](src/StressRetention.cs).** Beim zweiten Messwert entstehen drei Prognosen für die Änderung von Messwert 4 zu 5. Sie nutzen den Ausgangswert, die bisherige Mischung mit 97 % Gewichtserhalt und eine Schätzung aus jüngeren Daten des aktuellen Kanals. Letztere behält nach jeder bestätigten Folge von fünf Messungen im selben Kanal 80 % des bisherigen Gewichts. Nach vollständigen Begegnungen in anderen Kanälen bleiben 97 %. Wiederholte Bilder liefern keine zusätzlichen Belege.
+
+Für jedes Paar quadratischer Fehler *a*, *b* erhält die erste Prognose (*b* − *a*) / (*a* + *b*) Punkte. Bei einer Summe von höchstens 10⁻²⁸ zählt der Vergleich null. Wir multiplizieren jedes Gewicht mit dem Exponentialwert seiner mit der Reizstärke gewichteten Punktesumme. Nach der Normierung verschieben wir die Gewichte um 3 % in Richtung Gleichverteilung. Ohne gemeinsamen Vergleich erfolgt nur dieser letzte Schritt. Die [Anzeige](src/CareReading.cs) vergleicht frühere Fehler an denselben Beispielen. Bei zu wenig jüngeren Daten bleibt die bisherige Prognose. [Unabhängige Rechnungen](tests/StressRetentionChecks.cs) rekonstruieren Schätzung und Gewichte aus der Vorgeschichte. Stress und Handlungswahl bleiben unbeeinflusst.
+
+**[Künstliche Folgen](tests/StressRetentionStudy.cs).** Die beiden Kanäle beginnen mit entgegengesetzten Steigungen, außer bei durchgehend unabhängigen Änderungen. Nach 256 Begegnungen wechseln wir die Ausgangswerte und variieren den Zusammenhang ohne Hinweis an das Modell. Jede Zeile zeigt den mittleren quadratischen Fehler in Einheiten von 10⁻⁸ für 32 neue Durchläufe zu je 128 Prognosen. Die letzte Spalte zählt Durchläufe, in denen die adaptive Gewichtung besser als die lange Vorgeschichte abschnitt.
+
+| Zusammenhang | Ausgangswert | Lang | Kurz | Gleich gewichtet | Adaptiv | Besser |
+|---|---:|---:|---:|---:|---:|---:|
+| Stabil | 1,09533 | 0,01540 | 0,01919 | 0,13770 | 0,01800 | 0 |
+| Verschwindet | 0,02700 | 0,11247 | 0,09743 | 0,05456 | 0,05937 | 32 |
+| Kehrt sich um | 1,09849 | 0,60737 | 0,33194 | 0,48417 | 0,29715 | 32 |
+| Umkehr für vier Begegnungen | 1,09200 | 0,16849 | 0,21472 | 0,27520 | 0,17480 | 9 |
+| Fällt für 48 Begegnungen weg | 0,68428 | 0,22177 | 0,15394 | 0,22768 | 0,12908 | 32 |
+| Durchgehend unabhängig | 0,01453 | 0,01481 | 0,01919 | 0,01500 | 0,01593 | 0 |
+| Entfällt in einem Kanal | 0,57048 | 0,05928 | 0,05820 | 0,09680 | 0,04009 | 31 |
+| Allmähliche Umkehr | 0,38895 | 0,16654 | 0,04742 | 0,11422 | 0,04710 | 32 |
+
+Als der Zusammenhang verschwand, war der Fehler der adaptiven Schätzung immer noch mehr als doppelt so hoch wie beim Ausgangsmodell. In einer weiteren Umkehr mit ungleichen Häufigkeiten, wechselnder Reizstärke und mehr Rauschen reichten die jüngeren Daten im seltenen Kanal für **362 von 1.010** Begegnungen und im häufigen für **3.059 von 3.086**. Einschließlich der 675 Fälle mit bisheriger Prognose sank der mittlere Fehler von 0,29037 auf 0,21799.
+
+**Grenzen.** [Alex’ Übertragung von Größenverhältnissen](https://pubmed.ncbi.nlm.nih.gov/1935007/) regte den Wechsel der Ausgangswerte an. [Zwei andere Papageienarten](https://pubmed.ncbi.nlm.nih.gov/29656091/) lernten Umkehrungen bei der Unterscheidung von Farben. [Experimente zu menschlichen Zielbewegungen](https://journals.plos.org/plosbiology/article?id=10.1371%2Fjournal.pbio.0040179) untersuchten unterschiedliche Lernraten. Die Zeitskalen und Gewichte sind Modellannahmen. Die Studien liefern keine Kalibrierung für Stress bei Graupapageien.
+
 ## Der gleiche Anstieg mit zwei Enden
 
 Zwei simulierte Stressverläufe beginnen mit 0,5000, 0,5001, 0,5002. Der eine endet bei 0,5003, 0,5004. Der andere endet bei 0,5009, 0,5008. Beide [bisherigen Abweichungsmaße](#was-kurze-begegnungen-zeigen) ergeben in beiden Fällen null. Doch im letzten Schritt steigt ein Wert und der andere fällt. Hilft der Sinneskanal, die Richtung vorherzusagen?

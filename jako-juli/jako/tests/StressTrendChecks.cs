@@ -114,7 +114,8 @@ namespace Tunek
             var p=m.Trend.Value.Before.Value;
             string report=CareReading.CourseReport(m,765.25);
             if(!p.Comparable||p.Common!=0||p.Local!=0||p.Combined!=0||p.CombinedError!=0||
-               !report.Contains("4→5 tahmini")||CareReading.CourseReport(m,765.2)!=""||
+               !report.Contains("4→5 tahmini")||!report.Contains("Aynı örneklerde geçmiş hata")||
+               CareReading.CourseReport(m,765.2)!=""||
                CareReading.CourseReport(m,785)!="")throw new Exception("Adjacent noise or panel timing");
             m.Open(1,800);m.Sample(801,.5);m.Sample(802,.5001);m.Sample(803,.5);m.Close(1,803);
             if(m.Trend.HasValue||CareReading.CourseReport(m,803).Contains("4→5"))
@@ -136,6 +137,11 @@ namespace Tunek
                 TrendEpisode(small,channel,8*i,x,first/factor,last/factor,.75);
                 if(i<64)continue;
                 var a=large.Trend.Value.Before.Value;var b=small.Trend.Value.Before.Value;
+                var fa=a.Retention.Value;var fb=b.Retention.Value;
+                if(!fa.Comparable||!fb.Comparable||!NearToe(fa.Prediction,factor*fb.Prediction)||
+                    !NearToe(fa.PredictionError,factor*fb.PredictionError)||
+                    Math.Abs(fa.LongShare-fb.LongShare)>1e-7||Math.Abs(fa.RecentShare-fb.RecentShare)>1e-7)
+                    throw new Exception("Time scale comparison depends on amplitude units");
                 if(!a.Comparable||!b.Comparable||!NearToe(a.CommonWeight,b.CommonWeight)||
                     !NearToe(a.LocalWeight,b.LocalWeight)||!NearToe(a.Combined,factor*b.Combined)||
                     !NearToe(a.CombinedError,factor*b.CombinedError))
@@ -165,7 +171,9 @@ namespace Tunek
                     if(!m.Trend.HasValue||!m.Trend.Value.Before.HasValue||!m.Trend.Value.Before.Value.Comparable)
                         throw new Exception("Missing forecast");
                     var p=m.Trend.Value.Before.Value;
-                    score+=Math.Abs(p.Combined);
+                    if(!p.Retention.HasValue||!p.Retention.Value.Comparable)
+                        throw new Exception("Missing comparison across time scales");
+                    score+=Math.Abs(p.Retention.Value.Prediction);
                 }
             }
             if(c.Affect.Episodes!=64||bird.Seed!=seed||bird.Mind.Intention!=decision||bird.Action!=action||

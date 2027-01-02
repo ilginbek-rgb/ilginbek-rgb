@@ -29,6 +29,7 @@ namespace Tunek
             StressCourseChecks();
             EarlyCourseChecks();
             StressTrendChecks();
+            StressRetentionChecks();
             BodyOutcomeChecks(Path.Combine(dir,"beden-izleri"));
             StressWindowChecks(Path.Combine(dir,"stres-degisimi"));
             ConsistencyChecks();

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Vier Überraschungen
+
+Bei einer dauerhaften Umkehr eines gelernten Zusammenhangs halbierte der [Vergleich von jüngeren und älteren Erfahrungen](research.de.md#wenn-das-bisherige-muster-verschwindet) den Fehler der bisherigen Stressprognose ungefähr. Bei einer Umkehr über nur vier Begegnungen half der neue Vergleich nur in 9 von 32 künstlichen Durchläufen. Beide Verläufe bleiben erhalten. Jakos Reaktionen bleiben ihm überlassen.
+
 ## 2. Januar 2027 · Der letzte Schritt wechselt die Richtung
 
 Zwei Stressverläufe mit gleichem Anfang und zwei Abweichungswerten von null können in entgegengesetzte Richtungen enden. Die [neue Prognose](research.de.md#der-gleiche-anstieg-mit-zwei-enden) lernte in künstlichen Daten für zwei Sinneskanäle verschiedene Muster. Als sie verschwanden, lag der mittlere quadratische Fehler beim einfacheren Modell unter einem Viertel des Werts der Mischung. Die Beobachtung ändert keine Entscheidung.

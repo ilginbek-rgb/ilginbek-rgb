@@ -14,6 +14,31 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## When the old pattern stops working
+
+Should four surprising encounters outweigh a long history? In our [stress forecast](#the-same-rise-with-two-endings), a second, shorter memory helped when a relationship stayed reversed. When it reversed for only four encounters, the original estimate had lower mean error. Both memories remain available throughout.
+
+**[How they compete](src/StressRetention.cs).** Three estimates predict the change from reading 4 to 5 at reading 2. They use the initial level, the previous blend with 97% retention, and a recent fit for the current channel. The recent fit retains 80% of prior evidence after each validated five-reading encounter on that channel and 97% after other complete encounters. Repeated frames add no evidence.
+
+For each pair of squared errors *a*, *b*, the first estimate earns (*b* − *a*) / (*a* + *b*), or zero if the sum is at most 10⁻²⁸. Multiply each share by the exponential of its two scores summed and weighted by cue strength. Normalize, then move 3% toward equal shares. Without a matched comparison only that last step applies. The [panel](src/CareReading.cs) compares prior errors on the same examples and falls back to the original estimate when recent evidence is insufficient. [Independent calculations](tests/StressRetentionChecks.cs) rebuild the fit and shares from past data. Nothing feeds back to stress or action selection.
+
+**[Synthetic comparison](tests/StressRetentionStudy.cs).** Two channels initially have opposite slopes, except in the independent condition. After 256 encounters we change starting levels and vary the relationship without telling the observer. Each row gives mean squared error in units of 10⁻⁸ across 32 new runs of 128 forecasts. The last column counts runs where adaptive weighting beat the long history.
+
+| Relationship | Level | Long | Recent | Equal shares | Adaptive | Wins |
+|---|---:|---:|---:|---:|---:|---:|
+| Stable | 1.09533 | 0.01540 | 0.01919 | 0.13770 | 0.01800 | 0 |
+| Lost | 0.02700 | 0.11247 | 0.09743 | 0.05456 | 0.05937 | 32 |
+| Reversed | 1.09849 | 0.60737 | 0.33194 | 0.48417 | 0.29715 | 32 |
+| Reversed for four encounters | 1.09200 | 0.16849 | 0.21472 | 0.27520 | 0.17480 | 9 |
+| Lost for 48 encounters | 0.68428 | 0.22177 | 0.15394 | 0.22768 | 0.12908 | 32 |
+| Independent throughout | 0.01453 | 0.01481 | 0.01919 | 0.01500 | 0.01593 | 0 |
+| Lost in one channel | 0.57048 | 0.05928 | 0.05820 | 0.09680 | 0.04009 | 31 |
+| Gradual reversal | 0.38895 | 0.16654 | 0.04742 | 0.11422 | 0.04710 | 32 |
+
+The adaptive estimate still made more than twice the error of the level model when the link disappeared. In a separate reversal with unequal cue frequencies, variable strengths and noisier changes, recent evidence qualified for **362 of 1,010** rare encounters and **3,059 of 3,086** frequent ones. Including all 675 fallbacks, mean error fell from 0.29037 to 0.21799.
+
+**Scope.** [Alex’s transfer of size relations](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivated changing starting levels. [Two other parrot species](https://pubmed.ncbi.nlm.nih.gov/29656091/) learned reversals in a color discrimination task. [Human reaching experiments](https://journals.plos.org/plosbiology/article?id=10.1371%2Fjournal.pbio.0040179) explored learning at different rates. Our time scales and weights are simulation choices. These studies supply no calibration for stress in African greys.
+
 ## The same rise with two endings
 
 Two simulated stress traces begin at 0.5000, 0.5001, 0.5002. One ends at 0.5003, 0.5004. The other ends at 0.5009, 0.5008. Both [earlier deviation scores](#what-short-encounters-can-teach) are zero in each trace. Yet one final step rises and the other falls. Can the sensory channel help predict which happens?

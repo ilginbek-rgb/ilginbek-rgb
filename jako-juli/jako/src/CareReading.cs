@@ -647,7 +647,12 @@ namespace Tunek
                     trend.FirstChange,trend.LastChange);
                 if(trend.Before.HasValue&&trend.Before.Value.Comparable){
                     var p=trend.Before.Value;
-                    last+=string.Format(Tr," · 2. ölçümdeki 4→5 tahmini {0:+0.000000;-0.000000;0.000000} · geçmiş hata (başlangıç / birleşik) {1:0.000000} / {2:0.000000}",
+                    if(p.Retention.HasValue&&p.Retention.Value.Comparable){
+                        var r=p.Retention.Value;
+                        last+=string.Format(Tr," · 2. ölçümdeki 4→5 tahmini {0:+0.000000;-0.000000;0.000000}"+
+                            "\nAynı örneklerde geçmiş hata (başlangıç / uzun geçmiş / kısa ve uzun geçmiş birlikte) {1:0.000000} / {2:0.000000} / {3:0.000000}",
+                            r.Prediction,r.LevelError,r.LongError,r.PredictionError);
+                    }else last+=string.Format(Tr," · 2. ölçümdeki 4→5 tahmini {0:+0.000000;-0.000000;0.000000} · geçmiş hata (başlangıç / birleşik) {1:0.000000} / {2:0.000000}",
                         p.Combined,p.LevelError,p.CombinedError);
                 }
             }

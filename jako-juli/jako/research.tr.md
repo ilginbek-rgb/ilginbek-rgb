@@ -14,6 +14,31 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Eski örüntü geçerliliğini yitirince
+
+Beklenmedik dört karşılaşma uzun bir geçmişten daha mı ağır basmalı? [Stres tahmininde](#aynı-yükselişin-iki-farklı-sonu) ilişki kalıcı olarak tersine döndüğünde yakın geçmişi ayrıca hesaba katmak işe yaradı. Yalnızca dört karşılaşma boyunca tersine döndüğünde ise eski tahminin ortalama hatası daha düşüktü. İki geçmiş de korunuyor.
+
+**[Ağırlıklar nasıl değişiyor?](src/StressRetention.cs)** İkinci ölçümde, 4. ölçümden 5. ölçüme değişim için üç tahmin yapılıyor. Bunlar başlangıç düzeyine, önceki kanıtın %97’sini koruyan eski birleşime ve o duyu kanalının yakın geçmişine dayanıyor. Yakın geçmiş hesabında aynı kanalda doğrulanan her beş ölçümlük karşılaşmadan sonra eski ağırlığın %80’i, başka kanallardaki tam karşılaşmalardan sonra %97’si kalıyor. Yinelenen kareler yeni kanıt eklemiyor.
+
+İki tahminin kare hataları *a* ve *b* ise ilki (*b* − *a*) / (*a* + *b*) puan alıyor. Toplam 10⁻²⁸ veya altındaysa puan sıfır. Her tahminin toplam puanını duyumun gücüyle çarpıyoruz. Ağırlığını bu çarpımın üstel değeriyle güncelliyoruz. Toplamı bire getirdikten sonra ağırlıkları eşit dağılıma doğru %3 kaydırıyoruz. Ortak karşılaştırma yoksa yalnızca bu son adım uygulanıyor. [Panel](src/CareReading.cs) geçmiş hataları aynı örneklerde karşılaştırıyor. Yakın geçmiş yetersizse eski tahmini gösteriyor. [Bağımsız hesap](tests/StressRetentionChecks.cs) geçmiş örneklerden tahmin ve ağırlıkları yeniden çıkarıyor. Bu devre stres düzeyini veya eylem seçimini değiştirmiyor.
+
+**[Yapay karşılaştırma](tests/StressRetentionStudy.cs).** Baştan sona bağımsız olan örnekler dışında iki kanal zıt eğimlerle başlıyor. 256 karşılaşma sonrasında başlangıç düzeylerini değiştiriyor, ilişkiyi modele haber vermeden farklılaştırıyoruz. Her satır 128’er tahminlik 32 yeni dizideki ortalama kare hatasını 10⁻⁸ biriminde gösteriyor. Son sütun, değişen ağırlıklarla yapılan tahminin uzun geçmişten daha iyi olduğu dizi sayısı.
+
+| İlişki | Başlangıç | Uzun | Yakın | Eşit ağırlık | Değişen ağırlık | Daha iyi |
+|---|---:|---:|---:|---:|---:|---:|
+| Sabit | 1,09533 | 0,01540 | 0,01919 | 0,13770 | 0,01800 | 0 |
+| Kayboluyor | 0,02700 | 0,11247 | 0,09743 | 0,05456 | 0,05937 | 32 |
+| Tersine dönüyor | 1,09849 | 0,60737 | 0,33194 | 0,48417 | 0,29715 | 32 |
+| Dört karşılaşma boyunca ters | 1,09200 | 0,16849 | 0,21472 | 0,27520 | 0,17480 | 9 |
+| 48 karşılaşma boyunca kayıp | 0,68428 | 0,22177 | 0,15394 | 0,22768 | 0,12908 | 32 |
+| Baştan sona bağımsız | 0,01453 | 0,01481 | 0,01919 | 0,01500 | 0,01593 | 0 |
+| Tek kanalda kayboluyor | 0,57048 | 0,05928 | 0,05820 | 0,09680 | 0,04009 | 31 |
+| Kademeli olarak tersine dönüyor | 0,38895 | 0,16654 | 0,04742 | 0,11422 | 0,04710 | 32 |
+
+İlişki kaybolduğunda yeni tahminin hatası hâlâ başlangıç düzeyini kullanan modelin iki katından fazlaydı. Sıklıkların eşit olmadığı, duyum gücünün değiştiği ve gürültünün arttığı ayrı bir yön değişiminde yakın geçmiş seyrek kanaldaki **1.010 karşılaşmanın 362’sinde**, sık kanaldaki **3.086 karşılaşmanın 3.059’unda** yeterliydi. Eski tahminin kullanıldığı 675 örneği de hesaba kattığımızda ortalama hata 0,29037’den 0,21799’a indi.
+
+**Kanıtın sınırı.** [Alex’in büyüklük ilişkilerini yeni örneklere taşıması](https://pubmed.ncbi.nlm.nih.gov/1935007/) başlangıç düzeylerini değiştirme fikrine esin verdi. [Başka iki papağan türünde](https://pubmed.ncbi.nlm.nih.gov/29656091/) renk ayrımı görevinde tersine dönen ilişkilerin öğrenilmesi incelendi. [İnsanlarda uzanma hareketleriyle yapılan deneyler](https://journals.plos.org/plosbiology/article?id=10.1371%2Fjournal.pbio.0040179) farklı öğrenme hızlarını araştırdı. Buradaki süreler ve ağırlıklar model varsayımları. Bu çalışmalar Afrika grisinin stres tepkisi için sayısal ayar sağlamıyor.
+
 ## Aynı yükselişin iki farklı sonu
 
 İki yapay stres dizisi 0,5000, 0,5001, 0,5002 ile başlıyor. Birinin son iki değeri 0,5003 ve 0,5004. Diğerininki 0,5009 ve 0,5008. [Önceki iki sapma ölçüsü](#kısa-karşılaşmalar-ne-öğretebilir) her iki dizide de sıfır. Oysa son adımda biri yükseliyor, diğeri düşüyor. Duyumun hangi kanaldan geldiği bu farkı öngörmeye yardımcı olabilir mi?

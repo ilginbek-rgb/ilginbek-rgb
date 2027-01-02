@@ -10,6 +10,7 @@ namespace Tunek
             internal double Level,Common,Local,Combined,CommonWeight,LocalWeight;
             internal bool Comparable;
             internal double LevelError,CombinedError;
+            internal RetentionForecast? Retention;
         }
         internal struct TrendReading {
             internal double FirstChange,LastChange;
@@ -20,9 +21,9 @@ namespace Tunek
         // channel residuals, never the gap between two channel means.
         struct CourseChanges {
             double mass,squares,x,d,y,xx,xd,xy,dd,dy;
-            internal void Add(double level,double first,double last,double w){
-                mass=Keep*mass+w;squares=Keep*Keep*squares+w*w;
-                xx*=Keep;xd*=Keep;xy*=Keep;dd*=Keep;dy*=Keep;
+            internal void Add(double level,double first,double last,double w,double keep=Keep){
+                mass=keep*mass+w;squares=keep*keep*squares+w*w;
+                xx*=keep;xd*=keep;xy*=keep;dd*=keep;dy*=keep;
                 if(w==0)return;
                 double r=w/mass,u=level-x,v=first-d;
                 x+=r*u;d+=r*v;y+=r*(last-y);
@@ -103,6 +104,7 @@ namespace Tunek
                 Common=BoundChange(baseline+delta*(total/pooled)),
                 Local=BoundChange(baseline+delta*(cross/power))};
             trendScores[cue].Apply(ref result);
+            if(result.Comparable)result.Retention=retention[cue].Predict(initial,firstChange,result);
             return result;
         }
         void CompleteTrend(){
@@ -111,12 +113,14 @@ namespace Tunek
             for(int i=0;i<changes.Length;i++){
                 double w=i==cue?weight:0;
                 trendScores[i].Add(i==cue?PendingTrend:null,finalChange,w);
+                retention[i].Add(i==cue?PendingTrend:null,initial,firstChange,finalChange,w);
                 changes[i].Add(initial,firstChange,finalChange,w);
             }
         }
         void ResetTrend(){
             Trend=null;
             Array.Clear(changes,0,changes.Length);Array.Clear(trendScores,0,trendScores.Length);
+            Array.Clear(retention,0,retention.Length);
         }
     }
 }
