@@ -14,6 +14,35 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Şeridin arkasındaki çapraz çizgi
+
+Gri şeridin iki yanında aynı doğrultuda uzanan iki mavi parça var. Ortak bir satırları veya sütunları yok. Aynı şeklin parçaları olabilirler mi?
+
+![A’da 232 mavi kare var. B’de 124 kare görünüyor. C’deki tarama, görünmeyen 108 olası konumu gösteriyor.](form-diagonal.svg)
+
+[28 × 28 karelik örnekte](tests/FormDiagonalChecks.cs) **A** öğrenilmiş silueti, **B** yeni görüntüyü, **C** olası bir devamı gösteriyor. İki ayrı parça da tam olarak aynı görüntüyü verebilir. Model taralı karelerin hiçbirini belleğe yazmıyor.
+
+[Geometri hesabı](src/FormGap.cs) artık iki çapraz yönü de izliyor. Her uçta aynı doğrultuda iki görünür nokta arıyor. Arayı kesintisiz kaplayan tek bir yüzey, dört noktanın her birinden %1’den fazla önde olmalı. İkinci tahmin bu aralıkları yatay ve dikey aralıklarla birleştiriyor. Her konum bir kez sayılıyor. Örtülü alan görünür alandan büyük olamıyor. Renk bilgisi yalnızca görünen parçalardan geliyor.
+
+İki tahmin de [eski görünümlerle karşılaştırılıyor](src/FormMemory.cs). Çelişki veya belirsizlik varsa eşleşme önerilmiyor. İkisi de aynı görünümü desteklerse tek kez sayılıyor. Yine iki doğrulanmış karşılaşma, 0,1275’ten küçük uzaklık ve en yakın rakibe en az 0,035 fark gerekiyor. Model tahmin ettiği devamı öğrenmiyor.
+
+**[Çapraz yönün katkısı](tests/FormDiagonalStudy.cs)**
+
+Her satırda 1.024 yapay karşılaştırma var. Sütunlar birbirini dışlayan sonuçları sayıyor. Yeni katkı son sütunda.
+
+| Örtülen görünüm | Doğrudan eşleşme | Satır veya sütundan gelen olasılık | Çaprazla eklenen olasılık |
+|---|---:|---:|---:|
+| [Önceki şekil dizisi](tests/FormBandChecks.cs) | 740 | 108 | 72 |
+| Aynadaki şekil | 85 | 0 | 0 |
+| Dalgalı bant | 815 | 55 | 61 |
+| Aynadaki bant | 0 | 0 | 0 |
+| Başka bir dış çizgi | 109 | 0 | 0 |
+| Eğimi aynı, kıvrımı ters bant | 551 | 3 | 33 |
+
+**Yöntemin bir sınırı var.** Son satırdaki 33 ek olasılık farklı siluetlere ait. Bu 33 siluet, üzerleri açıkken de ilk şekille eşleşiyordu. Bir dalgalı bant örtüldüğünde karşılaştırmaya yetecek veri kalmadı. [Bellek kontrolünde](tests/FormDiagonalChecks.cs) tahmini devam hesaba katıldığında ve çıkarıldığında kaydedilen veriler birebir aynıydı.
+
+*The Alex Studies* kapsamındaki çalışmalar görünür bilgiyle çıkarımı ayırma fikrini verdi. [Afrika grisinde nesne sürekliliği araştırması](https://pubmed.ncbi.nlm.nih.gov/9090138/) gözden kaybolan nesnelerin takibini ele aldı. [Civcivlerle yapılan çalışmada](https://pubmed.ncbi.nlm.nih.gov/8532500/) kısmen örtülü nesneler kullanıldı. Çapraz örnekleme bir model varsayımı. Bu karşılaştırmalar canlı oturumdan ayrı yürütüldü ve davranış seçimine sinyal göndermedi.
+
 ## Tek bir bağ değiştiğinde
 
 Yapay örnekte yorgunluk azalırken stres artıyor. Değerlerin karelerini topladığımızda iki değişim birbirini dengeliyor. Bir ipucunun ardından eskiden büyük bir dengelenme oluyordu, şimdi küçük bir dengelenme oluyor. Model diğer ipuçlarına ilişkin beklentilerini koruyarak bu ilişkiyi yeniden öğrenebilir mi?

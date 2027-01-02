@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="764" height="320" viewBox="0 0 764 320" role="img" aria-labelledby="heading note">
+  <title id="heading">Hidden contour · Verdeckter Umriss · Örtülen siluet</title>
+  <desc id="note">A has 232 visible squares. In B a nearer strip leaves 124 squares visible. In C hatching marks a possible continuation across 108 unseen positions. None is added to memory.</desc>
+  <defs>
+    <pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M7 0H0V7" stroke="#92a8ae" stroke-width=".75" fill="none"/></pattern>
+    <pattern id="guess" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#e1f4ef"/><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="#006854" stroke-width="2"/></pattern>
+    <g id="cover"><rect x="56" width="84" height="196" fill="#b5bfbe"/><path d="M0 0h35v7H0ZM0 7h42v7H0ZM0 14h49v7H0ZM0 21h56v7H0ZM0 28h56v7H0ZM7 35h49v7H7ZM14 42h42v7H14ZM21 49h35v7H21ZM28 56h28v7H28ZM35 63h21v7H35ZM42 70h14v7H42ZM49 77h7v7H49ZM140 112h7v7H140ZM140 119h14v7H140ZM140 126h21v7H140ZM140 133h28v7H140ZM140 140h35v7H140ZM140 147h42v7H140ZM140 154h49v7H140ZM140 161h56v7H140ZM140 168h56v7H140ZM147 175h49v7H147ZM154 182h42v7H154ZM161 189h35v7H161Z" fill="#6078a8"/></g>
+  </defs>
+  <rect width="764" height="320" rx="14" fill="#f3f7f5"/>
+  <g font-family="Segoe UI,DejaVu Sans,sans-serif" fill="#203841" text-anchor="middle" font-size="16">
+    <g transform="translate(34,54)">
+      <text x="98" y="-17" font-size="21" font-weight="600">A</text>
+      <rect width="196" height="196" fill="#ffffff"/>
+      <path fill="#6078a8" d="M0 0h35v7H0ZM0 7h42v7H0ZM0 14h49v7H0ZM0 21h56v7H0ZM0 28h63v7H0ZM7 35h63v7H7ZM14 42h63v7H14ZM21 49h63v7H21ZM28 56h63v7H28ZM35 63h63v7H35ZM42 70h63v7H42ZM49 77h63v7H49ZM56 84h63v7H56ZM63 91h63v7H63ZM70 98h63v7H70ZM77 105h63v7H77ZM84 112h63v7H84ZM91 119h63v7H91ZM98 126h63v7H98ZM105 133h63v7H105ZM112 140h63v7H112ZM119 147h63v7H119ZM126 154h63v7H126ZM133 161h63v7H133ZM140 168h56v7H140ZM147 175h49v7H147ZM154 182h42v7H154ZM161 189h35v7H161Z"/>
+      <rect width="196" height="196" fill="url(#grid)" stroke="#92a8ae"/>
+      <text x="98" y="231" font-weight="600" font-size="19">232</text>
+    </g>
+    <g transform="translate(284,54)">
+      <text x="98" y="-17" font-size="21" font-weight="600">B</text>
+      <rect width="196" height="196" fill="#ffffff"/>
+      <use href="#cover"/>
+      <rect width="196" height="196" fill="url(#grid)" stroke="#92a8ae"/>
+      <text x="98" y="231" font-weight="600" font-size="19">124</text>
+    </g>
+    <g transform="translate(534,54)">
+      <text x="98" y="-17" font-size="21" font-weight="600">C</text>
+      <rect width="196" height="196" fill="#ffffff"/>
+      <use href="#cover"/>
+      <path fill="url(#guess)" d="M56 28h7v7H56ZM56 35h14v7H56ZM56 42h21v7H56ZM56 49h28v7H56ZM56 56h35v7H56ZM56 63h42v7H56ZM56 70h49v7H56ZM56 77h56v7H56ZM56 84h63v7H56ZM63 91h63v7H63ZM70 98h63v7H70ZM77 105h63v7H77ZM84 112h56v7H84ZM91 119h49v7H91ZM98 126h42v7H98ZM105 133h35v7H105ZM112 140h28v7H112ZM119 147h21v7H119ZM126 154h14v7H126ZM133 161h7v7H133Z"/>
+      <rect width="196" height="196" fill="url(#grid)" stroke="#92a8ae"/>
+      <text x="98" y="231" font-weight="600" font-size="19">124 + 108 ?</text>
+    </g>
+  </g>
+</svg>

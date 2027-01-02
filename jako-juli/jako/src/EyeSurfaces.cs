@@ -193,13 +193,13 @@ namespace Tunek
         // Normalized colour distribution, silhouette density, elongation and
         // spatial moments. It is never necessary to store the raster or the mask.
         internal double[] Features(SpatialFrame f,out double[] graded,out FormOffsets offsets){
-            FormSignal? ignored;
-            return Features(f,out graded,out offsets,out ignored);
+            FormSignal? axial,extended;
+            return Features(f,out graded,out offsets,out axial,out extended);
         }
         internal double[] Features(SpatialFrame f,out double[] graded,out FormOffsets offsets,
-            out FormSignal? acrossGap){
-            acrossGap=null;
-            HashSet<int> gaps=null;
+            out FormSignal? acrossGap,out FormSignal? extendedGap){
+            acrossGap=extendedGap=null;
+            HashSet<int> gaps=null,diagonal=null;
             graded=null;offsets=null;
             int w=x1-x0,h=y1-y0;
             if(points.Count<42||w<5||h<4||x0==0||y0==0||x1==SpatialFrame.W||y1==SpatialFrame.H)return null;
@@ -226,6 +226,7 @@ namespace Tunek
                 bool down=SpatialRetina.SurfaceGroup(f.Source[k+SpatialFrame.W])==group;
                 if(!right)FormGap.Span(f,group,k,1,x1-1-k%SpatialFrame.W,ref gaps);
                 if(!down)FormGap.Span(f,group,k,SpatialFrame.W,y1-1-k/SpatialFrame.W,ref gaps);
+                FormGap.Diagonals(f,group,k,k%SpatialFrame.W-x0,k/SpatialFrame.W-y0,w,h,ref diagonal);
                 if(!left)offsets.Boundary(0,colour,u,v);
                 if(!right)offsets.Boundary(1,colour,u,v);
                 if(!up)offsets.Boundary(2,colour,u,v);
@@ -237,8 +238,15 @@ namespace Tunek
             FormSignal.Finish(graded,code,points.Count,xSum/points.Count);
             code[16]=(double)points.Count/(w*h);code[17]=(double)w/(w+h);
             offsets.Finish(new FormSignal(code,graded),points.Count,w,h,xSum/points.Count,local);
-            if(gaps!=null)acrossGap=FormGap.Estimate(gaps,x0,y0,w,h,points.Count,
-                new FormSignal(code,graded,offsets.Spread,offsets.Contrast,offsets.Outline,offsets.CrossBands),local);
+            if(gaps!=null||diagonal!=null){
+                var seen=new FormSignal(code,graded,offsets.Spread,offsets.Contrast,offsets.Outline,offsets.CrossBands);
+                acrossGap=FormGap.Estimate(gaps,x0,y0,w,h,points.Count,seen,local);
+                if(diagonal!=null){
+                    if(gaps!=null)diagonal.UnionWith(gaps);
+                    if(gaps==null||diagonal.Count>gaps.Count)
+                        extendedGap=FormGap.Estimate(diagonal,x0,y0,w,h,points.Count,seen,local);
+                }
+            }
             return code;
         }
         internal ParrotSight Silhouette(SpatialFrame f,Rectangle body,DateTime stamp){
@@ -276,7 +284,7 @@ namespace Tunek
         internal sealed class Sample
         {
             internal double[] Values,Graded,Spread,Contrast,Outline,CrossBands;
-            internal FormSignal? AcrossGap;
+            internal FormSignal? AcrossGap,ExtendedGap;
             internal FormOffsets Offsets;
             internal bool External;
         }
@@ -291,11 +299,11 @@ namespace Tunek
                     var sight=parts[i].Silhouette(f,i==8?f.Body:proposal.Bounds,i==8?f.MeshAt:proposal.CapturedUtc);
                     if(sight!=null){sight.MeshSample=i==8;input.Birds.Add(sight);}
                 }else if(EyeSurface.IsForm(i)){
-                    double[] graded;FormOffsets offsets;FormSignal? acrossGap;
-                    var code=parts[i].Features(f,out graded,out offsets,out acrossGap);
+                    double[] graded;FormOffsets offsets;FormSignal? acrossGap,extendedGap;
+                    var code=parts[i].Features(f,out graded,out offsets,out acrossGap,out extendedGap);
                     if(code!=null)input.Forms.Add(new Sample{Values=code,Graded=graded,Spread=offsets.Spread,
                         Contrast=offsets.Contrast,Outline=offsets.Outline,CrossBands=offsets.CrossBands,
-                        Offsets=offsets,AcrossGap=acrossGap,
+                        Offsets=offsets,AcrossGap=acrossGap,ExtendedGap=extendedGap,
                         External=i>=9&&i<=13});
                 }
             }

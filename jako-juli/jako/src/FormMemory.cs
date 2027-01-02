@@ -149,13 +149,21 @@ namespace Tunek
         }
         // The hypothesised shape is never a Candidate. Compare it at
         // half the direct radius and let even immature traces compete.
-        bool PossibleCover(FormSignal hypothesis){
+        int CoverMatch(FormSignal? hypothesis){
+            if(!hypothesis.HasValue)return Novel;
             var nearest=Neighbour.Empty;
             for(int i=0;i<Patterns.Count;i++)
-                nearest.Consider(i,Patterns[i].Signal.Distance(hypothesis));
-            if(!(nearest.First<Radius*.5&&nearest.Second-nearest.First>=.035))return false;
+                nearest.Consider(i,Patterns[i].Signal.Distance(hypothesis.Value));
+            if(!(nearest.First<Radius*.5))return Novel;
+            if(nearest.Second-nearest.First<.035)return Ambiguous;
             var shape=Patterns[nearest.Index].VisibleShape;
-            return shape!=null&&shape.Visits>=2;
+            return shape!=null&&shape.Visits>=2?nearest.Index:Ambiguous;
+        }
+        // Both views come from one capture. A competing or uncertain
+        // explanation vetoes a match, and agreement still counts once.
+        bool PossibleCover(EyeEvidence.Sample sample){
+            int a=CoverMatch(sample.AcrossGap),b=CoverMatch(sample.ExtendedGap);
+            return (a>=0||b>=0)&&(a==Novel||b==Novel||a==b);
         }
         FormSignal? AgreedMean(FormSignal earlier,FormSignal current,int match){
             if(match==Ambiguous||Match(earlier)!=match)return null;
@@ -263,7 +271,7 @@ namespace Tunek
                 int match=same==null?Match(code):same.Match;
                 if(match==Novel){
                     if(PossibleShift(code,sample.Offsets))Shifted++;
-                    else if(sample.AcrossGap.HasValue&&PossibleCover(sample.AcrossGap.Value))PossibleBehind++;
+                    else if(PossibleCover(sample))PossibleBehind++;
                 }
                 if(same!=null)same.Copies++;
                 else surfaces.Add(new Candidate{Appearance=code,Match=match,Sample=stamp,Delivered=frame.At,

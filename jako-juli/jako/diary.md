@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · A line across a gap
+
+The two visible tips shared no row or column. [Following their diagonal](research.md#the-diagonal-behind-the-strip) gave 72 more tentative matches in 1,024 covered patches. The 740 direct matches stayed the same. A shape with a different bend can still fool the comparison, so the hidden part stays out of memory.
+
 ## 2 January 2027 · One cue out of five
 
 In a synthetic sequence, only one of five cues changed its association with the outcome. For that cue, recent experience received half the weight. For the other four, it received less than one percent on average. [The comparison](research.md#when-one-association-changes) also shows where the extra memory cost accuracy. The running session was untouched.

@@ -12,6 +12,10 @@ namespace Tunek
                 var g=sample.AcrossGap.Value;
                 previous.AcrossGap=new FormSignal(g.Raw,g.Graded,g.Spread,g.Contrast,g.Outline);
             }
+            if(sample.ExtendedGap.HasValue){
+                var g=sample.ExtendedGap.Value;
+                previous.ExtendedGap=new FormSignal(g.Raw,g.Graded,g.Spread,g.Contrast,g.Outline);
+            }
             return previous;
         }
 
@@ -73,6 +77,7 @@ namespace Tunek
             var rng=new Random(138712);
             var trials=new ColourTrials(at);var f=new SpatialFrame(EyeSample(0),at);
             const int n=8,runs=1024;
+            var diagonal=new DiagonalTrials();var foil=new DiagonalTrials();
             int[] old=new int[6],current=new int[6],lost=new int[6],gained=new int[6];
             for(int run=0;run<runs;run++){
                 var mask=new bool[n*n];mask[3*n+3]=true;
@@ -98,6 +103,8 @@ namespace Tunek
                 };
                 var a=render(32,false,false);var previous=WithoutCross(a);
                 var views=new[]{render(23,false,false),render(32,true,false),render(32,false,true),render(32,true,true)};
+                diagonal.Note(trials,a,views[2],false);
+                foil.Note(trials,a,views[3],trials.Test(a,views[1],true)==0);
                 Action<int,int,int> note=(i,p,q)=>{
                     old[i]+=p;current[i]+=q;
                     if(q<p)lost[i]++;if(q>p)gained[i]++;
@@ -111,7 +118,8 @@ namespace Tunek
             }
             Console.WriteLine("    Cross transfer n {0} resize mirror cover mirror-cover cover+possible mirror-cover+possible old {1} now {2} lost {3} gain {4}",
                 runs,string.Join(" ",old),string.Join(" ",current),string.Join(" ",lost),string.Join(" ",gained));
-            Check(current[0]>runs*.95&&lost[1]>0&&current[2]>0&&current[4]>=current[2]&&
+            diagonal.Report("patch");foil.Report("mirror-patch");
+            Check(diagonal.Extra>0&&foil.WrongView==0&&current[0]>runs*.95&&lost[1]>0&&current[2]>0&&current[4]>=current[2]&&
                 gained.Take(4).All(x=>x==0),"Yeni 8 × 8 şekillerde yansımalar daha iyi ayrılıyor. Örtü ve boyut değişimi ayrıca ölçülüyor");
         }
     }

@@ -14,6 +14,35 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Die Diagonale hinter dem Streifen
+
+Zwei blaue Stücke liegen in einer Linie, getrennt durch einen grauen Streifen. Sie haben weder eine Zeile noch eine Spalte gemeinsam. Könnten sie zu derselben Form gehören?
+
+![A zeigt 232 blaue Felder. Bei B bleiben 124 sichtbar. Die Schraffur in C kennzeichnet 108 mögliche, verdeckte Positionen.](form-diagonal.svg)
+
+In [diesem Beispiel mit 28 × 28 Feldern](tests/FormDiagonalChecks.cs) zeigt **A** die gelernte Silhouette, **B** die neue Ansicht und **C** eine mögliche Fortsetzung. Zwei getrennte Stücke könnten genau dieselbe Ansicht ergeben. Keines der schraffierten Felder gelangt in den Speicher.
+
+Die [Geometrieprüfung](src/FormGap.cs) verfolgt jetzt auch beide Diagonalen. Sie verlangt zwei sichtbare Messpunkte an jedem Ende. Eine durchgehende Vordergrundfläche muss mehr als 1 % näher sein als alle vier Messpunkte. Die zweite Schätzung verbindet diese Strecken mit den waagerechten und senkrechten und zählt jede Position nur einmal. Die verdeckte Fläche darf höchstens so groß sein wie die sichtbare. Farbinformationen stammen nur von sichtbaren Teilen.
+
+Beide Schätzungen werden [mit früheren Ansichten verglichen](src/FormMemory.cs). Widerspruch oder Mehrdeutigkeit verhindern den Vorschlag. Übereinstimmung zählt einmal. Weiterhin gelten zwei bestätigte Begegnungen, ein Abstand unter 0,1275 und ein Vorsprung von mindestens 0,035. Aus der vermuteten Fortsetzung lernt das Modell nichts.
+
+**[Was die zusätzliche Richtung bringt](tests/FormDiagonalStudy.cs)**
+
+Jede Zeile umfasst 1.024 synthetische Vergleiche. Die Spalten zählen getrennte Ergebnisse. Nur die letzte Spalte ist neu.
+
+| Verdeckte Ansicht | Direkter Treffer | Möglichkeit über Zeilen oder Spalten | Zusätzliche Möglichkeiten über Diagonalen |
+|---|---:|---:|---:|
+| [Frühere Flächenserie](tests/FormBandChecks.cs) | 740 | 108 | 72 |
+| Gespiegelte Fläche | 85 | 0 | 0 |
+| Wellenband | 815 | 55 | 61 |
+| Gespiegeltes Band | 0 | 0 | 0 |
+| Andere Kontur | 109 | 0 | 0 |
+| Gleiche Steigung, umgekehrte Krümmung | 551 | 3 | 33 |
+
+**Eine Grenze des Verfahrens.** Die 33 zusätzlichen Vorschläge in der letzten Zeile betreffen unterschiedliche Silhouetten. Alle 33 galten bereits ohne Abdeckung als Treffer. Bei einem verdeckten Wellenband reichten die Daten für keinen Vergleich. Die [Speicherprüfung](tests/FormDiagonalChecks.cs) ergab mit und ohne vermutete Fortsetzung identische gespeicherte Daten.
+
+Die Forschung zu *The Alex Studies* regt dazu an, Sichtbares und Erschlossenes zu trennen. Bei der [Objektpermanenz eines Graupapageis](https://pubmed.ncbi.nlm.nih.gov/9090138/) ging es um das Verfolgen verborgener Gegenstände. [Junge Küken](https://pubmed.ncbi.nlm.nih.gov/8532500/) sahen teilweise verdeckte Gegenstände. Die Diagonalregel ist eine Modellannahme. Die getrennte Rechnung griff weder in die laufende Sitzung noch in die Handlungswahl ein.
+
 ## Wenn sich eine Zuordnung ändert
 
 Im künstlichen Beispiel sinkt die Müdigkeit, während das Stresssignal steigt. In der Summe der quadrierten Werte heben sich die Änderungen auf. Auf einen Reiz, bei dem der Ausgleich früher groß war, folgt jetzt ein kleiner Ausgleich. Kann das Modell diese Erwartung ändern und die anderen Zuordnungen behalten?

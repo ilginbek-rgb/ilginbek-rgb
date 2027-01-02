@@ -14,6 +14,35 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## The diagonal behind the strip
+
+Two blue fragments line up across a grey strip. They share no row or column. Could they belong to the same shape?
+
+![A has 232 blue squares. B shows 124 behind a nearer strip. Hatching in C marks 108 possible positions, all unseen.](form-diagonal.svg)
+
+In [this 28 × 28 example](tests/FormDiagonalChecks.cs), **A** is the learned silhouette. **B** is the new input. **C** shows one possible continuation. Two separate fragments could produce exactly the same view. The model stores none of the hatched squares.
+
+The [geometry check](src/FormGap.cs) now also follows both diagonals. It requires two visible samples at each end. A single foreground surface must run across the gap, more than 1% closer than all four samples. The second estimate combines these spans with the horizontal and vertical ones, counting each position once. The hidden area may be at most as large as the visible area. Colour comes only from the visible fragments.
+
+Both estimates [compete against past views](src/FormMemory.cs). Disagreement or an ambiguous match blocks the suggestion. Agreement counts once. The same two confirmed visits, distance below 0.1275 and lead of 0.035 still apply. The model never learns from a proposed continuation.
+
+**[How often the extra direction helped](tests/FormDiagonalStudy.cs)**
+
+Each row has 1,024 synthetic comparisons. The columns count separate outcomes. Only the last column is new.
+
+| Covered view | Direct match | Possible from rows or columns | Extra possibilities with diagonals |
+|---|---:|---:|---:|
+| [Earlier patch series](tests/FormBandChecks.cs) | 740 | 108 | 72 |
+| Reflected patch | 85 | 0 | 0 |
+| Wavy band | 815 | 55 | 61 |
+| Reflected band | 0 | 0 | 0 |
+| Different contour | 109 | 0 | 0 |
+| Same slope with the bend reversed | 551 | 3 | 33 |
+
+**A limit worth seeing.** The 33 extra suggestions in the last row concern different silhouettes. All 33 already matched the original when unobstructed. One covered wavy band yielded too little evidence for any comparison. The [memory check](tests/FormDiagonalChecks.cs) produced identical saved records with and without the inferred outline.
+
+The research behind *The Alex Studies* motivates separating what is visible from what is inferred. [Object permanence in a grey parrot](https://pubmed.ncbi.nlm.nih.gov/9090138/) concerned tracking hidden objects. [Young chicks](https://pubmed.ncbi.nlm.nih.gov/8532500/) were tested with partly covered objects. The diagonal sampling rule is a model assumption. These comparisons ran separately from the live session and supplied no action signal.
+
 ## When one association changes
 
 In one synthetic example, fatigue falls while stress rises. The two changes cancel in the total squared load. A cue that once went with a large cancellation now goes with a small one. Can the model revise that expectation without treating every other cue as unreliable?
