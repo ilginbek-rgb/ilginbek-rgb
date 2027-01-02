@@ -519,8 +519,12 @@ namespace Tunek
                 return line+"\nÖnceki ölçümden bu duyuma kadar geçen süreye benzer bir aralık henüz karşılaştırılamadı.";
             if(order!=null&&order.BroadInterval)
                 line+="\nBu süre ilk kez görüldü. Karşılaştırmada yakın süreler kullanıldı.";
-            if(order!=null&&!order.Confirms(index,sign.Value))
+            if(order!=null&&!order.BeyondInterval(index,sign.Value))
                 return line+"\nGeçen süreyi hesaba katınca bu eğilimi duyumla ilişkilendirmek için yeterli ek kanıt yok.";
+            if(order!=null&&(order.JointComparable&(1<<index))==0)
+                return line+"\nBu bekleme süresini ve önceki değişimin yönünü bir arada henüz gözlemlemedik.";
+            if(order!=null&&!order.Confirms(index,sign.Value))
+                return line+"\nÖnceki değişimle bekleme süresini birlikte hesaba katınca bu duyumun son tahminlere katkısı belirsiz.";
             string note=order==null?" (sıra etkisi bilinmiyor)":
                 (order.BackedOff&(1<<index))!=0?" (bu uzunlukta karşılaştırma yok)":"";
             return line+"\nYakın geçmişte daha sık görülen durum"+note+" · "+

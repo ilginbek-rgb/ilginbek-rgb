@@ -14,6 +14,29 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bekleme süresi geçmişin verdiği ipucunu değiştirebilir
+
+Yapay bir örnekte sesin ardından stres ve yorgunluk aynı yönde, yüz görüntüsünün ardından ters yönlerde değişti. Duyum her sonucu doğru öngördü. Bir başka açıklama da bütün sonuçları doğru öngörüyordu. Kısa aradan sonra önceki ilişki korunuyor, uzun aradan sonra tersine dönüyordu. Süreyi ve geçmişi ayrı ayrı incelemek bu bağı gözden kaçırmıştı.
+
+[Gözlemci](src/BodyOrder.cs) artık 21 beden ölçümü çiftinin her biri için önceki ilişkiyle bekleme süresini birlikte değerlendiriyor. İki değerin aynı yönde değiştiği, ters yönde değiştiği veya en az birinin sabit kaldığı durumların sıklığını öğreniyor. Süre, önceki ölçümün bitişinden duyumun başlangıcına kadar geçiyor. Yeni bir süre için yakın sürelerden yararlanabiliyor. Bilinen sürede önceki ilişkiyi hiç görmemişse panel karşılaştırmanın eksik olduğunu belirtiyor.
+
+Gözlemci sonuç belli olmadan yaptığı iki tahmini eşit gözlem ağırlığıyla karşılaştırıyor. Duyuma dayalı tahminin kare hatası daha düşük olmalı. Ayrıca son karşılaştırmalarda gerçekleşen sonuca yalnızca bu tahminin yarıdan fazla olasılık verdiği örnekler aranıyor. Böyle bir isabet +1, rakibin tek başına isabeti −1, eşitlik sıfır sayılıyor. Karşılaştırılabilen her yeni sonuç önceki katkıları yarıya indiriyor. Son kontrol için toplamın 1/256’yı aşması gerekiyor. İki sayı da model varsayımı.
+
+[Her koşulda 16 dizi](tests/BodyJointChecks.cs) kullandık. Her dizide ilk 160 gözlemden sonra gelen 160 tahmini, o sonuca göre öğrenme gerçekleşmeden değerlendirdik. Hücreler bu 2.560 örnekte **doğru tahmin / gösterilen tahmin** sayılarını veriyor. 0/0, panelin hiçbir örnekte duyuma özgü bir eğilim bildirmediğini gösteriyor.
+
+| İlişkiyi ne öngördü? | Önceki kontroller | Ortak tahminin hatası da hesaba katıldığında | Ayrıca duyuma özgü isabet arandığında |
+|---|---|---|---|
+| Baştan sona iki açıklama da | 2560/2560 | 0/0 | 0/0 |
+| Süreler bağımsız değişince yalnızca duyum | 2560/2560 | 2382/2382 | 2364/2364 |
+| Yalnızca önceki ilişki ve süre birlikte | 52/101 | 0/0 | 0/0 |
+| Değişimden sonra ikisi de öngöremedi | 57/108 | 6/12 | 6/12 |
+| Duyum bu kez ters ilişkiyi öngördü | 1562/1594 | 1501/1501 | 1490/1490 |
+| Süre ve geçmiş sonradan aynı isabet düzeyine ulaştı | 2560/2560 | 2560/2560 | 494/494 |
+
+Son satırda duyum doğru sonuca hâlâ daha yüksek olasılık veriyordu. Son kontrol ilk 320 fırsatta 289 bildirime izin verdi, son 320’de hiç bildirim çıkmadı. Yalnızca duyumun güvenilir kaldığı koşulda 196 doğru tahmin de elendi. [Aynı diziyi](tests/BodyIntervalChecks.cs) 4 ve 40 Hz’de tekrarladığımızda, 40 Hz’de her anı dört kez okumak karşılaştırmayı değiştirmedi.
+
+[Alex’in yeni büyüklük karşılaştırmalarına aktarımı](https://pubmed.ncbi.nlm.nih.gov/1935007/) örnekleri değiştirme fikrine dayanak oldu. Ayrı bir [güvercin çalışmasında](https://pmc.ncbi.nlm.nih.gov/articles/PMC1790872/) doğru seçim hem önceki şekle hem bekleme süresine bağlıydı. İki çalışma da burada modellenen stres ve yorgunluk ilişkisini ölçmüyor. Gözlemci paneldeki yorumları sınırlar. Duygusal bir nedeni kanıtlayamaz ve kararları değiştiremez.
+
 ## Tanıdık bir ipucu zayıfladığında
 
 [Tersine dönüş karşılaştırmasında](#bir-örüntü-tersine-döndüğünde) bir sorun gördük. Tanıdık bir sözcük görsel algılayıcının sonucunu artık öngöremediğinde, tersine dönüş tahmini 48 dizinin 45’inde önceki sıklık tahmininden daha çok yanıldı. Gözlemci hatalarındaki artışı zamanında fark edebilir mi?

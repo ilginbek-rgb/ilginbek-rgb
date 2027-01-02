@@ -14,6 +14,29 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Was die Pause über die letzte Messung verrät
+
+In einer Simulation änderten sich Stress und Müdigkeit nach einem Ton in dieselbe Richtung, beim Anblick eines Gesichts in entgegengesetzte Richtungen. Der Sinnesreiz sagte jedes Ergebnis richtig voraus. Eine zweite Regel schaffte das ebenfalls. Nach einer kurzen Pause blieb das letzte Verhältnis erhalten, nach einer langen kehrte es sich um. Wer Pause und Vorgeschichte einzeln prüfte, übersah diesen Zusammenhang.
+
+Für jedes der 21 Paare von Körperwerten lernt der [Beobachter](src/BodyOrder.cs) nun auch, wie oft sich beide gleichsinnig oder gegensinnig ändern oder mindestens ein Wert konstant bleibt. Er berücksichtigt dabei die letzte Beziehung und die Zeit vom Abschluss der letzten Messung bis zum Reizbeginn gemeinsam. Für eine neue Dauer kann er ähnliche Zeitabstände nutzen. Fehlt bei bekannter Dauer die passende Vorgeschichte, meldet die Anzeige den fehlenden Vergleich.
+
+Die vor dem Ergebnis gebildeten Prognosen erhalten für den Vergleich dasselbe Gewicht an Beobachtungen. Neben einem kleineren quadratischen Fehler braucht die Reizprognose auch jüngere Treffer, bei denen nur sie dem Ergebnis mehr als die Hälfte der Wahrscheinlichkeit gab. Ein Vorsprung zählt +1, ein Rückstand −1 und ein Gleichstand null. Jedes vergleichbare Ergebnis halbiert die früheren Beiträge. Die Summe muss über 1/256 liegen. Beide Zahlen sind Modellannahmen.
+
+[16 Durchläufe pro Bedingung](tests/BodyJointChecks.cs) begannen mit je 160 Beobachtungen. Die nächsten 160 wurden jeweils vor der Aktualisierung ausgewertet. Jede Zelle zeigt **richtige / angezeigte Prognosen** unter diesen 2.560 späteren Beobachtungen. Bei 0/0 erschien keine Zuordnung zum Reiz.
+
+| Was sagte das Verhältnis voraus? | Bisherige Prüfung | Mit Fehler der gemeinsamen Prognose | Zusätzlich mit eigenen Treffern |
+|---|---|---|---|
+| Beide Erklärungen durchgehend | 2560/2560 | 0/0 | 0/0 |
+| Nur der Reiz nach unabhängiger Variation der Pausen | 2560/2560 | 2382/2382 | 2364/2364 |
+| Nur die letzte Beziehung zusammen mit der Pause | 52/101 | 0/0 | 0/0 |
+| Nach dem Wechsel keine der beiden Erklärungen | 57/108 | 6/12 | 6/12 |
+| Der Reiz sagte das Gegenteil voraus | 1562/1594 | 1501/1501 | 1490/1490 |
+| Pause und Vorgeschichte wurden erst später ebenso treffsicher | 2560/2560 | 2560/2560 | 494/494 |
+
+In der letzten Zeile blieb die Reizprognose sicherer. Die letzte Prüfung ließ anfangs noch 289 von 320 Meldungen zu, in den letzten 320 Fällen keine. Als allein der Reiz verlässlich war, entfielen 196 richtige Meldungen. Bei der [Wiederholung](tests/BodyIntervalChecks.cs) mit 4 und 40 Hz und vier Abfragen pro Zeitpunkt bei 40 Hz blieb der Vergleich gleich.
+
+[Alex’ Übertragung auf neue Größenvergleiche](https://pubmed.ncbi.nlm.nih.gov/1935007/) gab den Anstoß, die Beispiele zu wechseln. In einer [Studie mit Tauben](https://pmc.ncbi.nlm.nih.gov/articles/PMC1790872/) hing die richtige Wahl sowohl vom gezeigten Muster als auch von der Wartezeit ab. Keine der Studien misst die hier simulierte Beziehung zwischen Stress und Müdigkeit. Der Beobachter begrenzt die Aussagen der Anzeige. Er kann weder eine emotionale Ursache belegen noch eine Entscheidung verändern.
+
 ## Wenn ein vertrauter Hinweis nachlässt
 
 Im [Versuch zur Umkehr](#wenn-sich-ein-muster-umkehrt) blieb eine Frage offen. Als ein vertrautes Wort seine Vorhersagekraft für den visuellen Detektor verlor, schnitt das Umkehrmodell in 45 von 48 Läufen schlechter ab als die frühere Häufigkeitsschätzung. Erkennt der Beobachter diesen Fehler rechtzeitig?

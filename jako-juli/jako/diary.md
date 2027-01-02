@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · Two perfect predictions
+
+A sound predicted every time simulated stress and fatigue would change together. The previous direction and the pause did just as well without the sound. The panel now [checks them together](research.md#a-pause-can-change-what-the-past-predicts) before crediting a sensory cue.
+
+When we varied the pauses independently, the panel retained 2,364 of 2,560 correct reports. With random outcomes, six of its twelve reports were wrong. These are synthetic observations. No action or mood was changed.
+
 ## 2 January 2027 · Between two readings
 
 In a pair of simulated approaches, each foot met the moving branch at the same instant. One contact speed was five times the other. The difference lasted just long enough to fit between readings. With the clock aligned to contact, none of 200 pairs showed a change in how the three signal delays affected relay counts. Move the clock by one millisecond and [32 pairs did](biology.md#three-signals-at-one-foot).

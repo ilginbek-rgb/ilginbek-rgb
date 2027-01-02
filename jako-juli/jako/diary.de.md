@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Zwei perfekte Prognosen
+
+Ein Ton sagte jedes Mal voraus, wann sich Stress und Müdigkeit in der Simulation gleichsinnig ändern würden. Die vorherige Richtung und die Pause schafften das zusammen auch ohne Ton. Die Anzeige [berücksichtigt nun beides gemeinsam](research.de.md#was-die-pause-über-die-letzte-messung-verrät), bevor sie einem Reiz einen eigenen Beitrag zuschreibt.
+
+Als wir die Pausen unabhängig variierten, blieben 2.364 von 2.560 richtigen Meldungen erhalten. Bei zufälligen Ergebnissen waren sechs von zwölf Meldungen falsch. Die Beobachtungen stammen aus künstlichen Reihen. Verhalten und Stimmung blieben unverändert.
+
 ## 2. Januar 2027 · Zwischen zwei Messungen
 
 Zwei simulierte Anflüge erreichten denselben Ast im selben Augenblick. Einer war beim Kontakt fünfmal so schnell. Der Unterschied passte genau zwischen zwei Messungen. Bei der ersten Abtastung zum Kontaktzeitpunkt änderte das Tempo in keinem der 200 Paare den Einfluss der drei Laufzeiten auf die Impulszahl. Verschoben wir die Messung um eine Millisekunde, [waren es 32 Paare](biology.de.md#drei-signale-an-einem-fuß).

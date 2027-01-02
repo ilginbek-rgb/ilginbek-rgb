@@ -4,6 +4,12 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · İki kusursuz tahmin
+
+Yapay bir dizide ses, stres ve yorgunluğun ne zaman aynı yönde değişeceğini her defasında doğru öngördü. Önceki yön ve bekleme süresi de sesi bilmeden aynısını başardı. Panel artık duyuma özgü bir katkı bildirmeden önce [bu iki bilgiyi birlikte değerlendiriyor](research.tr.md#bekleme-süresi-geçmişin-verdiği-ipucunu-değiştirebilir).
+
+Bekleme sürelerini bağımsız değiştirdiğimizde 2.560 doğru bildirimin 2.364’ü korundu. Sonuçlar rastgele olunca kalan 12 bildirimin altısı yanlıştı. Bunlar yapay dizilerdeki ölçümler. Jako’nun davranışına veya duygu durumuna müdahale edilmedi.
+
 ## 2 Ocak 2027 · İki ölçüm arasında
 
 İki yapay yaklaşmada dal aynı anda parmak yastığına değdi. Birinde temas hızı beş kat fazlaydı. Aradaki fark tam iki ölçüm arasına sığdı. İletim sürelerini farklı dağıttığımızda atım sayısı ne kadar değişiyordu? Ölçüm temas anına denk gelince 200 çiftin tamamında yavaş ve hızlı yaklaşma için aynı yanıtı aldık. Ölçümü bir milisaniye kaydırınca [32 çiftte fark çıktı](biology.tr.md#tek-ayakta-üç-sinyal).

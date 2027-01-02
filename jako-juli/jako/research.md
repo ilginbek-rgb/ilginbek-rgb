@@ -14,6 +14,29 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## A pause can change what the past predicts
+
+In a synthetic example, stress and fatigue moved together after a sound and in opposite directions after a face appeared. The cue predicted every outcome. So did a second rule. After a short pause the previous relation held, after a long pause it flipped. Checking the pause and the previous relation separately missed this explanation.
+
+For each of 21 pairs of body measurements, the [observer](src/BodyOrder.cs) now also learns how often they change in the same direction, change in opposite directions or leave at least one reading unchanged given the previous relation and the length of the pause. The clock runs from the preceding completed measurement to cue onset. An unfamiliar duration can draw on nearby durations. A familiar duration with an unfamiliar predecessor gives no comparison. The panel says when evidence is missing.
+
+The observer compares forecasts made before the outcome, using the same evidence weight for both. In addition to lower squared error, the cue needs recent successes where it alone gave the observed direction more than half the probability. A win contributes +1, a loss −1 and a tie zero. Each comparable outcome halves earlier contributions. A sum above 1/256 passes this last check. Both numbers are simulation settings.
+
+[Sixteen runs per condition](tests/BodyJointChecks.cs) used 160 initial episodes and 160 further episodes scored as they arrived. Each entry counts **correct forecasts / displayed forecasts** in those 2,560 later episodes. A zero denominator means the panel withheld every attribution.
+
+| What predicted the relation? | Previous checks | Including joint forecast error | Also requiring distinct wins |
+|---|---|---|---|
+| Both explanations throughout | 2560/2560 | 0/0 | 0/0 |
+| Only the cue after timing varied independently | 2560/2560 | 2382/2382 | 2364/2364 |
+| Only the previous relation and pause together | 52/101 | 0/0 | 0/0 |
+| Neither explanation after the change | 57/108 | 6/12 | 6/12 |
+| The cue predicted the opposite relation | 1562/1594 | 1501/1501 | 1490/1490 |
+| Timing and history became equally predictive later | 2560/2560 | 2560/2560 | 494/494 |
+
+In the last condition the cue retained a confidence advantage. The final check still allowed 289 reports in the first 320 opportunities and none in the last 320. In the independent cue condition the cost was 196 correct reports withheld. [Replaying the same episodes](tests/BodyIntervalChecks.cs) at 4 and 40 Hz, with four reads per instant at 40 Hz, preserved the comparison.
+
+[Alex’s transfer to new size comparisons](https://pubmed.ncbi.nlm.nih.gov/1935007/) motivated changing the examples. In a separate [pigeon experiment](https://pmc.ncbi.nlm.nih.gov/articles/PMC1790872/), the correct choice depended on both sample and delay. Neither study measures this simulated stress–fatigue relationship. The observer changes what the panel can report. It cannot establish an emotional cause or alter a decision.
+
 ## When a familiar clue fades
 
 The [reversal study](#when-the-pattern-reverses) left a problem. When a familiar word stopped predicting what a visual detector would report, the reversal estimate did worse than the earlier rate estimate in 45 of 48 runs. Could the observer notice its own errors in time?

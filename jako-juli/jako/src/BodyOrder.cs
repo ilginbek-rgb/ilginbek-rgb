@@ -28,28 +28,51 @@ namespace Tunek
         // pause alone predicts, measured from the previous completed
         // observation to this onset. No cue or future duration enters here.
         sealed class Intervals {
-            readonly Dictionary<double,Row[]> repeated=new Dictionary<double,Row[]>();
-            readonly Dictionary<int,Row[]> nearby=new Dictionary<int,Row[]>();
+            // Until this interval follows two different signs, the pooled
+            // and conditional rows coincide. Split before the first update
+            // with a different predecessor. No episode log is needed.
+            internal struct Bin {
+                Row pooled;
+                int first;
+                Row[] separate;
+                internal Row Read(int? previous){
+                    if(!previous.HasValue)return pooled;
+                    if(separate!=null)return separate[previous.Value+1];
+                    return first==previous.Value?pooled:new Row();
+                }
+                internal void Add(int previous,int sign,double amount){
+                    if(pooled.Total==0)first=previous;
+                    if(previous!=first&&separate==null){
+                        separate=new Row[3];
+                        separate[first+1]=pooled;
+                    }
+                    if(separate!=null)separate[previous+1].Add(sign,amount);
+                    pooled.Add(sign,amount);
+                }
+            }
+            readonly Dictionary<double,Bin[]> repeated=new Dictionary<double,Bin[]>();
+            readonly Dictionary<int,Bin[]> nearby=new Dictionary<int,Bin[]>();
             internal struct Neighbours {
-                internal Row[] Exact,Lower,Upper;
+                internal Bin[] Exact,Lower,Upper;
                 internal double Fraction;
-                internal Row Read(int pair){
-                    if(Exact!=null)return Exact[pair];
-                    Row a=Lower==null?new Row():Lower[pair],b=Upper==null?new Row():Upper[pair];
+                internal Row Read(int pair,int? previous=null){
+                    if(Exact!=null)return Exact[pair].Read(previous);
+                    Row a=Lower==null?new Row():Lower[pair].Read(previous);
+                    Row b=Upper==null?new Row():Upper[pair].Read(previous);
                     return new Row{
                         Same=(1-Fraction)*a.Same+Fraction*b.Same,
                         Opposite=(1-Fraction)*a.Opposite+Fraction*b.Opposite,
                         Total=(1-Fraction)*a.Total+Fraction*b.Total};
                 }
-                internal void Record(int pair,int sign){
-                    Exact[pair].Add(sign);
-                    Lower[pair].Add(sign,1-Fraction);
-                    if(Fraction>0)Upper[pair].Add(sign,Fraction);
+                internal void Record(int pair,int previous,int sign){
+                    Exact[pair].Add(previous,sign,1);
+                    Lower[pair].Add(previous,sign,1-Fraction);
+                    if(Fraction>0)Upper[pair].Add(previous,sign,Fraction);
                 }
             }
-            static Row[] Cell<T>(Dictionary<T,Row[]> cells,T index,bool create){
-                Row[] values;
-                if(!cells.TryGetValue(index,out values)&&create)cells.Add(index,values=new Row[Pairs]);
+            static Bin[] Cell<T>(Dictionary<T,Bin[]> cells,T index,bool create){
+                Bin[] values;
+                if(!cells.TryGetValue(index,out values)&&create)cells.Add(index,values=new Bin[Pairs]);
                 return values;
             }
             internal Neighbours At(double seconds,bool create){
@@ -108,10 +131,36 @@ namespace Tunek
         readonly Row[,] byTransition=new Row[9,Pairs],lastOfTwo=new Row[3,Pairs];
         readonly Row[,] withTwo=new Row[SensoryCircuit.Channels,Pairs];
         readonly PairedForecastScore[,] transitionScores=new PairedForecastScore[SensoryCircuit.Channels,Pairs];
-        readonly PairedForecastScore[,] intervalScores=new PairedForecastScore[SensoryCircuit.Channels,Pairs];
         // A past advantage can outlive a reversal. Require recent evidence
         // in the same direction. Only scored outcomes advance this trace.
-        readonly double[,] recentGap=new double[SensoryCircuit.Channels,Pairs];
+        struct TimeScore {
+            PairedForecastScore past;
+            double recent;
+            internal bool Supported {get{return Supports(past)&&recent>1e-10;}}
+            internal void Record(double gap){
+                if(past==null)past=new PairedForecastScore();
+                past.Record(gap);
+                recent=.5*recent+gap;
+            }
+        }
+        static bool Majority(BodyDirections.Distribution row,int sign){
+            return (sign>0?row.Same:sign<0?row.Opposite:row.Still)>.5;
+        }
+        struct JointScore {
+            internal TimeScore Probability;
+            double recentWins;
+            // Both forecasts may already name the right outcome, while a
+            // better calibrated probability keeps winning on squared loss.
+            // A claim about the direction needs distinct successes too.
+            internal bool Distinct {get{return recentWins>1.0/256;}}
+            internal void Record(BodyDirections.Distribution cue,BodyDirections.Distribution joint,int sign){
+                Probability.Record(joint.Loss(sign)-cue.Loss(sign));
+                int win=(Majority(cue,sign)?1:0)-(Majority(joint,sign)?1:0);
+                recentWins=.5*recentWins+win;
+            }
+        }
+        readonly TimeScore[,] intervalScores=new TimeScore[SensoryCircuit.Channels,Pairs];
+        readonly JointScore[,] jointScores=new JointScore[SensoryCircuit.Channels,Pairs];
         readonly Intervals intervals=new Intervals();
         readonly PairedForecastScore[,] scores=new PairedForecastScore[SensoryCircuit.Channels,Pairs];
         readonly PairedForecastScore[,] runScores=new PairedForecastScore[SensoryCircuit.Channels,Pairs];
@@ -131,6 +180,9 @@ namespace Tunek
             internal readonly BodyDirections.Distribution[] Interval=new BodyDirections.Distribution[Pairs];
             internal readonly BodyDirections.Distribution[] IntervalCue=new BodyDirections.Distribution[Pairs];
             internal int IntervalComparable,IntervalSupported;
+            internal readonly BodyDirections.Distribution[] Joint=new BodyDirections.Distribution[Pairs];
+            internal readonly BodyDirections.Distribution[] JointCue=new BodyDirections.Distribution[Pairs];
+            internal int JointComparable,JointSupported,Distinct;
             internal bool BroadInterval;
             internal readonly double Onset;
             // Report the raw counts separately from the discounted estimates.
@@ -142,22 +194,22 @@ namespace Tunek
             internal readonly int[] Previous;
             internal Forecast(int cue,int[] prior,double onset){Channel=cue;Previous=prior;Onset=onset;}
             internal bool BeyondPrevious(int p,int sign){
-                if((Supported&(1<<p))==0)return false;
-                var row=Cue[p];
-                return (sign>0?row.Same:sign<0?row.Opposite:row.Still)>.5;
+                return (Supported&(1<<p))!=0&&Majority(Cue[p],sign);
             }
             internal bool BeyondRun(int p,int sign){
                 return BeyondPrevious(p,sign)&&(RunSupported&(1<<p))!=0;
             }
             internal bool BeyondTransition(int p,int sign){
-                if(!BeyondRun(p,sign)||(TransitionSupported&(1<<p))==0)return false;
-                var row=TransitionCue[p];
-                return (sign>0?row.Same:sign<0?row.Opposite:row.Still)>.5;
+                return BeyondRun(p,sign)&&(TransitionSupported&(1<<p))!=0&&Majority(TransitionCue[p],sign);
+            }
+            internal bool BeyondInterval(int p,int sign){
+                return BeyondTransition(p,sign)&&(IntervalSupported&(1<<p))!=0&&Majority(IntervalCue[p],sign);
+            }
+            internal bool BeyondJoint(int p,int sign){
+                return BeyondInterval(p,sign)&&(JointSupported&(1<<p))!=0&&Majority(JointCue[p],sign);
             }
             internal bool Confirms(int p,int sign){
-                if(!BeyondTransition(p,sign)||(IntervalSupported&(1<<p))==0)return false;
-                var row=IntervalCue[p];
-                return (sign>0?row.Same:sign<0?row.Opposite:row.Still)>.5;
+                return BeyondJoint(p,sign)&&(Distinct&(1<<p))!=0;
             }
         }
 
@@ -186,7 +238,19 @@ namespace Tunek
                     f.IntervalComparable|=1<<p;
                     f.Interval[p]=elapsed.AtMass(match);
                     f.IntervalCue[p]=a.AtMass(match);
-                    if(Supports(intervalScores[cue,p])&&recentGap[cue,p]>1e-10)f.IntervalSupported|=1<<p;
+                    if(intervalScores[cue,p].Supported)f.IntervalSupported|=1<<p;
+                }
+                // A short gap may preserve the previous relation, a long
+                // one may reverse it. Neither predictor alone captures
+                // that dependency. Learn all three outcomes without labels.
+                var joint=timing.Read(p,previous[p]);
+                double paired=Math.Min(a.Total,joint.Total);
+                if(paired>0){
+                    f.JointComparable|=1<<p;
+                    f.Joint[p]=joint.AtMass(paired);
+                    f.JointCue[p]=a.AtMass(paired);
+                    if(jointScores[cue,p].Probability.Supported)f.JointSupported|=1<<p;
+                    if(jointScores[cue,p].Distinct)f.Distinct|=1<<p;
                 }
                 if(a.Total==0||b.Total==0)continue;
                 f.Comparable|=1<<p;
@@ -244,11 +308,11 @@ namespace Tunek
                 if(!follows)continue;
                 if(score&&(frozen.IntervalComparable&(1<<p))!=0){
                     double gap=frozen.Interval[p].Loss(sign)-frozen.IntervalCue[p].Loss(sign);
-                    if(intervalScores[cue,p]==null)intervalScores[cue,p]=new PairedForecastScore();
                     intervalScores[cue,p].Record(gap);
-                    recentGap[cue,p]=.5*recentGap[cue,p]+gap;
                 }
-                timing.Record(p,sign);
+                if(score&&(frozen.JointComparable&(1<<p))!=0)
+                    jointScores[cue,p].Record(frozen.JointCue[p],frozen.Joint[p],sign);
+                timing.Record(p,previous[p],sign);
                 if(score&&(frozen.Comparable&(1<<p))!=0){
                     double gap=frozen.History[p].Loss(sign)-frozen.Cue[p].Loss(sign);
                     if(scores[cue,p]==null)scores[cue,p]=new PairedForecastScore();
