@@ -14,6 +14,30 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Half a second at two tempos
+
+Two consecutive clips both last 500 ms. At one onset per second the first fills **half** the interval. At one every four seconds it fills **one eighth**. The duration change is zero in both cases. Can that difference help predict which frequency band comes next?
+
+[The observer](src/CallFill.cs) divides the length of A by the time from the start of A to the start of B. The [capture path](src/CallTransition.cs) fixes the forecast after B, before C starts. Clip boundaries include padding, so the remaining fraction cannot measure silence. For each incoming spectral shift, the model removes the share explained by onset contrast, its square, duration contrast and its magnitude. Earlier errors set the weight of the remainder. The [read-only panel](src/CareReading.cs) can show the fraction and error. The model keeps its estimates in this session and sends no action.
+
+**[Changing frequency bands and tempo](tests/CallFillChecks.cs)**
+
+Each of 64 synthetic streams moved to new bands after 64 groups. In the linked condition two equal clips each lasting half an onset interval preceded a step up. Two lasting one eighth preceded a step down. The observer saw no group boundaries. Both columns include every subsequent forecast, including unchanged ones, with learning continuing after each outcome. Lower mean total variation across thirds of the next spectrum is better.
+
+| Pattern | Forecasts | Previous model | With fraction |
+|---|---:|---:|---:|
+| Link retained | 9,216 | 0.65826 | 0.55698 |
+| All times multiplied by four at transfer | 9,216 | 0.65844 | 0.56040 |
+| Lengths drawn independently of direction | 9,216 | 0.66415 | 0.66416 |
+| Link reversed at transfer | 9,216 | 0.66131 | 0.59266 |
+| Fixed length throughout | 9,216 | 0.66986 | 0.66986 |
+
+At the tempo change the first ending crossed an unfamiliar combination of intervals. All 64 forecasts kept the earlier estimate. On the second ending error fell from 0.631 to 0.371. Reversing the link instead exposed a cost. On the first ending error **rose from 0.715 to 0.983**.
+
+[Generated sound waves](tests/CallLengthWave.cs) passed through segmentation and spectral encoding. Across 960 later clips, error fell from 0.6602 to 0.5781 with the link and rose from 0.6659 to 0.6670 without it. [A separate calculation](tests/CallLengthChecks.cs) replayed the full history for 42 multiband comparisons. The largest difference in weight or error was below 3 × 10⁻¹⁴.
+
+[Alex transferred a relative size judgment to unfamiliar examples](https://pubmed.ncbi.nlm.nih.gov/1935007/). That inspired the transfer question. [Two parakeets discriminated tone durations](https://pubmed.ncbi.nlm.nih.gov/690338/). [Zebra finches in one regularity task failed to generalize across tempi](https://pubmed.ncbi.nlm.nih.gov/25725348/). The fraction and its weighting are engineering choices. The results establish no such ability in an African grey or in the running session.
+
 ## Same turn and a different path
 
 Both ellipses turn 6° per step. Their last two images are identical. In A the centre continues down. In B it returns to its starting height. Can the history of the shape help tell which path was more predictable?

@@ -135,7 +135,10 @@ namespace Tunek
             if(connected){
                 if(shifts==null)shifts=new CallShift();
                 double contrast=(length-previousLength)/(length+previousLength);
-                shifts.Issue(input,next,flat,ordered,share,start-previousStart,contrast);
+                double interval=start-previousStart;
+                // Only the earlier clip has a completed onset interval.
+                double fraction=interval>0?Life.Unit(previousLength/interval):0;
+                shifts.Issue(input,next,flat,ordered,share,interval,contrast,fraction);
             }
             Array.Copy(next,input,Size);
             previousStart=start;previousEnd=end;previousLength=length;hardware=device;pending=true;

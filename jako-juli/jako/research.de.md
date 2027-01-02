@@ -14,6 +14,30 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Eine halbe Sekunde bei zwei Tempi
+
+Zwei aufeinanderfolgende Ausschnitte dauern je 500 ms. Bei einem Einsatz pro Sekunde belegt der erste **die Hälfte** des Abstands. Bei einem Einsatz alle vier Sekunden belegt er **ein Achtel**. Der Längenunterschied ist beide Male null. Hilft der Anteil bei der Vorhersage des nächsten Frequenzbands?
+
+[Der Beobachter](src/CallFill.cs) teilt die Dauer von A durch den Abstand vom Beginn von A bis zum Beginn von B. Die [Erfassung](src/CallTransition.cs) legt die Vorhersage nach B fest, bevor C beginnt. Die Ausschnitte enthalten Randfenster. Der Rest des Abstands gibt daher keine verlässliche Auskunft über Stille. Für jede eingehende Bandverschiebung rechnet das Modell den Einfluss des Abstandskontrasts, seines Quadrats, des Dauerkontrasts und seines Betrags heraus. Frühere Fehler bestimmen das Gewicht des verbleibenden Anteils. Die [Anzeige](src/CareReading.cs) kann Anteil und Fehler zeigen. Das Modell behält die Schätzungen nur in der Sitzung und steuert keine Handlung.
+
+**[Neue Frequenzbänder und ein anderes Tempo](tests/CallFillChecks.cs)**
+
+Jede der 64 künstlichen Folgen wechselte nach 64 Gruppen in neue Bänder. Im gekoppelten Fall folgte auf zwei gleich lange Ausschnitte von je einem halben Einsatzabstand ein Schritt nach oben. Nach je einem Achtel ging es abwärts. Das Modell kannte die Gruppengrenzen nicht. Beide Spalten zählen alle folgenden Vorhersagen einschließlich der unveränderten. Nach jeder Auswertung ging das Lernen weiter. Ein kleinerer mittlerer Totalvariationsabstand über die drei Abschnitte des nächsten Spektrums ist besser.
+
+| Muster | Vorhersagen | Bisheriges Modell | Mit Anteil |
+|---|---:|---:|---:|
+| Zusammenhang bleibt | 9.216 | 0,65826 | 0,55698 |
+| Beim Wechsel alle Zeiten vervierfacht | 9.216 | 0,65844 | 0,56040 |
+| Dauer unabhängig von der Richtung | 9.216 | 0,66415 | 0,66416 |
+| Zusammenhang beim Wechsel umgekehrt | 9.216 | 0,66131 | 0,59266 |
+| Durchgehend feste Dauer | 9.216 | 0,66986 | 0,66986 |
+
+Beim Tempowechsel trafen vor dem ersten Gruppenende ungewohnte Abstände aufeinander. Alle 64 Vorhersagen blieben unverändert. Beim zweiten Ende sank der Fehler von 0,631 auf 0,371. Eine Umkehr des Zusammenhangs hatte ihren Preis. Beim ersten Ende **stieg der Fehler von 0,715 auf 0,983**.
+
+[Erzeugte Schallwellen](tests/CallLengthWave.cs) durchliefen Segmentierung und Spektralkodierung. Bei 960 späteren Ausschnitten sank der Fehler mit Kopplung von 0,6602 auf 0,5781. Ohne Kopplung stieg er von 0,6659 auf 0,6670. [Eine unabhängige Rechnung](tests/CallLengthChecks.cs) nutzte für 42 Vergleiche über mehrere Bänder den ganzen bisherigen Verlauf. Die größte Abweichung bei Gewicht oder Fehler lag unter 3 × 10⁻¹⁴.
+
+[Alex übertrug Größenvergleiche auf neue Beispiele](https://pubmed.ncbi.nlm.nih.gov/1935007/). Das gab den Anstoß zur Frage nach dem Transfer. [Zwei Sittiche unterschieden Tonlängen](https://pubmed.ncbi.nlm.nih.gov/690338/). [Zebrafinken übertrugen in einer Aufgabe die erkannte Regelmäßigkeit nicht auf ein anderes Tempo](https://pubmed.ncbi.nlm.nih.gov/25725348/). Anteil und Gewichtung sind Modellannahmen. Die Ergebnisse belegen keine entsprechende Fähigkeit bei Graupapageien oder in der laufenden Sitzung.
+
 ## Gleiche Drehung auf verschiedenen Bahnen
 
 Beide Ellipsen drehen sich pro Schritt um 6°. Die letzten beiden Bilder sind identisch. Bei A wandert die Mitte weiter nach unten. Bei B kehrt sie auf die Ausgangshöhe zurück. Welche Bahn war nach den bisherigen Beobachtungen besser vorhersehbar?

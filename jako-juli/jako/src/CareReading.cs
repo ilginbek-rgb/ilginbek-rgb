@@ -388,6 +388,9 @@ namespace Tunek
                             if(shift.Magnitude.HasValue)
                                 r.CallLearning+=string.Format(Tr,"\nSüre değişiminin büyüklüğü de hesaba katılınca hata %{0:0.0}",
                                     100*shift.Magnitude.Value.Error);
+                            if(shift.Fill.HasValue)
+                                r.CallLearning+=string.Format(Tr,"\nÖnceki aralıkta kesit payı %{0:0} · bu bilgiyle hata %{1:0.0}",
+                                    100*shift.Fill.Value.Contrast,100*shift.Fill.Value.Error);
                         }
                     }
                 }

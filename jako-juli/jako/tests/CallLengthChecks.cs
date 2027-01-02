@@ -7,13 +7,14 @@ namespace Tunek
     public static partial class Checks
     {
         // Independent batch calculation. Project the entire vector of
-        // earlier length contrasts off a weighted orthonormal basis for
-        // 1, x, x². The final row is the query, with no training weight.
+        // earlier contrasts or clip fractions off a weighted orthonormal
+        // basis for the preceding predictors. The final row is the query, with no training weight.
         static double[] LengthReplay(List<SpacingExample> past,List<double> lengths,SpacingExample query,
-            double d,double[] baseline,bool magnitude=false){
+            double d,double[] baseline,bool magnitude=false,List<double> fractions=null,double f=0){
             var forecast=baseline.ToArray();
             int n=past.Count;
-            if(n<=(magnitude?4:3))return forecast;
+            int width=fractions!=null?5:magnitude?4:3;
+            if(n<=width)return forecast;
             for(int p=0;p<36;p+=12){
                 for(int i=0;i<12;i++)for(int j=0;j<12;j++){
                     double pair=query.First[p+i]*query.Middle[p+j];
@@ -37,10 +38,11 @@ namespace Tunek
                         }
                     }
                     var signed=lengths.Concat(new[]{d}).ToArray();
-                    var residual=signed.Select(y=>magnitude?Math.Abs(y):y).ToArray();
+                    var residual=fractions==null?signed.Select(y=>magnitude?Math.Abs(y):y).ToArray():
+                        fractions.Concat(new[]{f}).ToArray();
                     var basis=new List<double[]>();
-                    for(int degree=0;degree<(magnitude?4:3);degree++){
-                        var b=degree==3?signed.ToArray():
+                    for(int degree=0;degree<width;degree++){
+                        var b=degree==4?signed.Select(Math.Abs).ToArray():degree==3?signed.ToArray():
                             past.Concat(new[]{query}).Select(r=>Math.Pow(r.Contrast,degree)).ToArray();
                         foreach(var column in basis){
                             double dot=0;
@@ -52,8 +54,8 @@ namespace Tunek
                         for(int t=0;t<=n;t++){residual[t]-=load*b[t]/norm;b[t]/=Math.Sqrt(norm);}
                         basis.Add(b);
                     }
-                    double prediction=(magnitude?Math.Abs(d):d)-residual[n];
-                    if(Math.Abs(prediction)>1+1e-9||magnitude&&prediction< -1e-9)continue;
+                    double prediction=(fractions!=null?f:magnitude?Math.Abs(d):d)-residual[n];
+                    if(Math.Abs(prediction)>1+1e-9||(magnitude||fractions!=null)&&prediction< -1e-9)continue;
                     double denom=.1;
                     for(int t=0;t<n;t++)denom+=w[t]*residual[t]*residual[t];
                     for(int k=0;k<12;k++)for(int t=0;t<n;t++)
@@ -70,7 +72,9 @@ namespace Tunek
             var reader=new CallShift.SpacingMemory();
             var timing=new List<double[]>();var corrected=new List<double[]>();var sizes=new List<double[]>();
             var past=new List<SpacingExample>();var lengths=new List<double>();
-            var rng=new Random(13617);
+            var rng=new Random(13617);var times=new Random(7721);
+            var fractions=new List<double>();var occupied=new List<double[]>();
+            double discrepancy=0;int accepted=0,positive=0;
             Func<double[]> shape=()=>{
                 var code=new byte[36];
                 // Every active offset is represented from the first row.
@@ -82,7 +86,9 @@ namespace Tunek
                 double x=(n%5-2)*.25,d=rng.NextDouble()-.5;
                 var h=new SpacingExample{First=shape(),Middle=shape(),End=shape(),Contrast=x};
                 var baseline=shape();
-                reader.Issue(h.First,h.Middle,baseline,1-x,1+x,d);
+                double f=.2+.6*times.NextDouble();
+                reader.Issue(h.First,h.Middle,baseline,1-x,1+x,d,f);
+                if(reader.Fill.HasValue)throw new Exception("Stale fraction estimate");
                 if(reader.Duration.HasValue||reader.Magnitude.HasValue)throw new Exception("Stale duration estimate");
                 var onset=reader.Complete(h.First,h.Middle,h.End);
                 if(n>0){
@@ -94,6 +100,16 @@ namespace Tunek
                     var bySize=LengthReplay(past,lengths,h,d,learned,true);
                     double blend=ShiftShare(sizes);
                     var final=ShiftMix(sizes,learned,bySize,h.End);
+                    var withFill=LengthReplay(past,lengths,h,d,final,false,fractions,f);
+                    double fractionShare=ShiftShare(occupied);
+                    var combined=ShiftMix(occupied,final,withFill,h.End);
+                    if(reader.Fill.HasValue){
+                        var t=reader.Fill.Value;
+                        if(n<=5||t.Prior!=n||t.Contrast!=f)throw new Exception("Premature fraction evidence");
+                        accepted++;if(t.Share>0)positive++;
+                        discrepancy=new[]{discrepancy,Math.Abs(fractionShare-t.Share),Math.Abs(loss(combined)-t.Error),
+                            Math.Abs(loss(withFill)-t.CandidateError)}.Max();
+                    }else if(Math.Abs(loss(withFill)-loss(final))>1e-10)throw new Exception("Missing fraction evidence");
                     if(reader.Magnitude.HasValue){
                         var t=reader.Magnitude.Value;
                         if(n<=4||t.Prior!=n||t.Contrast!=Math.Abs(d))throw new Exception("Premature magnitude evidence");
@@ -111,9 +127,12 @@ namespace Tunek
                             Math.Abs(v.CandidateError-loss(candidate)),Math.Abs(onset.Value.Error-loss(timed))}.Max();
                     }
                 }
-                past.Add(h);lengths.Add(d);
+                past.Add(h);lengths.Add(d);fractions.Add(f);
             }
             reader.Interrupt();
+            Console.WriteLine("    FILL batch n={0} active={1} error={2:E6}",accepted,positive,discrepancy);
+            Check(accepted>=36&&positive>0&&discrepancy<1e-10&&!reader.Fill.HasValue,
+                "Kesit payı · çok bantlı tahmin ve ağırlık tam geçmişten bağımsız hesapla eşleşiyor");
             Console.WriteLine("    MAGNITUDE batch n={0} active={1} error={2:E6}",extra,weighted,deviation);
             Check(extra>=40&&weighted>0&&deviation<1e-10&&!reader.Magnitude.HasValue,
                 "Süre değişiminin büyüklüğü için yön ve aralıklar ayrılınca bağımsız hesap ağırlık ve hatayla uyuşuyor");
@@ -154,6 +173,7 @@ namespace Tunek
             CallLengthStudy();
             ClipWaveCheck();
             CallMagnitudeChecks();
+            CallFillChecks();
         }
     }
 }

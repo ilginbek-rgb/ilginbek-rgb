@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · When a long clip becomes short
+
+[The same 500 ms](research.md#half-a-second-at-two-tempos) preceded a step up at one tempo and a step down at another. On the second group after slowing down, 31 synthetic sequences contained this exact duration twice. Using the fraction of the interval reduced their mean spectral error from 0.642 to 0.393. We left the live session untouched.
+
 ## 2 January 2027 · Same slip, two crossings
 
 [Keeping the pull on the branch](biology.md#a-second-crossing-during-a-hold) brought the rolling toe back across a texture boundary with no extra sliding loss. In 128 simulated approaches with changing toe speed, only five gave a different relay outcome at every sampling offset and both resolutions. The live session was unchanged.

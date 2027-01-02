@@ -12,7 +12,7 @@ namespace Tunek
         internal struct Trial {
             internal long Prior;
             internal double ContextShare,OffsetShare,PooledError,RelativeError,Error;
-            internal TimingTrial? Timing,Duration,Magnitude;
+            internal TimingTrial? Timing,Duration,Magnitude,Fill;
         }
 
         // Separate tables for the beginning, middle and end. The row
@@ -84,7 +84,7 @@ namespace Tunek
         // Each distribution gets one prior vote from its fallback.
         // Return out-of-range mass there too. No clipping or wrapping.
         internal void Issue(double[] first,double[] middle,double[] flat,double[] ordered,double orderShare,
-            double interval=0,double lengthContrast=0){
+            double interval=0,double lengthContrast=0,double fraction=0){
             double before=previousInterval;
             previousInterval=interval;
             pending=true;
@@ -122,7 +122,7 @@ namespace Tunek
             }
             if(before>0&&interval>0){
                 if(spacing==null)spacing=new SpacingMemory();
-                spacing.Issue(first,middle,baseline,before,interval,lengthContrast);
+                spacing.Issue(first,middle,baseline,before,interval,lengthContrast,fraction);
             }else if(spacing!=null)spacing.Interrupt();
         }
 
@@ -146,7 +146,9 @@ namespace Tunek
                 context.Observe(cc,cy);offset.Observe(xx,xy);
                 if(spacing!=null){
                     t.Timing=spacing.Complete(earlier,middle,end);
-                    if(t.Timing.HasValue){t.Duration=spacing.Duration;t.Magnitude=spacing.Magnitude;}
+                    if(t.Timing.HasValue){
+                        t.Duration=spacing.Duration;t.Magnitude=spacing.Magnitude;t.Fill=spacing.Fill;
+                    }
                 }
                 result=t;
             }

@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.tr.md) · [Jako](README.tr.md) · [Jako nasıl öğreniyor?](research.tr.md) · [Günlük](diary.tr.md) · [Juli](../juli/README.tr.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 Ocak 2027 · Uzun kesit ne zaman kısa sayılır?
+
+[Aynı 500 milisaniyelik kesit](research.tr.md#farklı-tempolarda-yarım-saniye) bir tempoda üst banda, diğerinde alt banda geçişten önce geldi. Tempo yavaşladıktan sonraki ikinci grupta 31 yapay dizide bu süre art arda iki kez görüldü. Aralıktaki payı hesaba katınca bu dizilerde ortalama tayf hatası 0,642’den 0,393’e düştü. Açık oturuma dokunmadık.
+
 ## 2 Ocak 2027 · Aynı kayma, iki geçiş
 
 [Dalın daha uzun süre çekilmesi](biology.tr.md#tutunma-sırasında-ikinci-geçiş) dönen parmağın ek kayma kaybı olmadan aynı doku sınırını yeniden geçmesine yol açtı. Parmak hızının değiştiği 128 yapay yaklaşmanın yalnızca beşinde tüm zaman kaymalarında ve iki çözünürlükte de iletim sonucu farklıydı. Canlı oturuma dokunulmadı.

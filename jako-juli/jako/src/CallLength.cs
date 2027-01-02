@@ -87,12 +87,14 @@ namespace Tunek
             internal TimingTrial? Magnitude {get;private set;}
 
             void ForgetLength(){
+                ForgetFill();
                 Duration=Magnitude=null;supported=independent=false;
                 lengthTrial=magnitudeTrial=default(TimingTrial);
                 Array.Clear(lengthDelta,0,Size);Array.Clear(magnitudeDelta,0,Size);
             }
-            void BeginLength(double d){
+            void BeginLength(double d,double fraction){
                 ForgetLength();
+                fillTrial=new TimingTrial{Prior=Observations,Contrast=fraction,Share=fillGate.Share};
                 lengthTrial=new TimingTrial{Prior=Observations,Contrast=d,Share=durationGate.Share};
                 magnitudeTrial=new TimingTrial{Prior=Observations,Contrast=Math.Abs(d),Share=magnitudeGate.Share};
             }
@@ -112,42 +114,47 @@ namespace Tunek
                     magnitudeDelta[start+k]+=pair*size.Factor*remaining;
                 }
             }
-            double BeforeLength(int k,bool magnitude){
+            enum Stage { Direction, Magnitude, Fill }
+            double BeforeLength(int k,Stage stage){
                 double timed=original[k]+issued.Share*correction[k];
-                return magnitude?timed+lengthTrial.Share*lengthDelta[k]:timed;
+                if(stage==Stage.Direction)return timed;
+                double signed=timed+lengthTrial.Share*lengthDelta[k];
+                return stage==Stage.Magnitude?signed:signed+magnitudeTrial.Share*magnitudeDelta[k];
             }
             void FinishLengthPrediction(){
-                if(supported)NormalizeLength(lengthDelta,false);
-                if(independent)NormalizeLength(magnitudeDelta,true);
+                if(supported)NormalizeLength(lengthDelta,Stage.Direction);
+                if(independent)NormalizeLength(magnitudeDelta,Stage.Magnitude);
+                if(hasFill)NormalizeLength(fillDelta,Stage.Fill);
             }
             // Give missing offsets to the frozen preceding forecast.
             // Rectify and normalize each third before weighting it.
-            void NormalizeLength(double[] delta,bool magnitude){
+            void NormalizeLength(double[] delta,Stage stage){
                 for(int p=0;p<Size;p+=Bands){
                     double included=0,total=0;
                     for(int k=p;k<p+Bands;k++)included+=delta[k];
                     for(int k=p;k<p+Bands;k++){
-                        delta[k]=Math.Max(0,BeforeLength(k,magnitude)*(1-included)+delta[k]);
+                        delta[k]=Math.Max(0,BeforeLength(k,stage)*(1-included)+delta[k]);
                         total+=delta[k];
                     }
-                    for(int k=p;k<p+Bands;k++)delta[k]=delta[k]/total-BeforeLength(k,magnitude);
+                    for(int k=p;k<p+Bands;k++)delta[k]=delta[k]/total-BeforeLength(k,stage);
                 }
             }
             void ScoreLength(double[] end){
-                Duration=ScoreDelta(end,lengthDelta,false,supported,lengthTrial,ref durationGate);
-                Magnitude=ScoreDelta(end,magnitudeDelta,true,independent,magnitudeTrial,ref magnitudeGate);
+                Duration=ScoreDelta(end,lengthDelta,Stage.Direction,supported,lengthTrial,ref durationGate);
+                Magnitude=ScoreDelta(end,magnitudeDelta,Stage.Magnitude,independent,magnitudeTrial,ref magnitudeGate);
+                Fill=ScoreDelta(end,fillDelta,Stage.Fill,hasFill,fillTrial,ref fillGate);
             }
-            TimingTrial? ScoreDelta(double[] end,double[] delta,bool magnitude,bool use,TimingTrial trial,ref Gate gate){
+            TimingTrial? ScoreDelta(double[] end,double[] delta,Stage stage,bool use,TimingTrial trial,ref Gate gate){
                 double power=0,cross=0;
                 if(use){
                     for(int k=0;k<Size;k++){
-                        double error=end[k]-BeforeLength(k,magnitude),d=delta[k];
+                        double error=end[k]-BeforeLength(k,stage),d=delta[k];
                         trial.CandidateError+=Math.Abs(error-d)/(2*Parts);
                         trial.Error+=Math.Abs(error-trial.Share*d)/(2*Parts);
                         power+=d*d;cross+=error*d;
                     }
                 }
-                // Weights were fixed on issue. Age both sets of errors
+                // Weights were fixed on issue. Age each set of errors
                 // once, including trials with no independent correction.
                 gate.Observe(power,cross);
                 return use?(TimingTrial?)trial:null;

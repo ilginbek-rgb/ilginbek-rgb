@@ -176,6 +176,7 @@ namespace Tunek
                 read(true,true,false).Contains("Önceki 2 ses üçlüsü")&&
                 read(true,true,false).Contains("Son iki başlangıç aralığı")&&
                 !read(true,true,false).Contains("Önceki iki kesitin süresi")&&
+                !read(true,true,false).Contains("kesit payı")&&
                 read(false,true,false)==""&&read(true,false,false)==""&&read(true,true,true)==""&&
                 seed==b.Seed&&action==b.Action&&intention==b.Mind.Intention&&focus==f.Focus,
                 "Aynı örnekler ikinci kez öğrenilmiyor, salt okunur gösterge güncel izin ve görünüm gerektiriyor");
@@ -217,6 +218,8 @@ namespace Tunek
                 read(true,true,false)==line&&read(false,true,false)==""&&read(true,false,false)==""&&
                 read(true,true,true)==""&&seed==b.Seed&&action==b.Action&&intention==b.Mind.Intention&&focus==f.Focus,
                 "Süre değişiminin büyüklüğü için ek bilgi geldiğinde yalnızca izinli gözlem güncelleniyor");
+            Check(line.Contains("Önceki aralıkta kesit payı")&&f.Sequence.Latest.Value.Shift.Value.Fill.HasValue,
+                "Önceki sesin aralık içindeki payı yalnızca ayrı bilgi taşıdığında aynı salt okunur alanda görünüyor");
         }
     }
 }

@@ -14,6 +14,30 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Farklı tempolarda yarım saniye
+
+Art arda iki ses kesiti de 500 ms sürüyor. Saniyede bir ses başlarsa ilk kesit aralığın **yarısını**, dört saniyede bir ses başlarsa **sekizde birini** kaplıyor. İki durumda da süre farkı sıfır. Aralıktaki bu pay bir sonraki frekans bandını tahmin etmeye yardımcı olabilir mi?
+
+[Gözlemci](src/CallFill.cs) A kesitinin süresini A ile B’nin başlangıçları arasındaki süreye bölüyor. [Ses algı sistemi](src/CallTransition.cs) tahmini B bittikten sonra, C başlamadan önce sabitliyor. Kesitlerin başında ve sonunda ek örnekler bulunduğundan kalan süre sessizliği güvenilir biçimde ölçmüyor. Model her bant kayması için başlangıç aralıklarının göreli değişimi, bunun karesi, sürelerin göreli değişimi ve bunun mutlak değeriyle açıklanabilen kısmı çıkarıyor. Geri kalanın ağırlığını geçmiş tahmin hataları belirliyor. [Salt okunur panel](src/CareReading.cs) kesit payını ve hatayı gösterebiliyor. Tahminler oturumla sınırlı ve eylemleri yönlendirmiyor.
+
+**[Yeni frekans bantları ve tempo değişimi](tests/CallFillChecks.cs)**
+
+64 yapay dizinin her biri 64 gruptan sonra yeni bantlara geçti. Bağlantının korunduğu koşulda, her biri aralığın yarısını kaplayan iki eşit kesitten sonra bir üst banda geçildi. Her biri sekizde birini kapladığında bir alt banda geçildi. Model grup sınırlarını bilmiyordu. İki sütun da değişmeden kalanlar dahil sonraki tüm tahminleri içeriyor. Her sonuçtan sonra öğrenme sürdü. Sonraki sesin üç bölümündeki ortalama toplam değişim uzaklığı ne kadar düşükse tahmin o kadar iyi.
+
+| Örüntü | Tahmin | Önceki model | Kesit payıyla |
+|---|---:|---:|---:|
+| Bağlantı korundu | 9.216 | 0,65826 | 0,55698 |
+| Geçişte tüm süreler dört katına çıktı | 9.216 | 0,65844 | 0,56040 |
+| Süreler yönden bağımsız seçildi | 9.216 | 0,66415 | 0,66416 |
+| Bağlantı geçişte tersine döndü | 9.216 | 0,66131 | 0,59266 |
+| Süre hep sabit kaldı | 9.216 | 0,66986 | 0,66986 |
+
+Tempo değiştiğinde ilk grubun sonunda daha önce birlikte görülmeyen iki aralık vardı. Model 64 tahminin tamamında önceki hesabı korudu. İkinci grubun sonunda hata 0,631’den 0,371’e düştü. Bağlantı tersine döndüğünde ise eski deneyimin bir bedeli oldu. İlk grubun sonunda **hata 0,715’ten 0,983’e çıktı**.
+
+[Yapay ses dalgaları](tests/CallLengthWave.cs) kesitleme ve tayf kodlama aşamalarından geçti. Sonraki 960 kesitte hata bağlantı varken 0,6602’den 0,5781’e düştü. Bağlantı yokken 0,6659’dan 0,6670’e çıktı. [Bağımsız bir hesap](tests/CallLengthChecks.cs) 42 çok bantlı karşılaştırmada o ana kadarki tüm verileri yeniden işledi. Ağırlık veya hatadaki en büyük fark 3 × 10⁻¹⁴ değerinin altında kaldı.
+
+[Alex, boyut karşılaştırmasını yeni örneklere aktarabildi](https://pubmed.ncbi.nlm.nih.gov/1935007/). Buradaki aktarım sorusu bundan doğdu. [İki muhabbet kuşu ses sürelerini ayırt etti](https://pubmed.ncbi.nlm.nih.gov/690338/). [Zebra ispinozları bir deneyde öğrendikleri düzenliliği farklı tempoya aktaramadı](https://pubmed.ncbi.nlm.nih.gov/25725348/). Kesit payı ve ağırlıklandırma model tercihleri. Bu sonuçlar Afrika grisinde veya açık oturumda aynı beceriyi kanıtlamıyor.
+
 ## Farklı yollarda aynı dönüş
 
 İki elips de her adımda 6° dönüyor. Son iki görüntüleri aynı. A’da merkez aşağı inmeyi sürdürüyor. B’de başlangıç yüksekliğine geri dönüyor. Şeklin geçmişine göre hangi yolu öngörmek daha kolaydı?
