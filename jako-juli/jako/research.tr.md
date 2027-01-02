@@ -14,6 +14,25 @@ Su kabının yanında kırmızı bir nesne olduğunu düşün. Jako bir ses duyu
 | Dal ayağında nasıl hissediliyor? | Her ayakta yükle orantılanan on iki basınç ölçümü var. Arka arkaya gelen iki örüntü başta aynı hissedilen geçişleri ayırt etmeye yarayabiliyor. | [Kavrama](src/GripMemory.cs) · [Sıralama](src/GripSequence.cs) |
 | Kondu mu? | Hedef seçimi, desteği bırakma ve doğrulanmış iniş ayrı zamanlarda kaydediliyor. | [Uçuş](src/FlightMotor.cs) · [Konma](src/NestObservation.cs) |
 
+## Bir şeridin iki ucu
+
+![Önceden görülen mavi şerit, öndeki gri yüzeyin iki yanında kalan uçlar ve taramayla gösterilen olası devam.](form-flanks.svg)
+
+**A** iki eski karşılaşmada görülen şerit. **B** şu anda görünen kısım. Yatay, dikey ya da 45° eğimli bir çizgi bu dar şeridi boşluk boyunca izleyemiyor. **C** üzerindeki tarama olası bir devamı gösteriyor. Şerit ortada kıvrılsa ya da iki ayrı parçadan oluşsa B yine aynı görünebilir.
+
+[Görsel karşılaştırma](src/FormFlanks.cs) artık görünen **bütün** kesitlerde iki kenarın da birer doğruya en fazla bir piksel uzaklıkta olup olmadığını ölçüyor. Tek bir boşluk, her iki yanda en az üç kesit ve önerilen alan boyunca önde aynı 3B yüzey gerekiyor. Eklenen alan görünen alanı aşamıyor. [Bellek](src/FormMemory.cs) ölçülen rengi kullanıyor. Uyuşan tahminler bir kez sayılıyor, çelişenler eleniyor. Tahmin kapalıyken de aynı bellek kaydı oluştu.
+
+| [Yapay görüntüler](tests/FormFlankChecks.cs) | Doğrudan eşleşme | Olası eşleşme önce → sonra |
+|---|---:|---:|
+| Aynı şerit, örtü ortada, 384 | 196 | 20 → 188 |
+| Eğim ters yönde, 384 | 8 | 0 → 0 |
+| Aynı şerit, örtü yana kaymış, 768 | 591 | 49 → 177 |
+| Eğim değişmiş, örtü yana kaymış, 768 | 638 | 10 → 34 |
+
+**En zor ayrım birbirine yakın eğimlerdi.** Eklenen 24 yanlış olasılığın tamamı, modelin örtü yokken de karıştırdığı çiftlerdeydi. Model 768 çiftin yalnızca 24’ünü açıkken ayırabildi. Her karşılaştırmada bellekte tek bir görünüm vardı. Yeni yöntem önceki [dalgalı şeritler](tests/FormDiagonalStudy.cs) ve [düzensiz şekiller](tests/FormBandChecks.cs) için tahmin üretmedi.
+
+[Alex’in karşılaştırmaları](https://pubmed.ncbi.nlm.nih.gov/16812572/) tek özelliği değiştirme fikrine kaynak oldu. Başka bir Afrika grisi olan [Griffin ile yapılan çalışma](https://pubmed.ncbi.nlm.nih.gov/27206312/) kısmen örtülü şekilleri inceledi. [Civcivlerdeki damgalanma deneyleri](https://pubmed.ncbi.nlm.nih.gov/8532500/) ayrı bir türden karşılaştırma sağlıyor. Piksel sınırları model varsayımları. Kontroller ayrı kopyada yapıldı. Canlı oturuma ve kararlara dokunulmadı.
+
 ## Bellekte iki halka
 
 Bu mavi halkaların alanları neredeyse aynı. Büyük görüntüde A 340, B ise 342 piksel kaplıyor. Kenarları farklı noktalarda kıvrılıyor.

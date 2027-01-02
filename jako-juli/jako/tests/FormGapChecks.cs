@@ -161,7 +161,7 @@ namespace Tunek
         }
         static void FormGapChecks(DateTime at){
             GapPlanes(at);GapBounds(at);GapLimits(at);
-            FormDiagonalChecks(at);
+            FormDiagonalChecks(at);FlankChecks(at);
         }
     }
 }

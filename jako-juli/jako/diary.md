@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.md) · [Jako](README.md) · [Inside Jako](research.md) · [Field notes](diary.md) · [Juli](../juli/README.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2 January 2027 · What might be behind the gap?
+
+A narrow blue strip disappears behind a grey panel. [Following its two edges](research.md#two-ends-of-a-band) added 168 tentative matches in 384 centred views. A harder test exposed 24 extra false suggestions when the slope changed. Neither the guesses nor the hidden pixels entered the saved memory.
+
 ## 2 January 2027 · The bend in the ring
 
 Across 512 simulated pairs, [three finer shape measurements](research.md#two-rings-in-memory) raised the number of pairs distinguished and recognized at the smaller size from 76 to 118. They also cost some correct matches behind a strip. Only confirmed visible evidence enters memory.

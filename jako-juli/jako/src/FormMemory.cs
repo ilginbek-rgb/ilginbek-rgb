@@ -169,11 +169,18 @@ namespace Tunek
             var shape=Patterns[nearest.Index].VisibleShape;
             return shape!=null&&shape.Visits>=2?nearest.Index:Ambiguous;
         }
-        // Both views come from one capture. A competing or uncertain
+        // All views come from one capture. A competing or uncertain
         // explanation vetoes a match, and agreement still counts once.
+        bool ConsistentCover(FormSignal? view,ref int winner){
+            int match=CoverMatch(view);
+            if(match==Novel)return true;
+            if(match==Ambiguous||winner>=0&&winner!=match)return false;
+            winner=match;return true;
+        }
         bool PossibleCover(EyeEvidence.Sample sample){
-            int a=CoverMatch(sample.AcrossGap),b=CoverMatch(sample.ExtendedGap);
-            return (a>=0||b>=0)&&(a==Novel||b==Novel||a==b);
+            int winner=Novel;
+            return ConsistentCover(sample.AcrossGap,ref winner)&&ConsistentCover(sample.ExtendedGap,ref winner)&&
+                ConsistentCover(sample.AcrossColumns,ref winner)&&ConsistentCover(sample.AcrossRows,ref winner)&&winner>=0;
         }
         FormSignal? AgreedMean(FormSignal earlier,FormSignal current,int match){
             if(match==Ambiguous||Match(earlier)!=match)return null;

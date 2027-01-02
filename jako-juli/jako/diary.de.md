@@ -4,6 +4,10 @@
 
 [← Jako & Juli](../README.de.md) · [Jako](README.de.md) · [Wie Jako lernt](research.de.md) · [Tagebuch](diary.de.md) · [Juli](../juli/README.de.md) · [GitHub #1](https://github.com/ilginbek-rgb/ilginbek-rgb/issues/1)
 
+## 2. Januar 2027 · Was liegt hinter der Lücke?
+
+Ein schmaler blauer Streifen verschwindet hinter einer grauen Fläche. [Der Verlauf beider Kanten](research.de.md#zwei-enden-eines-streifens) lieferte bei 384 mittig verdeckten Ansichten 168 zusätzliche vorläufige Treffer. Bei geänderter Steigung kamen in einem schwierigeren Versuch 24 falsche Vorschläge hinzu. Vermutungen und verdeckte Pixel blieben außerhalb des gespeicherten Gedächtnisses.
+
 ## 2. Januar 2027 · Die Biegung im Ring
 
 Bei 512 simulierten Paaren erhöhten [drei feinere Konturwerte](research.de.md#zwei-ringe-im-gedächtnis) die Zahl der getrennt gespeicherten und verkleinert wiedererkannten Paare von 76 auf 118. Hinter einem Streifen gingen dabei auch richtige Treffer verloren. Nur bestätigte sichtbare Merkmale gehen ins Gedächtnis ein.

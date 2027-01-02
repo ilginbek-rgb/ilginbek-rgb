@@ -192,13 +192,8 @@ namespace Tunek
         }
         // Normalized colour distribution, silhouette density, elongation and
         // spatial moments. It is never necessary to store the raster or the mask.
-        internal double[] Features(SpatialFrame f,out double[] graded,out FormOffsets offsets){
-            FormSignal? axial,extended;
-            return Features(f,out graded,out offsets,out axial,out extended);
-        }
         internal double[] Features(SpatialFrame f,out double[] graded,out FormOffsets offsets,
-            out FormSignal? acrossGap,out FormSignal? extendedGap){
-            acrossGap=extendedGap=null;
+            EyeEvidence.Sample sample=null){
             HashSet<int> gaps=null,diagonal=null;
             graded=null;offsets=null;
             int w=x1-x0,h=y1-y0;
@@ -238,13 +233,19 @@ namespace Tunek
             FormSignal.Finish(graded,code,points.Count,xSum/points.Count);
             code[16]=(double)points.Count/(w*h);code[17]=(double)w/(w+h);
             offsets.Finish(new FormSignal(code,graded),points.Count,w,h,xSum/points.Count,local);
-            if(gaps!=null||diagonal!=null){
+            if(sample!=null){
+                int first=y0*SpatialFrame.W+x0;
+                var columns=FormGap.Between(f,group,first,1,SpatialFrame.W,w,h,points.Count);
+                var rows=FormGap.Between(f,group,first,SpatialFrame.W,1,h,w,points.Count);
                 var seen=new FormSignal(code,graded,offsets.Spread,offsets.Contrast,offsets.Outline,offsets.CrossBands,offsets.Detail);
-                acrossGap=FormGap.Estimate(gaps,x0,y0,w,h,points.Count,seen,local);
+                sample.ExtendedGap=null;
+                sample.AcrossGap=FormGap.Estimate(gaps,x0,y0,w,h,points.Count,seen,local);
+                sample.AcrossColumns=FormGap.Estimate(columns,x0,y0,w,h,points.Count,seen,local);
+                sample.AcrossRows=FormGap.Estimate(rows,x0,y0,w,h,points.Count,seen,local);
                 if(diagonal!=null){
                     if(gaps!=null)diagonal.UnionWith(gaps);
                     if(gaps==null||diagonal.Count>gaps.Count)
-                        extendedGap=FormGap.Estimate(diagonal,x0,y0,w,h,points.Count,seen,local);
+                        sample.ExtendedGap=FormGap.Estimate(diagonal,x0,y0,w,h,points.Count,seen,local);
                 }
             }
             return code;
@@ -284,7 +285,7 @@ namespace Tunek
         internal sealed class Sample
         {
             internal double[] Values,Graded,Spread,Contrast,Outline,CrossBands,Detail;
-            internal FormSignal? AcrossGap,ExtendedGap;
+            internal FormSignal? AcrossGap,ExtendedGap,AcrossColumns,AcrossRows;
             internal FormOffsets Offsets;
             internal bool External;
         }
@@ -299,12 +300,13 @@ namespace Tunek
                     var sight=parts[i].Silhouette(f,i==8?f.Body:proposal.Bounds,i==8?f.MeshAt:proposal.CapturedUtc);
                     if(sight!=null){sight.MeshSample=i==8;input.Birds.Add(sight);}
                 }else if(EyeSurface.IsForm(i)){
-                    double[] graded;FormOffsets offsets;FormSignal? acrossGap,extendedGap;
-                    var code=parts[i].Features(f,out graded,out offsets,out acrossGap,out extendedGap);
-                    if(code!=null)input.Forms.Add(new Sample{Values=code,Graded=graded,Spread=offsets.Spread,
-                        Contrast=offsets.Contrast,Outline=offsets.Outline,CrossBands=offsets.CrossBands,Detail=offsets.Detail,
-                        Offsets=offsets,AcrossGap=acrossGap,ExtendedGap=extendedGap,
-                        External=i>=9&&i<=13});
+                    var sample=new Sample{External=i>=9&&i<=13};
+                    var code=parts[i].Features(f,out sample.Graded,out sample.Offsets,sample);
+                    if(code==null)continue;
+                    var offsets=sample.Offsets;
+                    sample.Values=code;sample.Spread=offsets.Spread;sample.Contrast=offsets.Contrast;
+                    sample.Outline=offsets.Outline;sample.CrossBands=offsets.CrossBands;sample.Detail=offsets.Detail;
+                    input.Forms.Add(sample);
                 }
             }
             return input;

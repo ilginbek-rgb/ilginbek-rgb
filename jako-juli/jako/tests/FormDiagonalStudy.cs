@@ -15,21 +15,29 @@ namespace Tunek
         sealed class DiagonalTrials {
             internal int Total,Direct,Axial,Extra,Offered,WrongView,Missing;
             internal int PriorDirect,PriorTotal,Lost,Gained;
+            internal int Interpolated,OfferedFlank;
             internal void Note(ColourTrials trials,EyeEvidence.Sample known,EyeEvidence.Sample query,bool distinct){
                 Total++;
                 if(query==null){Missing++;return;}
                 // The old ten-channel record competes against the same
                 // new evidence. No missing contrasts are reconstructed.
-                int old=trials.Test(WithoutDetail(known),query,true);
+                var earlier=AxisOnly(query);earlier.ExtendedGap=query.ExtendedGap;
+                int old=trials.Test(WithoutDetail(known),earlier,true);
                 int prior=old+trials.PossibleBehind;
                 PriorDirect+=old;PriorTotal+=prior;
                 int before=trials.Test(known,AxisOnly(query),true);
                 int axis=trials.PossibleBehind,shift=trials.Tentative;
-                int direct=trials.Test(known,query,true);
+                int direct=trials.Test(known,earlier,true);
                 int extra=trials.PossibleBehind-axis;
                 if(direct!=before||shift!=trials.Tentative||extra<0||
                     direct+shift+axis+extra>1)throw new Exception("Unmatched single-prototype comparison");
                 Direct+=direct;Axial+=axis;Extra+=extra;
+                if(query.AcrossRows.HasValue||query.AcrossColumns.HasValue)OfferedFlank++;
+                int result=trials.Test(known,query,true);
+                int added=trials.PossibleBehind-axis-extra;
+                if(result!=direct||added<0||trials.Tentative!=shift)
+                    throw new Exception("Single-prototype flank conflict");
+                Interpolated+=added;
                 if(direct>old)throw new Exception("Stricter distance added a direct match");
                 if(direct+axis+extra<prior)Lost++;
                 if(direct+axis+extra>prior)Gained++;
@@ -37,6 +45,7 @@ namespace Tunek
                 if(distinct)WrongView+=extra;
             }
             internal void Report(string label){
+                Console.WriteLine("    Span {0} offered={1} added={2}",label,OfferedFlank,Interpolated);
                 Console.WriteLine("    Diagonal {0} n={1} extended={2} direct={3} axial={4} extra={5} distinct-extra={6} missing={7}",
                     label,Total,Offered,Direct,Axial,Extra,WrongView,Missing);
                 Console.WriteLine("    Fine {0} direct={1}/{2} incl-gap={3}/{4} lost={5} gained={6}",

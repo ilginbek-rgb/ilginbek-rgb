@@ -14,6 +14,25 @@ Neben dem Wassernapf liegt ein roter Gegenstand. Jako hört einen Laut. Später 
 | Wie fühlt sich der Ast an? | Zwölf normierte Druckwerte pro Fuß. Zwei aufeinanderfolgende Muster können zunächst ähnliche Übergänge unterscheidbar machen. | [Griff](src/GripMemory.cs) · [Abfolge](src/GripSequence.cs) |
 | Ist er gelandet? | Zielwahl, Abflug und bestätigte Landung haben eigene Zeitstempel. | [Flug](src/FlightMotor.cs) · [Landung](src/NestObservation.cs) |
 
+## Zwei Enden eines Streifens
+
+![Ein bekannter blauer Streifen, seine Enden neben einer näheren grauen Fläche und eine mögliche Fortsetzung als Schraffur.](form-flanks.svg)
+
+**A** zeigt den Streifen bei zwei früheren Begegnungen. **B** zeigt die aktuelle Sicht. Keine waagerechte, senkrechte oder um 45° geneigte Linie folgt dem schmalen Streifen durch die Lücke. Die Schraffur in **C** zeigt eine mögliche Kontur. Eine Biegung oder zwei getrennte Stücke könnten in B genau gleich aussehen.
+
+Der [visuelle Vergleich](src/FormFlanks.cs) prüft jetzt an **allen** sichtbaren Querschnitten, ob beide Kanten höchstens ein Pixel von einer Geraden abweichen. Er setzt eine einzige Lücke, mindestens drei Querschnitte auf jeder Seite und dieselbe nähere 3D-Fläche über dem ergänzten Bereich voraus. Die ergänzte Fläche darf die sichtbare nicht übersteigen. Das [Gedächtnis](src/FormMemory.cs) verwendet die gemessene Farbe und zählt übereinstimmende Hinweise nur einmal. Widersprüche verwerfen den Vorschlag. Bei abgeschalteter Ergänzung waren die gespeicherten Daten identisch.
+
+| [Synthetische Ansichten](tests/FormFlankChecks.cs) | Direkte Treffer | Vorläufige Treffer vorher → nachher |
+|---|---:|---:|
+| Gleicher Streifen, mittig verdeckt, 384 | 196 | 20 → 188 |
+| Umgekehrte Steigung, 384 | 8 | 0 → 0 |
+| Gleicher Streifen, seitlich verdeckt, 768 | 591 | 49 → 177 |
+| Andere Steigung, seitlich verdeckt, 768 | 638 | 10 → 34 |
+
+**Kleine Unterschiede in der Steigung waren besonders schwierig.** Die 24 zusätzlichen Fehlzuordnungen betrafen ausschließlich Paare, die das Modell schon bei freier Sicht verwechselte. Es unterschied nur 24 der 768 vollständigen Paare. Pro Vergleich war eine Ansicht gespeichert. Bei den früheren [Wellenformen](tests/FormDiagonalStudy.cs) und [unregelmäßigen Flächen](tests/FormBandChecks.cs) lieferte das neue Verfahren keine Vorschläge.
+
+[Alex’ Vergleiche](https://pubmed.ncbi.nlm.nih.gov/16812572/) gaben den Anstoß, ein Merkmal zu variieren. Die [Studie mit Griffin](https://pubmed.ncbi.nlm.nih.gov/27206312/) untersuchte teilweise verdeckte Formen bei einem anderen Graupapagei. [Prägungsversuche mit Küken](https://pubmed.ncbi.nlm.nih.gov/8532500/) bieten einen Vergleich mit einer anderen Art. Die Pixelgrenzen sind technische Annahmen. Die Prüfungen liefen getrennt von der aktiven Sitzung und griffen in keine Entscheidung ein.
+
 ## Zwei Ringe im Gedächtnis
 
 Diese blauen Ringe haben fast dieselbe Fläche. Im größeren Bild belegt A 340 Pixel und B 342. Sie unterscheiden sich darin, wo sich der Rand biegt.

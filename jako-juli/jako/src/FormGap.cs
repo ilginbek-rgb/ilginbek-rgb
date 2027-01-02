@@ -5,10 +5,14 @@ namespace Tunek
 {
     // Alternative geometries for a tentative comparison. Only depth
     // winners are available. No pixels from behind the nearer surface.
-    internal static class FormGap {
+    internal static partial class FormGap {
         // A numerical guard on the rendered depth, not a measured
         // discrimination threshold. Take the closer of the two ends.
         const double MaxRelativeDepth=.99;
+
+        static bool CanCover(int front,int group){
+            return front!=group&&front>=1&&front<=15&&front!=7&&front!=14;
+        }
 
         static bool Support(SpatialFrame f,int group,int k){
             return SpatialRetina.SurfaceGroup(f.Source[k])==group&&
@@ -39,7 +43,7 @@ namespace Tunek
             double near=f.Distance[start];
             if(!(near>0&&near<=float.MaxValue))return;
             int first=start+stride,front=SpatialRetina.SurfaceGroup(f.Source[first]);
-            if(front==group||front<1||front>15||front==7||front==14)return;
+            if(!CanCover(front,group))return;
             if(anchored){
                 if(!Support(f,group,start-stride))return;
                 near=Math.Min(near,f.Distance[start-stride]);

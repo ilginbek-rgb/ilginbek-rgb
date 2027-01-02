@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="912" height="254" viewBox="0 0 912 254" role="img" aria-labelledby="title desc">
+  <title id="title">One possible continuation of an oblique band</title>
+  <desc id="desc">A shows a previously seen band. B shows two visible ends and a nearer grey surface. In C the hatched cells mark a tentative outline. The hidden path remains unknown.</desc>
+  <defs>
+    <pattern id="guess" patternUnits="userSpaceOnUse" width="7" height="7">
+      <rect width="7" height="7" fill="#ffdf90"/>
+      <path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="#89501e" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="912" height="254" rx="14" fill="#f3f5f3"/>
+  <g font-family="system-ui,sans-serif" font-size="18" font-weight="700" fill="#173745">
+    <g transform="translate(26 13)">
+      <rect width="252" height="228" rx="9" fill="#fff" stroke="#cedbdc"/>
+      <text x="16" y="28">A</text>
+      <path fill="#116384" d="M0 49h7v21h-7ZM7 56h7v21h-7ZM14 56h7v21h-7ZM21 63h7v21h-7ZM28 63h7v21h-7ZM35 70h7v21h-7ZM42 70h7v21h-7ZM49 77h7v21h-7ZM56 77h7v21h-7ZM63 84h7v21h-7ZM70 84h7v21h-7ZM77 91h7v21h-7ZM84 91h7v21h-7ZM91 98h7v21h-7ZM98 98h7v21h-7ZM105 105h7v21h-7ZM112 105h7v21h-7ZM119 112h7v21h-7ZM126 112h7v21h-7ZM133 119h7v21h-7ZM140 119h7v21h-7ZM147 126h7v21h-7ZM154 126h7v21h-7ZM161 133h7v21h-7ZM168 133h7v21h-7ZM175 140h7v21h-7ZM182 140h7v21h-7ZM189 147h7v21h-7ZM196 147h7v21h-7ZM203 154h7v21h-7ZM210 154h7v21h-7ZM217 161h7v21h-7ZM224 161h7v21h-7ZM231 168h7v21h-7ZM238 168h7v21h-7ZM245 175h7v21h-7Z"/>
+    </g>
+    <g transform="translate(330 13)">
+      <rect width="252" height="228" rx="9" fill="#fff" stroke="#cedbdc"/>
+      <text x="16" y="28">B</text>
+      <rect x="70" y="14" width="112" height="200" fill="#c4cfd3"/>
+      <path fill="#116384" d="M0 49h7v21h-7ZM7 56h7v21h-7ZM14 56h7v21h-7ZM21 63h7v21h-7ZM28 63h7v21h-7ZM35 70h7v21h-7ZM42 70h7v21h-7ZM49 77h7v21h-7ZM56 77h7v21h-7ZM63 84h7v21h-7ZM182 140h7v21h-7ZM189 147h7v21h-7ZM196 147h7v21h-7ZM203 154h7v21h-7ZM210 154h7v21h-7ZM217 161h7v21h-7ZM224 161h7v21h-7ZM231 168h7v21h-7ZM238 168h7v21h-7ZM245 175h7v21h-7Z"/>
+    </g>
+    <g transform="translate(634 13)">
+      <rect width="252" height="228" rx="9" fill="#fff" stroke="#cedbdc"/>
+      <text x="16" y="28">C</text>
+      <rect x="70" y="14" width="112" height="200" fill="#e4e9e9"/>
+      <path fill="#116384" d="M0 49h7v21h-7ZM7 56h7v21h-7ZM14 56h7v21h-7ZM21 63h7v21h-7ZM28 63h7v21h-7ZM35 70h7v21h-7ZM42 70h7v21h-7ZM49 77h7v21h-7ZM56 77h7v21h-7ZM63 84h7v21h-7ZM182 140h7v21h-7ZM189 147h7v21h-7ZM196 147h7v21h-7ZM203 154h7v21h-7ZM210 154h7v21h-7ZM217 161h7v21h-7ZM224 161h7v21h-7ZM231 168h7v21h-7ZM238 168h7v21h-7ZM245 175h7v21h-7Z"/>
+      <path fill="url(#guess)" d="M70 84h7v21h-7ZM77 91h7v21h-7ZM84 91h7v21h-7ZM91 98h7v21h-7ZM98 98h7v21h-7ZM105 105h7v21h-7ZM112 105h7v21h-7ZM119 112h7v21h-7ZM126 112h7v21h-7ZM133 119h7v21h-7ZM140 119h7v21h-7ZM147 126h7v21h-7ZM154 126h7v21h-7ZM161 133h7v21h-7ZM168 133h7v21h-7ZM175 140h7v21h-7Z"/>
+    </g>
+  </g>
+</svg>

@@ -14,6 +14,25 @@ Imagine a red object near a water bowl. Jako hears a sound. Later the bowl is go
 | How does a branch feel? | Twelve normalized pressure readings per foot. Two successive patterns can distinguish passages that initially feel alike. | [Grip](src/GripMemory.cs) · [Sequence](src/GripSequence.cs) |
 | Did a landing happen? | Choosing a target, leaving a support and confirming a landing have separate timestamps. | [Flight](src/FlightMotor.cs) · [Landing](src/NestObservation.cs) |
 
+## Two ends of a band
+
+![A familiar blue strip, its ends beside a nearer grey surface and a possible continuation shown in hatching.](form-flanks.svg)
+
+**A** is the band on two earlier visits. **B** is the current evidence. There is no horizontal, vertical or 45° path across the gap that follows this narrow band. **C** shows one possible outline. A bend or even two separate pieces could give exactly the same view in B.
+
+The [visual comparison](src/FormFlanks.cs) now checks whether both edges follow straight lines over **all** visible slices, within one pixel. It needs one gap, at least three slices on either side and the same nearer 3D surface over the proposed area. The added area cannot exceed the visible area. The [memory](src/FormMemory.cs) keeps the measured colour and counts agreement once. Competing matches cancel the suggestion. Repeating the comparison with the suggestion disabled produced identical saved records.
+
+| [Synthetic views](tests/FormFlankChecks.cs) | Direct matches | Tentative matches before → after |
+|---|---:|---:|
+| Same band, centred cover, 384 | 196 | 20 → 188 |
+| Opposite slope, 384 | 8 | 0 → 0 |
+| Same band, off-centre cover, 768 | 591 | 49 → 177 |
+| Changed slope, off-centre cover, 768 | 638 | 10 → 34 |
+
+**The hardest control was a slight change in slope.** The extra 24 false suggestions all involved pairs the model already matched when fully visible. It distinguished only 24 of those 768 complete pairs. These counts compare one stored appearance at a time. The new comparison made no proposals for the earlier [wavy bands](tests/FormDiagonalStudy.cs) or [irregular patches](tests/FormBandChecks.cs).
+
+[Alex’s comparisons](https://pubmed.ncbi.nlm.nih.gov/16812572/) motivated varying one feature. [Griffin’s study](https://pubmed.ncbi.nlm.nih.gov/27206312/) examined partly hidden shapes in a different African grey. [Imprinting experiments in chicks](https://pubmed.ncbi.nlm.nih.gov/8532500/) offer a separate comparison. The pixel rules are engineering choices. These isolated checks left the live session and decisions untouched.
+
 ## Two rings in memory
 
 These two blue rings have nearly the same area. At the larger size, A occupies 340 pixels and B occupies 342. The difference is where the edge turns.
